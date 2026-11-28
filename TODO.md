@@ -1,17 +1,11 @@
 # Roadmap / TODO
 
-## ★ Chase readiness for 2026-12-08 — the five-item plan (status 2026-11-25 20Z)
+## ★ Chase readiness for 2026-12-08 — the five-item plan (status 2026-11-28 06Z)
 From the readiness review of 2026-11-24 (notes/chase-readiness-2026-11-24.md).
 
-**Resume here (next session, Sunday 2026-11-29):**
-1. Ship the NEXT 48 H list fix. It is built and verified but NOT committed
-   or deployed: the change sits in the working tree (`app/src/plan.ts`,
-   `app/src/main.ts`, `app/test/test_plan.mjs`). One thing first: while a
-   forecast request is pending, the page now starts another `/api/forecast`
-   request on every 30 s tick (44 requests against 2 in a test where the
-   request hangs). Allow one request in flight at a time, check it, then
-   commit, push and run `forecast.yml`.
-2. Owner decisions at the bottom of this section.
+**Resume here:** nothing is in flight; everything approved is live (see
+"Released 2026-11-28" below). Next is the owner's pick from "Owner decisions
+open". The first one there bears on the tools flown with on 12-08.
 
 1. **DEPLOY day-level chance recalibrated — LIVE (ae4df0b4, reworked in
    a081c75f).** Day-level chance goes through hindcast-fitted maps
@@ -57,7 +51,10 @@ From the readiness review of 2026-11-24 (notes/chase-readiness-2026-11-24.md).
    - LED tick in the top bar: rings, board tags, show all / avoid / only.
    - Phone alerts: code is in `cron/` (five-minute trigger, Pushover). **The
      Worker has NOT been redeployed**: production still runs the previous
-     Worker code. To switch on: Pushover account, `cd cron && npx
+     Worker code. **Owner's decision 2026-11-28: no paid push service, so
+     alerts stay off.** They would come with the iPhone app, or by a
+     no-cost channel if asked for. What switching on would take, for the
+     record: Pushover account, `cd cron && npx
      wrangler@4.167.0 deploy` (between hh:52 and hh:08), `wrangler secret put
      PUSHOVER_TOKEN` and `PUSHOVER_USER`, write the board with
      `cron/make_board.mjs`. See `cron/README.md`. A Worker rollback is a
@@ -77,23 +74,113 @@ compared 18,495 values on the DEPLOY screens with the API responses and found
 no mismatch; the hourly rebuilds and the watchdog (22 ok lines) ran green.
 Not yet seen live: the 10:00Z day flip and a carried chance.
 
+**Released 2026-11-28** (three fixes, each built, checked two independent
+ways before release, and checked again on the live site):
+- **NEXT 48 H list follows the clock; one forecast request at a time — LIVE
+  (d38c58aa, 02:05Z).** Each line names its day, prints the chance of the
+  window it shows, and drops hours that have ended. `plan.ts singleFlight`
+  allows one `/api/forecast` request in flight, with a 60 s limit. Before
+  this the live page could start a new request on every 30 s tick while one
+  hung (55 requests in a 30-minute hang).
+- **Public pages no longer quote a terminal forecast that has ended — LIVE
+  (b70d8dfb, 04:44Z).** `taf_summary()` takes the build time. A TAF whose
+  stretch (validity end, or issue + 30 h) is over is not quoted on the
+  airport page, the city page, the hub or data.json; inside a running TAF a
+  group that is over no longer sets the verdict, the lowest visibility or
+  the start time; a fog group already running reads "already under way at
+  page build (...)"; the stamp carries its date ("TAF issued 17:00Z 15
+  Nov"). First bake: 320 of 2,637 TAFs had ended and were not quoted. The
+  hub went from 160 TAF rows (10 issued more than 30 h before, the oldest
+  on 27 October) to 144 (oldest 16.6 h). `forecast/test_build_pages.py` is
+  new (35 tests).
+- **The launch plan's 40% bar reads only hours the launch can still reach
+  — LIVE (861a0258, 04:44Z).** `plan.ts launchWindow()` is the one rule for
+  WHEELS UP, the verdict's launch note and every base row: only hours with
+  a number, inside forecast hour 30, that the lead time can still make
+  decide the peak, the window bar and the ranking. A base with nothing at
+  40% in reach reads "no launch time yet". **Two things changed in what a
+  row means:** "leave by" is now the latest departure that still arrives at
+  an hour of 40% or more (it was the window's last hour; some rows read one
+  hour earlier), and "too late for X" is said only while X still has such
+  an hour ahead of the clock. `test_plan.mjs` has 47 tests.
+
+Live check of the two later fixes (2026-11-28 04:47Z–06:16Z): the live
+bundle is byte-identical to a build of 861a0258. DEPLOY panel in a real
+browser: 1,719 states over two forecast issues, 1,243 WHEELS UP boxes and
+7,795 named rows, none under 40%; an independent recomputation agreed with
+every box (1,719 of 1,719) and every row (13,340 of 13,340). Public pages:
+0 of 42 ended-TAF pages quote a TAF; 144 of 144 hub rows under 30 h old and
+matching an independent reading of the raw TAF; 84 of 84 valid-TAF pages
+give the right verdict (one page, OTBH, prints a wrong mist visibility
+because AWC's decoder lost a group; see below). Hourly ticks and the
+watchdog ran green after the release.
+
 Still open, known:
-- **NEXT 48 H list (fix built, not shipped; see "Resume here").** Live, the
-  lines name no day and print the 48-hour peak beside the first window, so a
-  line can show one night's number beside another night's hours (KMFR read
-  47% beside "08–09 local"; Thursday 08–09 was 25% and the 47% was Friday
-  07). Until the fix ships, take the day and the chance from the WHEELS UP
-  box, which is right.
-- **Public airport pages print expired terminal forecasts as current.**
-  `forecast/build_pages.py` never compares a TAF's end time with the build
-  time (VABP showed "dense fog Thursday" from a TAF issued 18 Nov; 9 of 140
-  rows on /fog/forecast/ were over 30 h old). Not on CHASE or DEPLOY. Fix:
-  drop a TAF whose `validTimeTo` is before the build, in `main()` right after
-  `awc_with_last_good`, then rebuild the pages. Waiting for the owner's go.
-- The launch plan tests its 40% bar against the highest hour in the whole
-  48-hour forecast, so WHEELS UP can name a field whose reachable hours are
-  20–26% (3 of 113 boxes; the numbers printed in the box are right), and a
-  field whose peak has passed can still be the one named.
+- **The planner waits on the basemap, and a tap on DEPLOY meanwhile prints
+  false lines.** The airport list and the `#deploy` route sit inside the
+  map's `load` event (`app/src/main.ts` about lines 163 and 308), which
+  fires only after the basemap style and its tiles load or fail. If the
+  basemap host does not answer, the `#deploy` link opens nothing and says
+  nothing. If DEPLOY is tapped by hand before the airport list is in (a
+  stalled basemap on weak mobile data, or the first second or two of any
+  load), the panel prints "no CHASE base set" and "BEST BASES 0 ... No
+  expected fog within range of any base" under a healthy plan header, when
+  a base is set and 8 bases have fog. It corrects itself once the basemap
+  settles. Older than all three fixes. Repair (not built): treat an empty
+  airport list as "the planner did not look", and take the airport fetch
+  and the route out of the map's `load` event. Owner's go below.
+- After one stalled or failed forecast request, the hourly section reads
+  "Hourly forecast unavailable" until the 15-minute retry (a base-row click
+  asks at once). Remedy idea: hand back the held copy when a refetch fails.
+- At 17–30 kbit/s the plan refresh is cut off by its own 30 s limit, and
+  `/data/persistence.json` (300 KB) holds the NEXT 48 H list back.
+- Launch plan, all true by the rule but worth knowing:
+  - The bold WHEELS UP time is for the first reachable hour of the window;
+    the 40% can be met only by the later "peak" (221 of 1,239 boxes had a
+    first-hour chance under 40; 4 of 585 under default filters).
+  - It names the highest reachable chance, not the soonest launch.
+  - "In the next 30 h" means forecast hour 30 of the cycle, 27 to 28.5 h
+    from the clock in normal running.
+  - It reads the first 12 fields in reach of a base; most bases have more.
+  - A "too late for X" row can stay up to 15 minutes after it stops being
+    true (it carries no expiry time), and names its last departure by
+    weekday only, even when that was a day ago.
+  - A tab opened before a release keeps the old rule until reloaded (no
+    version check).
+- Public pages, all older than the fixes:
+  - **The TAF sentence's "through <time>" is the end of the forecast, and
+    reads as the end of the fog.** KSAC: "dense fog from about Friday 11 pm
+    through Saturday 4 pm" where the TAF clears it at 11 am. In 23 of 36
+    fog sentences sampled the fog ends 3 h or more before that time.
+  - **"Dense fog" is said for any visibility under 1 mile.** 25 of 144 hub
+    rows rest on thunderstorm, snow, rain, haze or smoke groups with no FG
+    or BR.
+  - AWC's decoder sometimes loses a TAF group (3 of 5,335 records: OTBH,
+    ENCN, MDBH) and the page follows the decode. A count of change groups
+    in the raw text against the decoded groups flags exactly those three.
+  - **The hub's "fog at the latest observation" has no age limit** (UHMD
+    listed from a report 23 h 41 min old, time shown without a date).
+    Airport pages show the last observation however old (HDAM: 18 days)
+    under "updates live".
+  - The public forecast sentence, the hub's peak column and the live line
+    can name a peak hour already past at the build (CYHZ: "85% around 12
+    am" at a 12:41 am build; 81% at 1 am was the next hour ahead).
+  - Hub TAF rows print "TAF issued HH:MMZ" with no date; the "possible"
+    list is cut at 80 rows, alphabetically by country, with no note.
+  - A city page whose station's TAF was dropped still says the station has
+    "its official terminal forecast".
+  - A quoted TAF stands until the next daily bake; most reach their own
+    end before then (the sentence does carry its issue date and end time).
+  - METHODOLOGY.md line 121 and the hub summary still say "in the next ~30
+    h"; the rule is now what is left of the TAF at the build.
+  - VIDP's page gives two different fog seasons. `_headers` sends a
+    Permissions-Policy feature Chromium does not know (`browsing-topics`;
+    a console warning only).
+- Test gaps the reviewers left as low: four broken copies of the launch
+  code pass all 47 plan tests (for example taking the launch hour from the
+  window's first hour, not the first hour in reach) and five of the TAF
+  code pass all 35 page tests (for example a group starting exactly at the
+  30 h horizon); a header comment in `test_plan.mjs` is out of date.
 - The cron Worker does not retry a failed trigger: the 15:50Z watchdog run on
   2026-11-25 never started, during a GitHub Actions incident.
 - The 7- and 14-day word can read SCRAP at a Central Valley base, because
@@ -103,29 +190,37 @@ Still open, known:
 - `forecast.yml`: the planner's "fetch the live payload" step has a 4-minute
   timeout and no `continue-on-error`; a hung KV read fails that tick and skips
   its planner build and bake gate until the next tick.
-- No workflow runs the 19 test files; they protect a release only when run
+- No workflow runs the 20 test files; they protect a release only when run
   by hand.
 - A hand edit of `daycal.json` that changes (rather than removes) a value
   still loads.
 - 375 px: the page is about 125 px wider than the screen in every phone
   state measured, the bare map included (the search box sits off screen).
 - From the item 1–2 review: the app loads no airports if the basemap host
-  does not answer; fitted-tier days 6–8 at 50%+ verified 32–38% and still
+  does not answer (now measured; see the first item of this list);
+  fitted-tier days 6–8 at 50%+ verified 32–38% and still
   count toward the multi-day GO; 14-day "CHASEABLE HRS" sums over every field
   in reach.
 - `refresh_cat_nasr` must move to the FAA CSV tables before 2027-03-03.
 
 Owner decisions open:
-- Go or no-go on the expired-forecast fix for the public pages (above).
-- Go or no-go on making the launch plan's 40% bar apply to hours the launch
-  can still reach; some bases would then read "no launch time yet" where
-  they now show a low-chance launch.
+- **Go or no-go on the basemap repair (above).** It is the one open item
+  that can put a false "no fog" on the DEPLOY panel in the field.
+- Accept or reverse the new meaning of "leave by" (latest departure that
+  still reaches an hour at 40% or more). Reversing is a two-line change;
+  the row would then drop its launch before its own printed time.
+- Public-page wording and rules, each a go or no-go: name the fog's own
+  end in the TAF sentence; say "dense fog" only for FG or BR groups; do
+  not quote a TAF whose decode lost a group; an age limit (2 to 3 h) on
+  the hub's "fog at the latest observation"; count only hours ahead of the
+  build in the public forecast's peak; the date on hub TAF rows.
+- Hand back the held forecast when a refetch stalls, so the hourly section
+  does not go blank for 15 minutes.
 - KMCC, KBAB and KSUU are filed as West Coast, so they show an uncapped day
   chance (KMCC 49%) beside capped Central Valley neighbours 7–9 nm away
   (KMHR 23%). The 2023–25 record does not support moving KMCC or KBAB; KSUU
   leans the other way. A move is a refit with `fit_daycal.py`, not a hand
   edit.
-- Pushover account now, or wait for the iPhone app.
 - Where the GO and MARGINAL bars sit (still 50% / 25%).
 - What a Central Valley day should read when the capped day chance (22–23%)
   sits under a high peak hour: NO VERDICT today on the one-day view, SCRAP
