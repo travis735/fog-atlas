@@ -25,6 +25,7 @@ import {
   ledLegend, ledPopupLines, ledMethodWords,
   type ChaseEnd, type LedChoice, type LedBlock, type LedTag,
 } from "./led.ts";
+import { readList, listRetryMs, listWaitWords, firedLate, BASEMAP_WAIT_MS } from "./airports.ts";
 
 // maplibre 6 finds its worker next to its own module URL, which the bundle
 // rewrites — point it at the copy vite emits instead
@@ -120,6 +121,162 @@ map.getCanvas().addEventListener("webglcontextlost", () => {
   }, 1500);
 });
 
+// ---- the map and the airport list arrive on their own, in either order ----
+// Until 2026-11-28 the airport list, every layer, the LED tick and the address
+// route (#deploy, #chase ...) all sat inside map.on("load"). MapLibre fires
+// "load" only when the basemap's style, its sources, every tile in view and
+// its sprite have loaded or failed, and the basemap is another company's
+// server. With that host not answering, fogatlas.org/#deploy opened nothing
+// and said nothing, for ever, and DEPLOY or CHASE tapped before the list was
+// in drew from an empty list: "no CHASE base set", "BEST BASES 0", "No
+// expected fog within range of any base", with a base saved and eight bases
+// in fog.
+// Now the list is asked for at start (loadAirports), a panel opens when what
+// it needs is on hand (routeHash, needList), and what goes on the map is put
+// there when BOTH the map can take it and the list is in (mapPaint).
+// "The map can take it" is its style being in, MapLibre's "style.load": from
+// then on addSource and addLayer work (before it they throw "Style is not
+// done loading"), and it waits for no tile and no sprite. Read from
+// maplibre-gl 6.16.0: style.ts _load sets _loaded and fires "style.load";
+// map.ts fires "load" from _render only once every tile manager has loaded.
+let mapReady = false;
+// What was asked of the map before it could take it: the latest of each kind
+// (the NOW dots, the selection marker, the board's and the planner's overlays),
+// kept in the order each was first asked for. mapPaint draws them in that
+// order, so their layers stack as they do on a map that was ready (drawn in a
+// fixed order, live-fog dots ticked after a planner sat under its dots).
+const mapWants = new Map<string, () => void>();
+map.on("style.load", () => {
+  mapReady = true;
+  const again = mapPainted; // the style MapLibre had, rebuilt: the airports and their layers came back with it
+  try { mapPaint(); } catch (e) { console.error("the map layers failed to draw", e); }
+  // MapLibre rebuilds the style it has after its workers were started again
+  // and after a restored WebGL context, and for the frame in between the map
+  // holds no layer. What was asked of it in that frame was kept in mapWants
+  // and never drawn: mapPaint draws only once. Measured 2026-11-28, a board
+  // open and a filter chip tapped in that frame: the dots kept the old filter
+  // (38 airports; the same tap on a map that was not rebuilding gave 39) until
+  // the panel's next redraw. So it is drawn here. Each on its own: one that
+  // fails must not keep the rest off the map. The list is emptied first: one
+  // that still finds no layer (the workers started twice in a row, the style
+  // rebuilt again at once) asks again, and is drawn at the frame after.
+  if (!again) return;
+  const wants = [...mapWants.values()];
+  mapWants.clear();
+  for (const draw of wants) try { draw(); } catch (e) { console.error("the map layers failed to draw", e); }
+});
+
+// The basemap is the one part of the page another company serves. When its
+// style does not load, a plain dark background takes its place, so the
+// airports, rings and markers still draw, and one quiet line says so. An
+// error before the style is in is the style's, unless it is the map's own
+// worker script's (next block): until then the map has asked for nothing
+// else. A style that has not answered in 20 s is treated the same (a request
+// that never answers must not leave the map empty for good). The basemap is
+// not asked for again: a reload does that.
+const PLAIN_STYLE: maplibregl.StyleSpecification = {
+  version: 8, sources: {},
+  layers: [{ id: "background", type: "background", paint: { "background-color": "#0e0e0e" } }],
+};
+let basemapOut = false;
+function basemapFallback() {
+  if (mapReady || basemapOut) return;
+  basemapOut = true;
+  try { map.setStyle(PLAIN_STYLE, { diff: false }); } catch (e) { console.error("the plain map background could not be set", e); }
+  mapSay();
+}
+map.on("error", (e) => {
+  console.error(e.error); // what MapLibre does itself when nothing listens for "error"
+  // the worker's failure reaches the map as well: with the basemap host healthy
+  // it threw a good background away and said the background did not load
+  if (!/^Worker failed to load/.test(String(e.error?.message))) basemapFallback();
+});
+// (a page the phone had put away wakes with this timer overdue, before a style
+// that arrived meanwhile has been read: the wait starts again, ./airports.ts firedLate)
+const basemapWait = (setAt = Date.now()) => setTimeout(() => (firedLate(setAt, BASEMAP_WAIT_MS, Date.now()) ? basemapWait() : basemapFallback()), BASEMAP_WAIT_MS);
+basemapWait();
+
+// The map draws nothing, not even the airports, without its worker script, a
+// file of this site's own (154 KB on the wire). MapLibre asks for it once.
+// Measured 2026-11-28 on weak data: the signal lost for 20 s while that file
+// was on its way, and the map stayed empty for the whole visit with nothing
+// said (planner filled at 58 s, 0 airports drawn). MapLibre reports a worker
+// that did not start on its shared dispatcher (util/actor.ts createActors).
+// It is then said on the map's line, and the workers are started again after
+// 5, 15 and 30 s, then every minute, with MapLibre's own ensureWorkers(): it
+// pings them and replaces only workers that do not answer, and the map then
+// rebuilds its style with every layer the page has added (ui/map.ts
+// _handleWorkersRestarted).
+const mapWorkers = maplibregl.getGlobalDispatcher();
+let workerFails = 0;                          // starts in a row that failed; 0: they run, as far as the page knows
+let workerAgain: Promise<void> | null = null; // one new start at a time, however many workers report
+mapWorkers.on("error", (e) => {
+  console.error(e.error); // what MapLibre does itself when nothing listens for "error"
+  workerAgain ??= (async () => {
+    if (await mapWorkers.ping()) return; // they answer, so this was not a failed start
+    const n = ++workerFails;
+    mapSay();
+    await new Promise((r) => setTimeout(r, listRetryMs(n)));
+    // The airport list and the panel that waits for it first: the pilot needs
+    // them more, and they share the link (on 400 kbit/s the planner filled 9 s
+    // later with the worker's 154 KB beside the list). And not while the page
+    // is hidden: the map takes its style back on a frame, and MapLibre makes
+    // this same check itself when the page is looked at.
+    if (airportsLoading) await airportsLoading.catch(() => {});
+    if (document.hidden) await new Promise((r) => document.addEventListener("visibilitychange", r, { once: true }));
+    await mapWorkers.ensureWorkers();
+    // they answer and the line comes down, or their script fails again: another "error", another wait
+    workersAnswer();
+  })().catch((err) => console.error("the map's workers could not be started again", err)).finally(() => { workerAgain = null; });
+});
+
+// The line comes down when the workers answer, whoever started them. MapLibre
+// checks them itself each time the page is looked at again, and starts them
+// again if they do not answer within 500 ms (util/global_dispatcher.ts
+// watchWorkers). Measured 2026-11-28, the script cut
+// twice and the page in its 15 s wait: the pilot looked away and back at 8 s,
+// MapLibre started the workers at once, the map drew at 8.7 s, and "map did
+// not load · still trying" stood over it until 21.5 s, when the wait above ran
+// out and asked. So every new set of workers is asked while the line is up.
+// MapLibre fires "workerscreate" on its dispatcher each time a set is made
+// (global_dispatcher.ts buildActors: the first set of the visit, when no line
+// is up and nothing is asked, and every set that replaces one). A set is made
+// before its script has loaded, so the answer is waited for with a ping that
+// does not give up: 2^31-1 ms is the longest wait a timer takes, and MapLibre's
+// own 500 ms is over before a script on weak data is in.
+// A ping also comes back true when its workers are thrown away unanswered
+// ("an error is still an answer", global_dispatcher.ts answersPing): a set
+// whose script failed too, replaced by the next start. That is not an answer.
+// MapLibre makes the next set in the same turn of the browser's event loop
+// (worker_pool.ts restart; measured in Chromium and Firefox: "workerscreate"
+// for the new set, then the old ping comes back true, both before the next
+// turn), and the new set is asked like any other. So only the newest question
+// counts, and its answer is looked at one turn later, when every set made
+// meanwhile has been asked.
+let workerAsks = 0; // questions put to the workers so far
+function workersAnswer() {
+  const ask = ++workerAsks;
+  mapWorkers.ping(2 ** 31 - 1).then((alive) => setTimeout(() => {
+    if (alive && ask === workerAsks && workerFails) { workerFails = 0; mapSay(); }
+  }, 0));
+}
+mapWorkers.on("workerscreate", () => { if (workerFails) workersAnswer(); });
+
+// The one line about the map, for what is wrong with it now. It says only what
+// holds in every state: "airports are drawn without it" stood over a map with
+// no airport on it while the airport list was still on its way. What to do is
+// in the words, not in the hover text: a phone shows no hover text.
+function mapSay() {
+  const chip = $("#map-chip");
+  const [words, title] =
+    workerFails ? ["map did not load · still trying", "A script the map needs did not load, so nothing can be drawn on the map yet. The page asks for it again by itself. The panels do not need it."]
+    : basemapOut ? ["map background did not load · reload to try again", "The background map (coastlines, borders, place names) comes from another server, and it did not load."]
+    : ["", ""];
+  chip.textContent = words;
+  chip.title = title;
+  chip.hidden = !words;
+}
+
 // scrub value = mean over the selected month window at the scrubbed hour
 function pctExpr(): any {
   const terms = state.months.map((m) => ["at", m * 24 + state.hr, ["get", "g"]]);
@@ -160,18 +317,130 @@ const glowOpacityZ = (): any => ["interpolate", ["linear"], ["zoom"],
 const heatWeight = (): any => ["*", ["get", "reliable"],
   ["interpolate", ["linear"], pctExpr(), 0, 0, 1, 0.12, 3, 0.35, 12, 0.7, 40, 1]];
 
-map.on("load", async () => {
-  const data = await (await fetch("/data/airports.json")).json();
-  state.airports = data.airports;
-  if (data.window) {
-    state.window = data.window;
-    const tag = document.querySelector("#brand p");
-    if (tag) {
-      tag.textContent = `where the sky closes · ${winSpan()} METAR climatology`;
-      (tag as HTMLElement).title = `data through ${data.window.through}`;
+// ---------- the airport list ----------
+// One request at a time, shared by whoever asks. A failed read is never kept
+// as an empty list: it has a reason (./airports.ts), it is said wherever
+// something waits for the list (listSay), and it is tried again after 5, 15
+// and 30 s, then every minute, and at once when a panel is asked for.
+// `asked`: this try was started by the pilot or by the link coming back, not
+// by the page's own timer. Such a try does not lengthen the timer's waits:
+// three taps on a failing list had moved the next timed try from 5 s to 60 s.
+let airportsLoading: Promise<boolean> | null = null;
+let airportsFail: { why: string; n: number } | null = null; // the last read failed; n: the timed tries count
+let airportsRetry: ReturnType<typeof setTimeout> | undefined;
+function loadAirports(asked = false): Promise<boolean> {
+  if (state.airports.length) return Promise.resolve(true);
+  clearTimeout(airportsRetry); // asked for now: this is the next try
+  const starts = !airportsLoading;
+  airportsLoading ??= (async () => {
+    const got = await readList<{ airports: Airport[]; window?: typeof state.window }>((url, init) => fetch(url, init), "/data/airports.json");
+    airportsLoading = null;
+    if (!got.ok) {
+      airportsFail = { why: got.why, n: (airportsFail?.n ?? 0) + (asked && airportsFail ? 0 : 1) };
+      airportsRetry = setTimeout(loadAirports, listRetryMs(airportsFail.n));
+      listSay();
+      return false;
     }
-  }
+    airportsFail = null;
+    state.airports = got.data.airports;
+    if (got.data.window) {
+      state.window = got.data.window;
+      const tag = document.querySelector("#brand p");
+      if (tag) {
+        tag.textContent = `where the sky closes · ${winSpan()} METAR climatology`;
+        (tag as HTMLElement).title = `data through ${got.data.window.through}`;
+      }
+    }
+    // a methodology panel opened before the list was in names its years now
+    const span = panelContent.querySelector("#method-span");
+    if (span) span.textContent = winSpan();
+    // each part on its own: one that fails to draw must not keep a panel from opening
+    try { mapPaint(); } catch (e) { console.error("the map layers failed to draw", e); }
+    const want = listWant;
+    listWant = null;
+    try { listSay(); } catch (e) { console.error("a line that waited for the airport list failed to update", e); }
+    if (want && want.seq === panelToolSeq) {
+      // the list is in; what is still on its way now is the panel's own data
+      const line = panelContent.querySelector<HTMLElement>("#list-wait");
+      if (line) { line.textContent = "Loading…"; line.style.color = ""; }
+      await want.open(); // this read is over once the panel it was for is drawn (the map's worker waits for that)
+    }
+    return true;
+  })();
+  // A new read after a failed one: the lines that said "did not load. Still
+  // trying" now say a read is on its way (./airports.ts listWaitWords), and say
+  // the other again if this one fails too.
+  if (starts && airportsFail) try { listSay(); } catch (e) { console.error("a line that waited for the airport list failed to update", e); }
+  return airportsLoading;
+}
 
+// The words on screen that speak of the list follow its state: the panel that
+// waits for it, the search box and the NOW chip. Called when a read fails,
+// when a new read starts after a failed one, and when the list arrives.
+function listSay() {
+  listWantDraw();
+  if (!searchResults.hidden && searchResults.querySelector(".search-wait")) runSearch();
+  nowAgain();
+}
+
+// Rankings, CHASE, DEPLOY and an airport page are drawn from the list. Asked
+// for while it is not in, a panel is not drawn from an empty one: it is held
+// here under its own title with a line that says what it waits for, and it
+// opens by itself when the list arrives. Like any other panel it owns the
+// panel until something else is asked for (panelToolSeq).
+// `quiet`: it waits with nothing on screen (an address that cannot be an
+// airport's: "NONSENSE / Loading the airport list…" was a panel that then
+// shut without a word).
+let listWant: { seq: number; title: string; open: () => unknown; quiet: boolean } | null = null;
+function needList(title: string, open: () => unknown, quiet = false): boolean {
+  if (state.airports.length) return false;
+  listWant = { seq: ++panelToolSeq, title, open, quiet };
+  if (!quiet) {
+    listWantDraw();
+    panel.hidden = false;
+    document.body.classList.add("panel-open");
+  }
+  loadAirports(true); // a new try now, unless one is on its way
+  return true;
+}
+function listWantDraw() {
+  if (!listWant || listWant.quiet || listWant.seq !== panelToolSeq) return;
+  panelContent.innerHTML = `
+    <h2>${escHtml(listWant.title)}</h2>
+    <p class="sub" id="list-wait" role="status" data-for="${escHtml(listWant.title)}"${airportsFail ? ' style="color:#ffb347"' : ""}>${escHtml(listWaitWords(airportsFail, true, !!airportsLoading))}</p>`;
+}
+// What a waiting line stood in for will not be drawn after all: the line is
+// taken down. With a title, only the line under that title (no such airport).
+// With none, whatever waiting line is up (an airport page that did not load:
+// by then that request owns the panel, and the tool whose line it was has
+// given up, so "Deploy planner / Loading…" stood for good with nothing loading).
+function listWaitClose(title?: string) {
+  const line = panelContent.querySelector<HTMLElement>("#list-wait");
+  if (!line || (title != null && line.dataset.for !== title)) return;
+  panelContent.innerHTML = "";
+  panel.hidden = true;
+  document.body.classList.remove("panel-open");
+}
+
+// The panel the address names. Methodology needs nothing; the others wait for
+// the airport list (needList), and none of them waits for the map.
+function routeHash() {
+  const hash = location.hash.slice(1);
+  if (hash === "rankings") openRankings();
+  else if (hash === "methodology") openMethodology();
+  else if (hash === "chase") openChase();
+  else if (hash === "deploy") openDeploy();
+  else if (hash.length > 1) openAirport(hash.toUpperCase());
+}
+
+// The airport dots and the fog field: drawn once, when both the map can take
+// them and the airport list is in, whichever comes first (called from
+// "style.load" and from loadAirports). Then everything that was asked of the
+// map before that. Once, as the "load" handler it was: its handlers must not
+// go on twice.
+let mapPainted = false;
+function mapPaint() {
+  if (mapPainted || !mapReady || !state.airports.length) return;
   const fc = {
     type: "FeatureCollection",
     features: state.airports.map((a) => ({
@@ -196,7 +465,11 @@ map.on("load", async () => {
       },
     })),
   };
+  // (this throws while MapLibre rebuilds the style after its workers were
+  // started again; nothing is marked drawn then, and the "style.load" that
+  // follows draws)
   map.addSource("airports", { data: fc as any, type: "geojson" });
+  mapPainted = true;
 
   // world-zoom fog field: a continuous luminous layer weighted by the
   // scrubbed fog % — fog banks, not bubble soup; fades out as dots fade in
@@ -302,16 +575,18 @@ map.on("load", async () => {
   }
 
   // the LED tick needs the airport dots above (its rings sit around them); not
-  // awaited, so a slow chase.json never holds up the panel the hash asks for
+  // awaited, so a slow chase.json holds up nothing else
   initLed();
 
-  const hash = location.hash.slice(1);
-  if (hash === "rankings") openRankings();
-  else if (hash === "methodology") openMethodology();
-  else if (hash === "chase") openChase();
-  else if (hash === "deploy") openDeploy();
-  else if (hash.length > 1) openAirport(hash.toUpperCase());
-});
+  // What was asked of the map before it could take it. (A month or hour moved
+  // meanwhile needs nothing here: the layers above were made from the scrubber
+  // as it stands now.) The ILS and LPV ticks first: an open board or planner
+  // then puts its own filter over them, as it does when it opens. Then the
+  // rest, in the order it was asked for (mapWants).
+  if (state.ilsOnly || state.lpvOnly) applyApproachFilters();
+  for (const draw of mapWants.values()) draw();
+  mapWants.clear();
+}
 
 // "ILS only": hide airports KNOWN to have no ILS (US per NASR); intl
 // unknowns stay — absence of evidence isn't absence of an ILS
@@ -347,6 +622,10 @@ $<HTMLInputElement>("#lpv-only").addEventListener("change", (e) => {
 let nowTimer: ReturnType<typeof setTimeout> | undefined;
 let nowSeq = 0;
 let nowShownAt: number | null = null; // when the glow on the map last came from a healthy read
+let nowOn = false;                    // the tick
+// the read last painted and when it was made: painted again when the airport
+// list or the map arrives after it (nowAgain)
+let nowLast: { read: FeedRead; at: number } | null = null;
 
 // One read of /api/now for whoever asks (this layer and the CHASE board share
 // a request that is already in flight). It never throws and never hands back
@@ -405,8 +684,9 @@ async function refreshNow() {
   await loadChaseData();
   const read = await readLiveFeed();
   if (seq !== nowSeq) return; // NOW was switched off, or restarted, while this read was in flight
+  nowLast = { read, at: Date.now() };
   try {
-    paintNow(read);
+    paintNow(read, nowLast.at);
   } finally {
     // Scheduled in a finally: the next read used to be the last statement
     // after the painting, so one exception in between ended the layer's
@@ -416,14 +696,23 @@ async function refreshNow() {
   }
 }
 
-function paintNow(read: FeedRead) {
+// `readAt`: when the read was made (a read painted again keeps its own time)
+function paintNow(read: FeedRead, readAt: number) {
   const chip = $("#now-chip");
   chip.hidden = false;
+  const waits = read.ok && !state.airports.length;
+  chip.classList.toggle("wait", waits); // those words may wrap: four of the six reasons ran past the edge of a phone
+  if (waits) {
+    // The count is of airports in the list. Ticked before the list was in,
+    // this chip said "0 below CAT I" over an empty map. It says what it waits
+    // for, and the read is painted when the list arrives (listSay).
+    chip.textContent = listWaitWords(airportsFail, false, !!airportsLoading);
+    return;
+  }
   if (read.ok) {
     const byIcao = new Map(state.airports.map((a) => [a.icao, a]));
     const feats: any[] = [];
     let reds = 0;
-    const readAt = Date.now();
     for (const [icao, ob] of read.obs) {
       // The CHASE board's own rule: a report over 75 minutes old is not
       // "now". The chip counted every report in the file, so with five
@@ -454,41 +743,55 @@ function paintNow(read: FeedRead) {
   }
 }
 
+// The NOW layers: made on first use, above the airport dots, and switched on.
+// Ticked before the map could take them (this threw "Style is not done
+// loading"), they are made when it can: mapPaint calls this again.
+function nowShow() {
+  if (!map.getLayer("glow")) { mapWants.set("now", () => { if (nowOn) { nowShow(); nowAgain(); } }); return; }
+  if (!map.getSource("nowsrc")) {
+    map.addSource("nowsrc", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
+    map.addLayer({
+      id: "now-glow", type: "circle", source: "nowsrc",
+      paint: {
+        "circle-radius": ["interpolate", ["linear"], ["zoom"], 1, 9, 6, 16],
+        "circle-blur": 1.1,
+        "circle-color": ["match", ["get", "sev"], "red", "#ff5a4d", "#ffb347"],
+        "circle-opacity": 0.55,
+      },
+    });
+    map.addLayer({
+      id: "now-core", type: "circle", source: "nowsrc",
+      paint: {
+        "circle-radius": ["interpolate", ["linear"], ["zoom"], 1, 3.2, 6, 5.5],
+        "circle-color": ["match", ["get", "sev"], "red", "#ff5a4d", "#ffb347"],
+        "circle-stroke-width": 1, "circle-stroke-color": "#fff8",
+      },
+    });
+    map.on("click", "now-core", (ev) => {
+      if (ledOwnsClick(ev.point)) return;
+      const icao = ev.features?.[0]?.properties.icao;
+      if (icao) openAirport(icao);
+    });
+    map.on("mousemove", "now-core", () => { map.getCanvas().style.cursor = "pointer"; });
+  }
+  map.setLayoutProperty("now-glow", "visibility", "visible");
+  map.setLayoutProperty("now-core", "visibility", "visible");
+}
+// the last read, painted again now that the airport list or the map is here
+function nowAgain() {
+  if (nowOn && nowLast) paintNow(nowLast.read, nowLast.at);
+}
+
 $<HTMLInputElement>("#now-mode").addEventListener("change", (e) => {
   const on = (e.target as HTMLInputElement).checked;
+  nowOn = on;
   if (on) {
-    if (!map.getSource("nowsrc")) {
-      map.addSource("nowsrc", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
-      map.addLayer({
-        id: "now-glow", type: "circle", source: "nowsrc",
-        paint: {
-          "circle-radius": ["interpolate", ["linear"], ["zoom"], 1, 9, 6, 16],
-          "circle-blur": 1.1,
-          "circle-color": ["match", ["get", "sev"], "red", "#ff5a4d", "#ffb347"],
-          "circle-opacity": 0.55,
-        },
-      });
-      map.addLayer({
-        id: "now-core", type: "circle", source: "nowsrc",
-        paint: {
-          "circle-radius": ["interpolate", ["linear"], ["zoom"], 1, 3.2, 6, 5.5],
-          "circle-color": ["match", ["get", "sev"], "red", "#ff5a4d", "#ffb347"],
-          "circle-stroke-width": 1, "circle-stroke-color": "#fff8",
-        },
-      });
-      map.on("click", "now-core", (ev) => {
-        if (ledOwnsClick(ev.point)) return;
-        const icao = ev.features?.[0]?.properties.icao;
-        if (icao) openAirport(icao);
-      });
-      map.on("mousemove", "now-core", () => { map.getCanvas().style.cursor = "pointer"; });
-    }
-    map.setLayoutProperty("now-glow", "visibility", "visible");
-    map.setLayoutProperty("now-core", "visibility", "visible");
+    nowShow();
     refreshNow(); // schedules its own next read: 180 s after a healthy one, 60 s after a failed one
   } else {
     clearTimeout(nowTimer);
     nowSeq++; // a read still in flight must not repaint the chip or restart the timer
+    nowLast = null;
     if (map.getLayer("now-glow")) {
       map.setLayoutProperty("now-glow", "visibility", "none");
       map.setLayoutProperty("now-core", "visibility", "none");
@@ -529,7 +832,7 @@ const ledSaved = (): boolean => { try { return localStorage.getItem("fa-led") ==
 const ledSave = (on: boolean) => { try { localStorage.setItem("fa-led", on ? "1" : "0"); } catch { /* not saved */ } };
 
 // The ring hugs the airport dot: the dot's own radius (see `base` and
-// `radius` in the load handler) plus a gap, so it never covers the dot, the
+// `radius` in mapPaint) plus a gap, so it never covers the dot, the
 // NOW core (5.5 px) or the CHASE core, and a glow shows through its middle.
 const ledRingRadius = (gap: number): any => ["interpolate", ["linear"], ["zoom"],
   1, 4 + gap - 4.5,
@@ -689,7 +992,7 @@ async function ledNeedData() {
 function initLed() {
   const box = $<HTMLInputElement>("#led-show");
   if (ledSaved()) box.checked = true;
-  ledOn = box.checked; // also a tick made before the map finished loading
+  ledOn = box.checked; // also a tick made before the map could take the dots
   // chase.json is read at page load even with the tick off (26 KB gzipped
   // beside a 7 MB airports.json): only then can the tick say that an older
   // build has no LED data before anyone clicks it
@@ -711,6 +1014,14 @@ let searchSel = 0;
 function runSearch() {
   const q = searchInput.value.trim().toLowerCase();
   if (q.length < 2) { searchResults.hidden = true; return; }
+  if (!state.airports.length) {
+    // Not "no match": the list this searches is not in. The line says so, and
+    // the search runs again by itself when the list arrives (listSay). It is
+    // not a .search-row, so Enter and the arrow keys have nothing to pick.
+    searchResults.innerHTML = `<div class="search-wait" role="status" style="padding:8px 13px;font-size:12px;color:${airportsFail ? "#ffb347" : "var(--ink-dim)"}">${escHtml(listWaitWords(airportsFail, false, !!airportsLoading))}</div>`;
+    searchResults.hidden = false;
+    return;
+  }
   const hits = state.airports
     .filter((a) =>
       a.icao.toLowerCase().includes(q) ||
@@ -767,6 +1078,7 @@ document.addEventListener("click", (e) => {
 let rankCatIOnly = true;
 
 function openRankings() {
+  if (needList("Where EFVS buys the most", openRankings)) return; // "0 airports analyzed" over an empty table, before the list was in
   history.replaceState(null, "", "#rankings");
   panelToolSeq++; // a CHASE or DEPLOY that is still loading must not open over this
   closeChaseMap();
@@ -846,11 +1158,13 @@ function openMethodology() {
   closeChaseMap();
   closeDeployMap();
   setSelected(null);
+  // This panel needs neither the map nor the airport list. The years of the
+  // archive come with the list: none are named until it is in (loadAirports).
   panelContent.innerHTML = `
     <h2>Methodology</h2>
     <p class="sub">what this map can and cannot tell you</p>
     <h3>Observation basis</h3>
-    <p class="note" style="margin-top:6px">Routine hourly METARs ${winSpan()} (Iowa Environmental Mesonet archive), one observation per hour — the last routine report in each UTC hour. SPECIs are deliberately excluded so frequencies are an unbiased sample of hours. "% of hours" uses hours with a valid visibility report as the denominator; per-airport archive coverage is shown in each deep-dive.</p>
+    <p class="note" style="margin-top:6px">Routine hourly METARs <span id="method-span">${state.airports.length ? winSpan() : ""}</span> (Iowa Environmental Mesonet archive), one observation per hour — the last routine report in each UTC hour. SPECIs are deliberately excluded so frequencies are an unbiased sample of hours. "% of hours" uses hours with a valid visibility report as the denominator; per-airport archive coverage is shown in each deep-dive.</p>
     <h3>The three bands (visibility OR ceiling)</h3>
     <p class="note" style="margin-top:6px">A CAT I approach needs visibility above minima AND ceiling above the ~200 ft decision height; both terms enter the bands.<br/>
     <b style="color:var(--ink)">Normal</b> — vis ≥ ½ SM (~800 m) and ceiling ≥ 200 ft.<br/>
@@ -995,6 +1309,11 @@ async function getForecast(): Promise<any | null> {
 
 // red selection marker on the airport whose deep-dive is open
 function setSelected(a: Airport | null) {
+  if (!map.getLayer("glow")) {
+    // the map cannot take the marker yet: mapPaint draws it (a "none" only replaces a marker that is waiting)
+    if (a || mapWants.has("sel")) mapWants.set("sel", () => setSelected(a));
+    return;
+  }
   if (!map.getSource("selsrc")) {
     if (!a) return;
     map.addSource("selsrc", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
@@ -1049,8 +1368,10 @@ setInterval(airportTick, 30_000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) airportTick(); });
 
 async function openAirport(icao: string) {
+  // an airport address opened before the list is in; the waiting panel is only for an address shaped like an airport's
+  if (needList(icao, () => openAirport(icao), !/^[A-Z0-9]{3,4}$/.test(icao))) return;
   const a = state.airports.find((x) => x.icao === icao);
-  if (!a) return;
+  if (!a) { listWaitClose(icao); return; }
   const mine = ++airportSeq;
   const tool = ++panelToolSeq; // a CHASE or DEPLOY that is still loading must not open over this
   // still the page the pilot asked for last: no later airport, and no CHASE, DEPLOY, list or close since
@@ -1069,7 +1390,10 @@ async function openAirport(icao: string) {
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
     detail = await r.json();
   } catch {
-    if (current()) flash(`${icao} could not be opened: its page data did not load. What was on screen is still running.`);
+    if (current()) {
+      listWaitClose();
+      flash(`${icao} could not be opened: its page data did not load. What was on screen is still running.`);
+    }
     return;
   }
   if (!current()) return;
@@ -2074,7 +2398,8 @@ function ledLegendHtml(id: string): string {
 // dim the world to the chase set: dots filter to candidates+base, the fog
 // field recedes, and a still-air range ring circles the base
 function chaseApplyMap(cands: ChaseCand[], base: Airport | undefined, inFog: ChaseCand[] = [], dim = false) {
-  if (!map.getLayer("glow")) return;
+  // the map cannot take it yet: mapPaint draws it when it can, if the board is still open
+  if (!map.getLayer("glow")) { mapWants.set("chase", () => { if (chaseOpen) chaseApplyMap(cands, base, inFog, dim); }); return; }
   if (!map.getSource("chase-src")) {
     map.addSource("chase-src", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
     map.addSource("chase-live-src", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
@@ -2205,6 +2530,8 @@ function chaseRowBadges(end: ChaseEnd, icao: string): string {
 }
 
 async function openChase() {
+  // the board is not drawn from an empty airport list (an empty base field with a base saved, and "Set a base airport")
+  if (needList("Fog chase", openChase)) return;
   const mine = ++panelToolSeq;
   history.replaceState(null, "", "#chase");
   closeDeployMap();
@@ -2727,7 +3054,8 @@ function deployRank(): { targets: { a: Airport; eh: number }[]; top: DeployBase[
 }
 
 function deployApplyMap(targets: { a: Airport; eh: number }[], top: DeployBase[], ringBase?: Airport) {
-  if (!map.getLayer("glow")) return;
+  // the map cannot take it yet: mapPaint draws it when it can, if the planner is still open
+  if (!map.getLayer("glow")) { mapWants.set("deploy", () => { if (deployOpen) deployApplyMap(targets, top, ringBase); }); return; }
   if (!map.getSource("deploy-src")) {
     map.addSource("deploy-src", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
     map.addSource("deploy-ring-src", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
@@ -2835,6 +3163,8 @@ function closeDeployMap() {
 }
 
 async function openDeploy() {
+  // the planner is not drawn from an empty airport list ("no CHASE base set", "BEST BASES 0", "No expected fog", with a base saved)
+  if (needList("Deploy planner", openDeploy)) return;
   const mine = ++panelToolSeq;
   await loadChaseData(); // a failure is said on the panel and tried again on the next open
   // The first open waits for the plan. A later open shows the copy on hand at
@@ -4417,3 +4747,17 @@ applyScrub();
   // show that toggling the tick did not stack a second handler
   led: () => ({ on: ledOn, clicks: ledClicks, airports: ledData()?.airports.length ?? null, choice: ledChoice() }),
 };
+
+// Start. The airport list is asked for now, and the panel the address names
+// opens as soon as what it needs is on hand. Neither waits for the map.
+loadAirports();
+routeHash();
+// A list that failed is asked for again at once when the link is back, when
+// the page is looked at again and when the search box is entered, as it is
+// when a panel is asked for. (The timed tries are up to a minute apart: the
+// first one after a 22 s loss of signal came 28 s after the signal did.)
+// With the list in, or a read on its way, this asks for nothing.
+const listNow = () => { loadAirports(true); };
+window.addEventListener("online", listNow);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) listNow(); });
+searchInput.addEventListener("focus", listNow);

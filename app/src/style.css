@@ -129,6 +129,14 @@ body.panel-open #topbar-row { right: min(440px, 100vw); }
   border-radius: 9px; color: #ffb347; font-size: 11px; letter-spacing: 0.06em;
   backdrop-filter: blur(12px); white-space: nowrap;
 }
+/* while it says why the airport list is not in, it may wrap: those words are longer than a phone is wide */
+#now-chip.wait { white-space: normal; max-width: 100%; }
+/* the map's own line (its background or its script did not load): quiet, not an alarm; the tools do not need the map */
+#map-chip {
+  padding: 9px 12px; background: var(--panel); border: 1px solid var(--hairline);
+  border-radius: 9px; color: var(--ink-dim); font-size: 11px; letter-spacing: 0.06em;
+  backdrop-filter: blur(12px); max-width: 100%;
+}
 
 #ils-toggle, #lpv-toggle, #now-toggle {
   display: flex; align-items: center; gap: 6px; padding: 9px 12px;
