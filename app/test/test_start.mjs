@@ -1533,6 +1533,52 @@ const tests = {
     for (const p of [down, slow, tochase, both]) assert.deepEqual([p.pageErrors, p.errors], [[], []]);
   },
 
+  async "the note under the CHASE board names no source and no country while the list of chase airports is missing"() {
+    // Found on the live site 2026-11-29: with /data/chase.json failed the note read "Infrastructure: FAA NASR + CIFP
+    // LPV; minima heights are tier proxies, not chart DAs. US airports only — curated Canadian fields arrive in a
+    // later build." (no date) under the banner saying the list did not load, while the list held 37 Canadian fields.
+    const note = (p) => /ETE is great-circle still-air[^¦]*/.exec(p.panel())?.[0].trim();
+    const ETE = "ETE is great-circle still-air — no winds, no climb/descent.";
+    const SRC = "Infrastructure: FAA NASR 2026-10-29 + CIFP LPV; minima heights are tier proxies, not chart DAs.";
+    const CA = "Canadian fields are a hand-picked curated set (border belt, Maritimes, the foggiest): lights, RVR and approach type from CFS/CAP chart research, runway lengths from OurAirports — not authoritative data.";
+    const US = "This list has US airports only.";
+    // a list with one curated Canadian field (the build's meta.ca counts them)
+    const WITH_CA = { ...CHASE, meta: { ...CHASE.meta, ca: 1 }, airports: { ...CHASE.airports, CYXX: [{ ...END("07"), cur: 1 }] } };
+    let m = 0, out = null;
+    const page = await startPage({ hash: "#chase", list: "ok", answers: { "/data/chase.json": () => (++m === 1 ? json("Service Unavailable", 503) : new Promise((r) => { out = r; })) } });
+    assert.match(page.panel(), /CHASE AIRPORT LIST DID NOT LOAD/);
+    assert.equal(note(page), `${ETE} Minima heights are tier proxies, not chart DAs.`);
+    assert.doesNotMatch(page.panel(), /US airports only|later build|Canadian|FAA NASR/);
+    // the list arrives: the note names its source, its date and the Canadian tier
+    assert.ok(out, "the board's read has not asked for the list again");
+    out(json(WITH_CA));
+    await settle();
+    assert.equal(note(page), `${ETE} ${SRC} ${CA}`);
+    // a list with no Canadian field says so
+    const us = await startPage({ hash: "#chase", list: "ok" });
+    assert.equal(note(us), `${ETE} ${SRC} ${US}`);
+    // the Canadian sentence follows what the list holds: curated ends with no count in meta, or a count of "0"
+    const ends = await startPage({ hash: "#chase", list: "ok", answers: { "/data/chase.json": () => json({ ...WITH_CA, meta: { nasr_file: CHASE.meta.nasr_file } }) } });
+    assert.equal(note(ends), `${ETE} ${SRC} ${CA}`);
+    const zero = await startPage({ hash: "#chase", list: "ok", answers: { "/data/chase.json": () => json({ ...CHASE, meta: { ...CHASE.meta, ca: "0" } }) } });
+    assert.equal(note(zero), `${ETE} ${SRC} ${US}`);
+    // a NASR file that names no date (or is not text) prints no date and no gap where it was (the raw HTML: on
+    // screen and in plain() two spaces read as one)
+    for (const nasr_file of ["unknown", 20261029]) {
+      const undated = await startPage({ hash: "#chase", list: "ok", answers: { "/data/chase.json": () => json({ ...CHASE, meta: { ...CHASE.meta, nasr_file } }) } });
+      assert.equal(note(undated), `${ETE} Infrastructure: FAA NASR + CIFP LPV; minima heights are tier proxies, not chart DAs. ${US}`, `nasr_file ${nasr_file}`);
+      assert.doesNotMatch(undated.$("#panel-content").innerHTML, /NASR\s{2,}\+/, `nasr_file ${nasr_file}: a gap where the date was`);
+      assert.deepEqual([undated.pageErrors, undated.errors], [[], []]);
+    }
+    // the methodology panel's CHASE paragraph said the tiers "cover US airports only for now"; the Canadian set is
+    // hand-picked and its runway lengths are OurAirports'
+    await page.tap("#close"); await page.tap("#methodology");
+    const chase = /Fog chase \(CHASE\)(.*?)LED approach lights \(LED\)/.exec(page.panel())?.[1] ?? "";
+    assert.match(chase, /from FAA NASR \+ CIFP for US airports; for a hand-picked set of Canadian fields .* runway lengths from OurAirports .* Other Canadian airports are not on the board\./);
+    assert.doesNotMatch(chase, /US airports only|for now/);
+    for (const p of [page, us, ends, zero]) assert.deepEqual([p.pageErrors, p.errors], [[], []]);
+  },
+
   async "the link is back: an open planner asks at once for the plan and the list of chase airports it is missing"() {
     // both failed with the link down: the plan's own next try is a minute off, the list's the next tick
     let c = 0, d = 0;

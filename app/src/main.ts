@@ -1173,7 +1173,7 @@ function openMethodology() {
     <h3>Honest limitations</h3>
     <p class="note" style="margin-top:6px">METAR prevailing visibility is a proxy for RVR — RVR on a lit runway is often better, so the bands understate what's flyable; read them as a climatological index, not operating minima. Thresholds are global constants, not per-runway minima. CAT II/III flags are authoritative for the US (FAA CIFP), hand-curated internationally, and "assumed CAT I" elsewhere — confidence is shown per airport. The cause chart folds BR (mist) into fog: BR officially means vis ≥ 800 m, so BR on a sub-CAT-I observation is conservatively-coded fog.</p>
     <h3>Fog chase (CHASE)</h3>
-    <p class="note" style="margin-top:6px">A launch board for EFVS flight testing: airports filtered by per-runway infrastructure — approach light system, runway length, RVR sensors, and a <b>go-around height</b> tier: the lowest published minima height on the runway (ILS CAT I/II/III → 200/100/50 ft, LPV → ~250 ft, otherwise ≥350 ft). Tiers are proxies from FAA NASR + CIFP, not chart DAs, and cover US airports only for now. Distance and ETE are great-circle <b>still-air</b> at your cruise speed — no winds, no climb/descent. IN FOG NOW reads the same ~3-minute NOAA cache as NOW mode; LIKELY SOON ranks the top five by the experimental nowcast above. Alerts fire only while the tab is open — a static site cannot wake your phone. A scouting tool, not an ops release.</p>
+    <p class="note" style="margin-top:6px">A launch board for EFVS flight testing: airports filtered by per-runway infrastructure — approach light system, runway length, RVR sensors, and a <b>go-around height</b> tier: the lowest published minima height on the runway (ILS CAT I/II/III → 200/100/50 ft, LPV → ~250 ft, otherwise ≥350 ft). Tiers are proxies, not chart DAs: from FAA NASR + CIFP for US airports; for a hand-picked set of Canadian fields (border belt, Maritimes, the foggiest) from curated CFS/CAP chart research, with runway lengths from OurAirports — not authoritative data. Other Canadian airports are not on the board. Distance and ETE are great-circle <b>still-air</b> at your cruise speed — no winds, no climb/descent. IN FOG NOW reads the same ~3-minute NOAA cache as NOW mode; LIKELY SOON ranks the top five by the experimental nowcast above. Alerts fire only while the tab is open — a static site cannot wake your phone. A scouting tool, not an ops release.</p>
     <h3>LED approach lights (LED)</h3>
     <p class="note" id="led-method" style="margin-top:6px">${escHtml(ledMethodWords(ledData(), Date.now()))}</p>
     <h3>Does it predict real cancellations?</h3>
@@ -2568,7 +2568,7 @@ function chaseRowBadges(end: ChaseEnd, icao: string): string {
     `${end.len.toLocaleString()} ft`,
     end.rvr ? (end.rvr === "Y" ? "RVR" : `RVR ${end.rvr}`) : null,
     // a curated end has no LED source: it is unknown, and the row must not read as "no LED"
-    end.cur ? `<span title="infrastructure curated from AIP Canada / CFS sources — confidence-tagged, not authoritative FAA data. There is no LED data for Canadian fields: whether these approach lights are LED is unknown.">curated</span>` : null,
+    end.cur ? `<span title="Canadian runway end, curated: approach lights, RVR and approach type from CFS/CAP chart research (high- and medium-confidence ends only), runway length from OurAirports — not authoritative data. There is no LED data for Canadian fields: whether these approach lights are LED is unknown.">curated</span>` : null,
     led.other || null,
   ].filter(Boolean);
   return parts.join(" · ");
@@ -2603,6 +2603,23 @@ async function openChase() {
 // only when the pilot changes one (or opens the board). The strata live in
 // #chase-board and are redrawn by renderChaseBoard() on every data refresh,
 // so a refresh never touches a half-typed base, an open select or the focus.
+//
+// The note under the board: where the list's runway ends come from, and which
+// countries it holds. Without the list it names neither. Until 2026-11-29,
+// with the list failed, it named no date and said the list was US-only with
+// Canadian fields to come; the list held 37 curated Canadian fields.
+// The Canadian ends (pipeline/data/ca_chase_curated.csv): approach lights, RVR
+// and approach type researched from CFS / CAP charts, runway lengths copied
+// from OurAirports; a hand-picked set, not every Canadian airport.
+function chaseNote(): string {
+  if (!chaseData) return "Minima heights are tier proxies, not chart DAs.";
+  const date = String(chaseData.meta?.nasr_file ?? "").match(/\d{4}-\d{2}-\d{2}/)?.[0];
+  const canada = Number(chaseData.meta?.ca) > 0 || Object.values(chaseData.airports ?? {}).some((ends) => ends.some((e) => e.cur));
+  return `Infrastructure: FAA NASR${date ? ` ${date}` : ""} + CIFP LPV; minima heights are tier proxies, not chart DAs. ${canada
+    ? "Canadian fields are a hand-picked curated set (border belt, Maritimes, the foggiest): lights, RVR and approach type from CFS/CAP chart research, runway lengths from OurAirports — not authoritative data."
+    : "This list has US airports only."}`;
+}
+
 function renderChase() {
   if (!chaseOpen) return;
   const base = state.airports.find((x) => x.icao === chasePrefs.base);
@@ -2685,7 +2702,7 @@ function renderChase() {
     })()}
 
     <div id="chase-board"></div>
-    <p class="note">ETE is great-circle still-air — no winds, no climb/descent. Infrastructure: FAA NASR ${chaseData?.meta?.nasr_file?.match(/\d{4}-\d{2}-\d{2}/)?.[0] ?? ""} + CIFP LPV; minima heights are tier proxies, not chart DAs. ${chaseData?.meta?.ca ? `Canadian fields are curated from AIP Canada/CFS research (confidence-tagged) — not authoritative FAA data.` : "US airports only — curated Canadian fields arrive in a later build."}</p>
+    <p class="note">ETE is great-circle still-air — no winds, no climb/descent. ${chaseNote()}</p>
     ${ledLegendHtml("chase-led-legend")}
   `;
 

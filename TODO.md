@@ -3,9 +3,10 @@
 ## ★ Chase readiness for 2026-12-08 — the five-item plan (status 2026-11-29 16:40Z)
 From the readiness review of 2026-11-24 (notes/chase-readiness-2026-11-24.md).
 
-**Resume here:** nothing is in flight; everything approved is live (see
-"Released 2026-11-29" below; DEPLOY's own retry of the chase airport list
-and the phone layout went out last, 74f3ab74). Next is the owner's pick
+**Resume here:** the CHASE footnote fix is being released (see "Released
+2026-11-29, later" below; live check pending). Before it, everything
+approved was live (DEPLOY's own retry of the chase airport list and the
+phone layout, 74f3ab74). Next is the owner's pick
 from "Owner decisions open". One pass on the real phone is still owed
 before 12-08 (see "Not yet seen on the real phone" under "Still open").
 
@@ -75,6 +76,36 @@ from the released commit reproduced the live plan exactly; a real browser
 compared 18,495 values on the DEPLOY screens with the API responses and found
 no mismatch; the hourly rebuilds and the watchdog (22 ok lines) ran green.
 Not yet seen live: the 10:00Z day flip and a carried chance.
+
+**Released 2026-11-29, later — the CHASE footnote** (owner's go
+2026-11-29, "go ahead with the CHASE footnote fix"): **RELEASING — live
+check pending.**
+- Before: with `/data/chase.json` failed, the note under the board read
+  "Infrastructure: FAA NASR + CIFP LPV; … US airports only — curated
+  Canadian fields arrive in a later build." (no date), under the banner
+  saying the list did not load; the list holds 37 curated Canadian fields.
+  Now `chaseNote()` (main.ts): no list → "Minima heights are tier proxies,
+  not chart DAs." only; a list → source, NASR date (no gap when there is
+  none) and the Canadian sentence when the list holds a curated end
+  (`meta.ca` > 0 or any `cur` end), else "This list has US airports only."
+- The same false claim, fixed with it: the methodology panel's CHASE
+  paragraph ("cover US airports only for now") and METHODOLOGY.md (the
+  public /methodology/ page: "US airports only; a curated Canadian tier is
+  planned").
+- The truth checker found the old Canadian wording ("curated from AIP
+  Canada/CFS research") too broad: the 111 Canadian runway lengths are
+  OurAirports' (0a447d68; all 111 match `ca_chase_runways.json`), the
+  research (c44a4dbd) covered lights, RVR and approach type from CFS / CAP
+  charts, and the set is hand-picked: 37 of the atlas's 178 Canadian
+  airports (border belt, Maritimes, the foggiest; CYYZ, CYVR, CYUL are not
+  on it). The note, the methodology panel, the "curated" badge's tooltip
+  and METHODOLOGY.md now say so.
+- Checks before release: 31 test cases (the new one fails on e72d5f9c;
+  five mutants each fail it, including the two that had passed the first
+  version of the case: the date gap and a methodology line reworded to
+  "US airports only."); tsc; three checkers (code, truth, rendered in Chromium and
+  Firefox at 1280x800 and 375x812: missing-list note exact, self-recovery
+  at 60 s with no tap, methodology paragraph, 0 page errors, no overflow).
 
 **Released 2026-11-29** (owner's go 2026-11-28, "go on 1 and 2"; both in
 74f3ab74, deployed 15:54Z by run 46280262275):
@@ -238,20 +269,22 @@ Safari (simulator) opened the live `#deploy` and the map. The 22:50Z
 watchdog and the 23:25Z tick ran green on a2b93a73.
 
 Still open, known:
-- **CHASE board footnote is false while the list of chase airports is
-  missing (medium, older than every fix above; found by the 74f3ab74 live
-  check, confirmed by a second look).** With `/data/chase.json` failed,
-  the note under the board reads "Infrastructure: FAA NASR + CIFP LPV; …
-  US airports only — curated Canadian fields arrive in a later build." with
-  an empty NASR date, for as long as the list is missing (the build has 37
-  curated Canadian fields; the line corrects itself when the list
-  arrives). `renderChase()` builds it from `chaseData?.meta?.ca`, and a
-  missing list falls into the US-only branch (main.ts ~2688, since
-  f1527f5c). The title line and the red banner above it say the list did
-  not load. Repair: print no coverage sentence and no empty date when the
-  list is missing, plus one test case. Related, also old: the methodology
-  panel's CHASE paragraph (main.ts ~1176) always says the tiers "cover US
-  airports only for now". Owner's go below.
+- Left as low by the CHASE footnote checkers (2026-11-29; all older than
+  that fix, none built):
+  - Every airport page says "From FAA NASR / curated AIP Canada research"
+    under its runway list (`forecast/build_pages.py` ~895), US or Canadian,
+    and a Canadian field's runway lengths are OurAirports'. Public-page
+    wording: owner's go.
+  - README.md (the public /about/ page) says the chase filters are "from
+    FAA NASR" and does not mention the curated Canadian fields (an
+    omission, not a false line).
+  - With a panel open, the "methodology & caveats" link sits under it
+    (z-index 5 under 10): close the panel first.
+  - A failed chase.json load is asked for twice ~340 ms apart (the LED
+    tick's shared request, then the board's read straight after).
+  - chase.json carries no confidence per Canadian end; the badge cannot
+    show high or medium (the words say "high- and medium-confidence ends
+    only", which is what the build keeps).
 - Left as low by the 74f3ab74 checkers:
   - When the list of chase airports arrives late, the planner draws its
     bases but does not move the map to them (on a phone, × then shows the
@@ -401,12 +434,6 @@ Still open, known:
 - `refresh_cat_nasr` must move to the FAA CSV tables before 2027-03-03.
 
 Owner decisions open:
-- **Go or no-go on the CHASE footnote repair (first item under "Still
-  open").** One false sentence under the board ("US airports only —
-  curated Canadian fields arrive in a later build") while the list of
-  chase airports is missing; the repair drops it in that state, with a
-  test case; the methodology paragraph's "US airports only for now" could
-  be fixed with it.
 - 74f3ab74's choices, each to accept or change: the planner's line "This
   page keeps trying by itself" (no interval named); when the list arrives
   late the planner does not move the map to its bases (one line to frame

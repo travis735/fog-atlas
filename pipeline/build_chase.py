@@ -14,7 +14,10 @@ The fixed-width APT.txt / ILS.txt this build read until 2026-11 are only a
 fallback now (see "legacy fixed-width reader" below).
 
 Join is restricted to airports already in the atlas (out/app/airports.json,
-country US). Canadian airports arrive later via the curated tier.
+country US). A hand-picked set of Canadian airports comes from the curated
+tier (data/ca_chase_curated.csv: lights/RVR/approach type researched from
+CFS/CAP charts, lengths from OurAirports; high/med confidence rows only),
+added after it.
 
 LED approach lights: an infrared EFVS may not see them, and the only FAA record
 of where they are is one sentence in the airport remarks ("PILOTS CONDUCTING
