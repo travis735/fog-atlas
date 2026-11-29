@@ -1,13 +1,13 @@
 # Roadmap / TODO
 
-## ★ Chase readiness for 2026-12-08 — the five-item plan (status 2026-11-28 23:40Z)
+## ★ Chase readiness for 2026-12-08 — the five-item plan (status 2026-11-29 16:40Z)
 From the readiness review of 2026-11-24 (notes/chase-readiness-2026-11-24.md).
 
 **Resume here:** nothing is in flight; everything approved is live (see
-"Released 2026-11-28" below; the basemap repair went out last, a2b93a73).
-Next is the owner's pick from "Owner decisions open". The first one there
-bears on the tools flown with on 12-08, and so does one pass on the real
-phone (see "Not yet seen on the real phone" under "Still open").
+"Released 2026-11-29" below; DEPLOY's own retry of the chase airport list
+and the phone layout went out last, 74f3ab74). Next is the owner's pick
+from "Owner decisions open". One pass on the real phone is still owed
+before 12-08 (see "Not yet seen on the real phone" under "Still open").
 
 1. **DEPLOY day-level chance recalibrated — LIVE (ae4df0b4, reworked in
    a081c75f).** Day-level chance goes through hindcast-fitted maps
@@ -75,6 +75,63 @@ from the released commit reproduced the live plan exactly; a real browser
 compared 18,495 values on the DEPLOY screens with the API responses and found
 no mismatch; the hourly rebuilds and the watchdog (22 ok lines) ran green.
 Not yet seen live: the 10:00Z day flip and a carried chance.
+
+**Released 2026-11-29** (owner's go 2026-11-28, "go on 1 and 2"; both in
+74f3ab74, deployed 15:54Z by run 46280262275):
+- **DEPLOY asks for the list of chase airports again by itself — LIVE.**
+  Before: one failed request for `/data/chase.json` left an open planner at
+  "BEST BASES 0 … Open DEPLOY again to retry" for as long as the pilot
+  waited. Now an open planner asks again with each 30 s tick and at once
+  when the link comes back (`online`, which also asks again for a failed
+  plan), one request at a time, and draws its bases with no tap whoever
+  brings the list (its tick, CHASE or the LED tick); an open CHASE board's
+  settings are redrawn the same way. Nothing is asked for while the planner
+  is closed. Words: chase.json is "the list of chase airports" (CHASE
+  board: "CHASE AIRPORT LIST DID NOT LOAD. THERE IS NO BOARD."); "the
+  airport list" is only `/data/airports.json`. The planner's line: "The
+  list of chase airports did not load, so no base can be ranked. This page
+  keeps trying by itself. Reload the page if this stays." (no interval: a
+  request that hangs ends only at its 45 s limit, so new tries come 60 s
+  apart). The board's line under its title no longer says "0 US airports
+  … chase.json failed to load". The redraw does not move the map (a
+  redraw the pilot did not ask for never does; see Owner decisions).
+- **The page fits a phone — LIVE.** Before: 482–518 px wide on a 320–430 px
+  screen, the search box off the right edge, the bottom bar's readout cut,
+  "methodology & caveats" on the map's attribution, and on a phone DEPLOY
+  and a CHASE base left the map on the world ("Map cannot fit within
+  canvas"). Now (style.css phone blocks; `fitPadding()` in main.ts): the
+  page is exactly the screen's width upright and on its side; the search
+  box has its own row upright (beside the brand on its side), 16 px type
+  so iOS does not zoom; results in two lines; the bottom bar in two rows
+  40 px above the bottom (one row on its side); the methodology link clear
+  of the attribution; an open panel covers the screen (also on its side,
+  where it was 440 px beside the map), its × stays at the top while it
+  scrolls and the next panel opens at its top; DEPLOY and a CHASE base fit
+  the map between the top and bottom bars. The height clauses need a touch
+  screen, so a desktop window of any size is unchanged.
+- Checked before release: 21 test files (4 new cases in test_start.mjs, 30
+  in all), tsc; three independent verifiers, a repair round for 8 findings
+  (among them: short desktop windows were getting the phone layout; "every
+  30 seconds" was false for a hanging request; the × scrolled away), and a
+  recheck: desktop 41,976 boxes in Chromium and Firefox at 12 sizes,
+  0 differences; phones 99 of 99 states the screen's width; healthy loads
+  the same as a2b93a73 except the intended phone fit. The exact bundle in
+  iOS Safari (simulator, iOS 27.2): page fits upright and on its side, no
+  zoom on the search box, sticky ×, and DEPLOY with chase.json dropped
+  filled its bases 30.8 s later with no tap.
+- Live check (2026-11-29 15:56Z–16:36Z): the live script, stylesheet,
+  worker and index.html are byte-identical to a build of 74f3ab74; none of
+  the old lines are in the live script. 18 + 25 loads in Chromium and
+  Firefox: one dropped chase.json → bases with no tap 30.2 s after the
+  first request (desk, phone, Firefox); a hanging one → the line at 45 s,
+  tries 75 s and 135 s, one at a time; 12 s offline → bases 0.14–0.19 s
+  after the link came back; planner closed → no more requests; CHASE board
+  settings redrawn 0.01 s after the LED tick brought the list. Phones: 120
+  of 120 states the screen's width at 9 sizes, the × on top after 37 of 37
+  real touch swipes and closing the panel 37 of 37 times, DEPLOY fitted at
+  every size. Desktop with a mouse, live against a2b93a73 at 9 sizes
+  (including 1280x480 and 1920x450): 14,265 boxes, 0 differences (Firefox
+  3,170, 0). The 16:25Z hourly tick ran green on 74f3ab74.
 
 **Released 2026-11-28** (four fixes, each built, checked at least two
 independent ways before release, and checked again on the live site):
@@ -181,23 +238,48 @@ Safari (simulator) opened the live `#deploy` and the map. The 22:50Z
 watchdog and the 23:25Z tick ran green on a2b93a73.
 
 Still open, known:
-- **DEPLOY does not ask for the chase airport file again by itself.** One
-  failed request for `/data/chase.json` (32 KB on the wire, asked right
-  after the 987 KB airport list) leaves an open planner at "BEST BASES 0
-  ... The airport list did not load, so no base can be ranked. Open DEPLOY
-  again to retry, or reload the page." for as long as the pilot only waits
-  (watched 106 s on the live site; the plan itself is asked again after
-  60 s, that file never). The line is true and its instruction works; on a
-  phone the open panel covers the DEPLOY button, so it takes × and then
-  DEPLOY. CHASE asks again by itself. Same on c1a5288f: older than the
-  basemap repair, found by its live check. A four-edit repair was tried on
-  a scratch build and is NOT built: the planner's 30 s tick asks again, so
-  does the link coming back, and an open planner is redrawn when the file
-  arrives (8 bases at 31 s with no tap; after a 12 s loss of signal, at
-  12 s; healthy load unchanged). That line and two others (the LED
-  choice's title in `main.ts`, one in `led.ts`) also call chase.json "the
-  airport list", which since a2b93a73 is what airports.json is called.
-  Owner's go below.
+- **CHASE board footnote is false while the list of chase airports is
+  missing (medium, older than every fix above; found by the 74f3ab74 live
+  check, confirmed by a second look).** With `/data/chase.json` failed,
+  the note under the board reads "Infrastructure: FAA NASR + CIFP LPV; …
+  US airports only — curated Canadian fields arrive in a later build." with
+  an empty NASR date, for as long as the list is missing (the build has 37
+  curated Canadian fields; the line corrects itself when the list
+  arrives). `renderChase()` builds it from `chaseData?.meta?.ca`, and a
+  missing list falls into the US-only branch (main.ts ~2688, since
+  f1527f5c). The title line and the red banner above it say the list did
+  not load. Repair: print no coverage sentence and no empty date when the
+  list is missing, plus one test case. Related, also old: the methodology
+  panel's CHASE paragraph (main.ts ~1176) always says the tiers "cover US
+  airports only for now". Owner's go below.
+- Left as low by the 74f3ab74 checkers:
+  - When the list of chase airports arrives late, the planner draws its
+    bases but does not move the map to them (on a phone, × then shows the
+    world view; tapping DEPLOY again fits). By design; see Owner decisions.
+  - A chase.json request that hangs: new tries come 60 s apart (45 s limit
+    + 30 s tick). The planner's line names no interval, so it is true.
+  - The CHASE board's base-search box takes focus whenever the board's
+    settings are redrawn (older behaviour). The list now arriving through
+    the LED tick can trigger that redraw: on a phone with no base set, the
+    keyboard may come up when the list arrives.
+  - The LED tick saved on, with chase.json failing at start, is unticked by
+    the failure; when the list later arrives the chip goes away but the
+    tick stays off for that visit (the saved choice is kept). Older.
+  - Phone on its side at 568x320 (first-generation iPhone SE): the search
+    placeholder ends "search airport – ICAO, name,…"; at about 568x270
+    (its page with Safari's bars) with all three chips up, the third chip
+    lies on the bottom bar (it was worse before).
+  - The built CSS writes the media queries in range form `(width<=640px)`,
+    as the existing block already was: Safari before 16.4 (iOS 15 or
+    older) ignores them and gets the old layout. A Vite build-target
+    setting would change that.
+  - Test gaps: of 30 broken copies 5 pass `test_start.mjs`; 2 are
+    equivalent, 3 show only in a browser (the × back to absolute,
+    `fitPadding()` always the desktop padding, the scroll reset after
+    hiding); the browser runs covered the first two.
+  - `/assets/maplibre-gl-worker-*.mjs` is served `max-age=0,
+    must-revalidate` (the .js and .css 14400): a 304 round trip each load.
+    An `/assets/*` cache rule in `_headers` would end it. Older.
 - Basemap repair, left as low by its checkers:
   - After the map's line has come down inside a retry wait, a new worker
     failure in the same wait is not said until that wait ends: an empty
@@ -212,7 +294,10 @@ Still open, known:
   - The basemap is asked for once. After a failed style request (a short
     loss of signal is enough) or 20 s of silence it is not tried again in
     that visit; the line says to reload. Tiles that fail after the style
-    is in are not said and not asked for again.
+    is in are not said and not asked for again (seen on the live site
+    2026-11-29: the link cut while the first five tiles were on their way
+    left a map with no land for the visit, the planner and fog dots on
+    black, no line).
   - Workers that report an error while only slow keep "map did not load ·
     still trying" up until the page's wait ends.
   - With the airport list failing and no panel open, nothing on screen
@@ -228,11 +313,14 @@ Still open, known:
     own check; a set asked for after a rebuild drain drawn over a newer
     one). The real code passes the reviewer's own cases for all three.
 - **Not yet seen on the real phone.** Safari's engine was run only in the
-  simulator (healthy load, planner, board, map). Worth one pass before
+  simulator (healthy load, planner, board, map; the phone layout, the
+  sticky ×, no focus zoom, DEPLOY's own retry). Worth one pass before
   12-08: open `fogatlas.org/#deploy` on weak data; switch away for a
   minute during the load and come back; once with airplane mode on for
-  20 s just after the page appears. Safari starts several map workers
-  where the test browsers start one; the restart was measured only there.
+  20 s just after the page appears; turn the phone on its side; type in
+  the search box (the page must not zoom). Safari starts several map
+  workers where the test browsers start one; the restart was measured
+  only there.
 - After one stalled or failed forecast request, the hourly section reads
   "Hourly forecast unavailable" until the 15-minute retry (a base-row click
   asks at once). Remedy idea: hand back the held copy when a refetch fails.
@@ -299,13 +387,6 @@ Still open, known:
   green watchdog says nothing about the app's script.
 - A hand edit of `daycal.json` that changes (rather than removes) a value
   still loads.
-- **Phone layout (375 to 402 px wide), older than every fix above:** the
-  page is about 125 px wider than the screen, the bare map included. The
-  search box sits past the right edge (18 of its 133 px on screen), the
-  month and hour readout in the bottom bar is cut, and the "methodology &
-  caveats" link lies under the map's attribution. Seen in iOS Safari on
-  the live site. Remedy idea: let the title row wrap (search box under the
-  title) and keep the bottom bar inside the screen under about 640 px.
 - An airport page shows nothing where its "RIGHT NOW" line goes while
   `/api/metar` is slow (seen once, 3.5 s).
 - The airport list reaches a browser as brotli, 985 KB on the wire; gzip
@@ -320,19 +401,24 @@ Still open, known:
 - `refresh_cat_nasr` must move to the FAA CSV tables before 2027-03-03.
 
 Owner decisions open:
-- **Go or no-go on DEPLOY asking for the chase airport file again by
-  itself (first item above).** On weak data one failed 32 KB request
-  leaves the planner with no bases until it is closed and opened again.
-  The repair is four small edits, tried on a scratch build; with it would
-  come a test case and new words for that line ("The list of chase
-  airports did not load, so no base can be ranked. Trying again every 30
-  seconds.").
+- **Go or no-go on the CHASE footnote repair (first item under "Still
+  open").** One false sentence under the board ("US airports only —
+  curated Canadian fields arrive in a later build") while the list of
+  chase airports is missing; the repair drops it in that state, with a
+  test case; the methodology paragraph's "US airports only for now" could
+  be fixed with it.
+- 74f3ab74's choices, each to accept or change: the planner's line "This
+  page keeps trying by itself" (no interval named); when the list arrives
+  late the planner does not move the map to its bases (one line to frame
+  them when they first appear); on a phone on its side an open panel
+  covers the whole screen (it was 440 px beside the map, with the top
+  bar squeezed and the bottom bar half off screen); the methodology link
+  sits in the bottom bar upright and at the bottom left on its side.
 - The basemap repair's words and numbers, each to accept or change: the
   five new lines quoted under "Released 2026-11-28"; 20 s before a silent
   basemap is given up, and no second try of it in a visit; a map script
   that is gone for good is asked for once a minute and its line never says
   "reload".
-- Phone layout pass (above): go or no-go before 12-08.
 - Accept or reverse the new meaning of "leave by" (latest departure that
   still reaches an hour at 40% or more). Reversing is a two-line change;
   the row would then drop its launch before its own printed time.
