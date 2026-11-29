@@ -23,8 +23,10 @@
 // asked for, not the shape of its source.
 //
 // START_MAIN=<path> swaps the main.ts under test (its ./feed.ts, ./plan.ts,
-// ./led.ts and ./airports.ts are taken from the same folder). It is how the
-// cases were shown to FAIL on the sources as they were at c1a5288f.
+// ./led.ts, ./airports.ts and ./style.css are taken from the same folder). It is how the
+// cases were shown to FAIL on the sources as they were at c1a5288f (and the
+// last eight, DEPLOY, CHASE, the list of chase airports and the phone
+// layout, at a2b93a73).
 // START_MODULE=<path> swaps the airports.ts the first half tests.
 import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
@@ -81,7 +83,7 @@ class El {
     this.classList = { add: (c) => set.add(c), remove: (c) => set.delete(c), contains: (c) => set.has(c), toggle: (c, on) => ((on ?? !set.has(c)) ? set.add(c) : set.delete(c)) };
   }
   get innerHTML() { return this._html; }
-  set innerHTML(v) { this._html = String(v); this._text = null; this.kids.clear(); this.page?.drew(this); }
+  set innerHTML(v) { this._html = String(v); this._text = null; this.kids.clear(); if (this.page) this.page.htmlSets[this.id] = (this.page.htmlSets[this.id] ?? 0) + 1; this.page?.drew(this); }
   get textContent() { return this._text ?? plain(this._html); }
   set textContent(v) { this._text = String(v); this._html = ""; this.kids.clear(); this.page?.drew(this); }
   querySelector(sel) {
@@ -171,7 +173,8 @@ const json = (body, status = 200) => ({ status, body: typeof body === "string" ?
 //   o.now      the page's clock (default 2026-11-28T05:56Z); o.airports: the list "ok" answers with
 async function startPage(o = {}) {
   const NOW = o.now ?? NOW_DEFAULT;
-  const page = { drawn: [], errors: [], pageErrors: [], asked: [], timers: [], held: [] };
+  // htmlSets: how many times each element was given new HTML (a panel drawn again, not an age moved in place)
+  const page = { drawn: [], errors: [], pageErrors: [], asked: [], timers: [], held: [], htmlSets: {} };
   // every text an element was given, in order: "every text the panel ever showed"
   page.drew = (el) => { let top = el; while (top.parent) top = top.parent; page.drawn.push({ id: top.id, text: top.shown() }); };
   const els = new Map();
@@ -214,6 +217,12 @@ async function startPage(o = {}) {
   const setInterval_ = (fn, ms) => { page.timers.push({ id: ++tid, fn, ms, cleared: false, ran: false, interval: true }); return tid; };
   page.waiting = (ms) => page.timers.filter((t) => !t.interval && !t.cleared && !t.ran && (ms == null || t.ms === ms));
   page.runTimer = async (ms) => { const t = page.waiting(ms)[0]; assert.ok(t, `nothing on the page is set to happen in ${ms / 1000} s`); t.ran = true; t.fn(); await settle(); };
+  // what is set to repeat every `ms` (setInterval), and running it once, as a browser does when that time has passed
+  page.repeating = (ms) => page.timers.filter((t) => t.interval && !t.cleared && t.ms === ms);
+  page.runEvery = async (ms) => {
+    for (const t of page.repeating(ms)) { try { t.fn(); } catch (e) { page.pageErrors.push(String(e?.message ?? e)); } }
+    await settle();
+  };
 
   // the network: every request is noted; the airport list is answered by the test when o.list is "hold"
   const answers = {
@@ -228,12 +237,21 @@ async function startPage(o = {}) {
     return { ok: a.status >= 200 && a.status < 300, status: a.status, headers: { get: () => null }, body: null,
       text: async () => a.body, json: async () => JSON.parse(a.body) };
   };
-  const fetch = (url) => {
+  const fetch = (url, init) => {
     const p = String(url).split("?")[0];
     page.asked.push(p);
+    // a page that asks for one file without end (a retry that calls itself) is a failure of the case, not a hung test
+    if (page.count(p) > 200) { if (page.count(p) === 201) page.pageErrors.push(`${p} asked for more than 200 times`); return new Promise(() => {}); }
     if (p === "/data/airports.json" && (o.list ?? "hold") === "hold") return new Promise((resolve, reject) => page.held.push({ resolve, reject }));
     // (an answer may be a promise: one that never settles is a request that is never answered)
     const a = p === "/data/airports.json" ? json(o.airports ?? AIRPORTS) : answers[p]?.() ?? json("not found", 404);
+    // { hang: true }: never answered, and ended only by the page's own limit (its AbortController), as in a browser
+    if (a?.hang) {
+      return new Promise((_resolve, reject) => {
+        const s = init?.signal, end = () => reject(Object.assign(new Error("The operation was aborted."), { name: "AbortError" }));
+        if (s?.aborted) end(); else s?.addEventListener("abort", end);
+      });
+    }
     return Promise.resolve(a).then(respond);
   };
   // the oldest request for the list still waiting gets its answer
@@ -1386,7 +1404,331 @@ const tests = {
     assert.deepEqual(led.map.mine().slice(0, DOTS.length), DOTS);
     assert.deepEqual(led.errors, []);
   },
+
+  // ===== DEPLOY and the list of chase airports (/data/chase.json) =====
+  // Found by the live check of a2b93a73 (2026-11-28): one failed request for
+  // chase.json left an open planner at "BEST BASES 0 … Open DEPLOY again to
+  // retry" for as long as the pilot waited. Its plan was asked for again, the
+  // list never; on a phone the open panel covers the DEPLOY button.
+  async "DEPLOY with the list of chase airports failed: the planner asks again at its tick and shows its bases with no tap"() {
+    for (const [kind, bad] of [["HTTP 503", json("Service Unavailable", 503)], ["no connection", { network: true }], ["a body with no airports", json({ meta: {}, airports: {} })]]) {
+      let n = 0;
+      // the map's style first and then the list, as in a browser: the LED tick's start and the planner then
+      // share the one request (asked for twice, the second one would come back and hide the failure)
+      const page = await startPage({ hash: "#deploy", answers: { "/data/chase.json": () => (++n === 1 ? bad : json(CHASE)) } });
+      page.map.styleIn();
+      await settle();
+      await page.answerList();
+      const c0 = page.count("/data/chase.json");
+      assert.ok(c0 >= 1, `${kind}: the list of chase airports was not asked for`);
+      assert.match(page.panel(), /Deploy planner .*BEST BASES\s*0\b/, `${kind}: the planner is not on screen`);
+      const stuck = page.panel(); // its words are held to the line's promise below, after what the page did
+      assert.equal(page.map.features("deploy-src"), 0);
+      // nothing more until the tick the line quotes
+      await settle();
+      assert.equal(page.count("/data/chase.json"), c0, `${kind}: asked for again before the tick`);
+      const drawn = page.htmlSets["panel-content"];
+      const moves = () => page.map.calls.filter((c) => c.what === "fitBounds" || c.what === "flyTo").length;
+      const moved = moves();
+      await page.runEvery(30_000);
+      assert.equal(page.count("/data/chase.json"), c0 + 1, `${kind}: the planner's 30 s tick did not ask for the list of chase airports again`);
+      assert.match(page.panel(), /BEST BASES\s*[1-9]/, `${kind}: the list came and the planner did not show its bases by itself`);
+      assert.match(page.panel(), /deploy-by times from your base KAAA/);
+      assert.doesNotMatch(page.panel(), /did not load|keeps trying/);
+      assert.ok(page.map.features("deploy-src") > 0, `${kind}: the bases are not on the map`);
+      assert.equal(page.htmlSets["panel-content"], drawn + 1, `${kind}: the planner was drawn ${page.htmlSets["panel-content"] - drawn} times when the list came`);
+      // a redraw the pilot did not ask for leaves the map where it is, as when a plan that failed comes in
+      assert.equal(moves(), moved, `${kind}: the map was moved under the pilot when the list came`);
+      assert.equal(page.location.hash, "#deploy");
+      // with the list in, the tick asks for nothing and draws nothing
+      for (let i = 0; i < 3; i++) await page.runEvery(30_000);
+      assert.equal(page.count("/data/chase.json"), c0 + 1, `${kind}: asked for again after it was in`);
+      assert.equal(page.htmlSets["panel-content"], drawn + 1, `${kind}: drawn again by a tick with nothing new`);
+      // what the planner said while it waited: what is missing, and the tick it was kept to above
+      assert.match(stuck, new RegExp(DEPLOY_NO_CHASE_LIST.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")), `${kind}: the planner does not say what is missing and what it does about it`);
+      assert.deepEqual([page.pageErrors, page.errors], [[], []]);
+    }
+    // a cruise speed half typed when the list comes is not thrown away (as with any redraw the pilot did not ask
+    // for); the next tick draws the bases
+    let t = 0;
+    const typing = await startPage({ hash: "#deploy", list: "ok", answers: { "/data/chase.json": () => (++t === 1 ? json("Service Unavailable", 503) : json(CHASE)) } });
+    const t0 = typing.count("/data/chase.json");
+    typing.document.activeElement = Object.assign(new El("deploy-speed"), { value: "2" });
+    await typing.runEvery(30_000);
+    assert.equal(typing.count("/data/chase.json"), t0 + 1);
+    assert.match(typing.panel(), /BEST BASES\s*0\b/, "the planner was drawn again under a half-typed cruise speed");
+    typing.document.activeElement = null;
+    await typing.runEvery(30_000);
+    assert.match(typing.panel(), /BEST BASES\s*[1-9]/, "the tick after the typing did not draw the bases");
+    assert.equal(typing.count("/data/chase.json"), t0 + 1);
+    assert.deepEqual([typing.pageErrors, typing.errors], [[], []]);
+  },
+
+  async "the planner's retry of the list of chase airports: one request at a time, shared with CHASE, and nothing while the list is in or the planner is closed"() {
+    // a healthy load: ticks, the link coming back and the page looked at again ask for nothing and draw nothing
+    const ok = await startPage({ hash: "#deploy", list: "ok" });
+    ok.map.styleIn();
+    await settle();
+    const okDrawn = ok.htmlSets["panel-content"];
+    for (let i = 0; i < 3; i++) await ok.runEvery(30_000);
+    await ok.fireWin("online"); await ok.fireDoc("visibilitychange");
+    assert.deepEqual([ok.count("/data/chase.json"), ok.count("/api/deploy")], [1, 1], "a healthy planner asked for a file again");
+    assert.equal(ok.htmlSets["panel-content"], okDrawn, "a healthy planner was drawn again");
+
+    // a list that keeps failing: one request per tick, never two at once
+    const down = await startPage({ hash: "#deploy", list: "ok", answers: { "/data/chase.json": () => json("Service Unavailable", 503) } });
+    const d0 = down.count("/data/chase.json");
+    for (let i = 1; i <= 5; i++) {
+      await down.runEvery(30_000);
+      assert.equal(down.count("/data/chase.json"), d0 + i, `tick ${i}: not one request`);
+    }
+    assert.match(down.panel(), /The list of chase airports did not load/);
+
+    // closed: the planner's tick is gone, and nothing it set up asks for the list
+    await down.tap("#close");
+    assert.equal(down.panel(), "(hidden)");
+    for (let i = 0; i < 3; i++) await down.runEvery(30_000);
+    await down.fireWin("online"); await down.fireDoc("visibilitychange");
+    assert.equal(down.count("/data/chase.json"), d0 + 5, "the list was asked for with the planner closed");
+
+    // a request on its way: the tick, the link coming back and the page looked at again do not make a second one
+    let k = 0, release = null;
+    const slow = await startPage({ hash: "#deploy", list: "ok", answers: { "/data/chase.json": () => (++k === 1 ? json("Service Unavailable", 503) : new Promise((r) => { release = r; })) } });
+    const s0 = slow.count("/data/chase.json");
+    await slow.runEvery(30_000);
+    assert.equal(slow.count("/data/chase.json"), s0 + 1);
+    await slow.runEvery(30_000); await slow.fireWin("online"); await slow.fireDoc("visibilitychange"); await slow.runEvery(30_000);
+    assert.equal(slow.count("/data/chase.json"), s0 + 1, "a second request beside the one on its way");
+    release(json(CHASE));
+    await settle();
+    assert.match(slow.panel(), /BEST BASES\s*[1-9]/, "the answer that was on its way did not draw the bases");
+
+    // the planner's tick asks, CHASE is tapped while that request is on its way: the board's reads share it
+    let j = 0, give = null;
+    const tochase = await startPage({ hash: "#deploy", list: "ok", answers: { "/data/chase.json": () => (++j === 1 ? json("Service Unavailable", 503) : new Promise((r) => { give = r; })) } });
+    const t0 = tochase.count("/data/chase.json");
+    await tochase.runEvery(30_000);
+    assert.equal(tochase.count("/data/chase.json"), t0 + 1);
+    await tochase.tap("#chase-btn");
+    await tochase.runEvery(30_000); await tochase.fireWin("online");
+    assert.equal(tochase.count("/data/chase.json"), t0 + 1, "the board made a second request beside the planner's");
+    give(json(CHASE));
+    await settle();
+    assert.match(tochase.panel(), /^Fog chase launch board for EFVS testing — 3 US airports/, "the board did not open with the list");
+    assert.doesNotMatch(tochase.panel(), /Deploy planner/);
+
+    // the other way round: the board opened on a failed request and its first read asked again; DEPLOY is
+    // tapped while that request is on its way
+    let m = 0, out = null;
+    const both = await startPage({ hash: "#chase", list: "ok", answers: { "/data/chase.json": () => (++m === 1 ? json("Service Unavailable", 503) : new Promise((r) => { out = r; })) } });
+    assert.match(both.panel(), /CHASE AIRPORT LIST DID NOT LOAD/);
+    const b0 = both.count("/data/chase.json");
+    assert.ok(out, "the board's read has not asked for the list again");
+    await both.tap("#deploy-btn");
+    await both.runEvery(30_000); await both.fireWin("online"); await both.fireDoc("visibilitychange");
+    assert.equal(both.count("/data/chase.json"), b0, "the planner made a second request beside the board's");
+    out(json(CHASE));
+    await settle();
+    assert.match(both.panel(), /Deploy planner .*BEST BASES\s*[1-9]/, "the planner did not open with its bases");
+    for (const p of [down, slow, tochase, both]) assert.deepEqual([p.pageErrors, p.errors], [[], []]);
+  },
+
+  async "the link is back: an open planner asks at once for the plan and the list of chase airports it is missing"() {
+    // both failed with the link down: the plan's own next try is a minute off, the list's the next tick
+    let c = 0, d = 0;
+    const page = await startPage({ hash: "#deploy", list: "ok", answers: {
+      "/data/chase.json": () => (++c === 1 ? { network: true } : json(CHASE)),
+      "/api/deploy": () => (++d === 1 ? { network: true } : json(DEPLOY)),
+    } });
+    assert.match(page.panel(), /The plan did not load \(no connection\)/);
+    const [c0, d0] = [page.count("/data/chase.json"), page.count("/api/deploy")];
+    await page.fireWin("online");
+    assert.deepEqual([page.count("/data/chase.json"), page.count("/api/deploy")], [c0 + 1, d0 + 1], "the link came back and the planner did not ask for what it was missing");
+    assert.match(page.panel(), /BEST BASES\s*[1-9]/, "the planner did not show its bases when the link was back");
+    assert.doesNotMatch(page.panel(), /did not load/);
+    // again, with nothing missing: nothing is asked for
+    await page.fireWin("online");
+    assert.deepEqual([page.count("/data/chase.json"), page.count("/api/deploy")], [c0 + 1, d0 + 1]);
+    // only the list missing: the plan on hand is not asked for again
+    let e = 0;
+    const list = await startPage({ hash: "#deploy", list: "ok", answers: { "/data/chase.json": () => (++e === 1 ? { network: true } : json(CHASE)) } });
+    const l0 = list.count("/data/chase.json");
+    await list.fireWin("online");
+    assert.deepEqual([list.count("/data/chase.json"), list.count("/api/deploy")], [l0 + 1, 1]);
+    assert.match(list.panel(), /BEST BASES\s*[1-9]/);
+    for (const p of [page, list]) assert.deepEqual([p.pageErrors, p.errors], [[], []]);
+  },
+
+  async "the list of chase airports has one name on screen, never \"the airport list\" (that is airports.json)"() {
+    const fail = { "/data/chase.json": () => json("Service Unavailable", 503) };
+    // what the panel and the chips were given once airports.json is in: "the airport list" may no longer be said
+    // about anything (but its own waiting line, as the answer comes in, before the panel is drawn)
+    const after = (page, from) => page.drawn.slice(from)
+      .filter((x) => ["panel-content", "led-chip", "now-chip", "map-chip", "search-results"].includes(x.id) && x.text !== "Deploy planner Loading the airport list…" && x.text !== "Fog chase Loading the airport list…")
+      .map((x) => x.text);
+    const dep = await startPage({ hash: "#deploy", led: true, answers: fail });
+    dep.map.styleIn();
+    const dFrom = dep.drawn.length;
+    await dep.answerList();
+    assert.match(dep.panel(), new RegExp(DEPLOY_NO_CHASE_LIST.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+    assert.match(dep.$("#panel-content").innerHTML, /<label title="The list of chase airports did not load\.">LED lights <select id="deploy-led" disabled>/);
+    assert.equal(dep.$("#led-chip").textContent, "The list of chase airports did not load, so LED approach lights cannot be shown. Tick LED to try again.");
+    assert.equal(dep.$("#led-chip").hidden, false);
+    const board = await startPage({ hash: "#chase", answers: fail });
+    const bFrom = board.drawn.length;
+    await board.answerList();
+    assert.match(board.panel(), /^Fog chase launch board for EFVS testing — the list of chase airports did not load /, "the line under the board's title");
+    assert.match(board.panel(), /CHASE AIRPORT LIST DID NOT LOAD\. THERE IS NO BOARD\. The list of chase airports did not load, so the board cannot say which fields are in fog\. Trying again every 60 seconds\. Reload the page if this stays\./);
+    assert.match(board.$("#panel-content").innerHTML, /<label title="The list of chase airports did not load\.">LED lights/);
+    for (const [p, from] of [[dep, dFrom], [board, bFrom]]) {
+      const said = [...after(p, from), p.$("#panel-content").innerHTML, p.$("#led-chip").textContent].join(" ¦ ");
+      assert.doesNotMatch(said, /(?<!chase )airport list/i, "\"the airport list\" said about the list of chase airports");
+      assert.doesNotMatch(said, /chase\.json|\b0 US airports/, "a file name, or a count of airports that were never read");
+    }
+    // the words of a healthy board are as they were
+    const ok = await startPage({ hash: "#chase", list: "ok" });
+    assert.match(ok.panel(), /^Fog chase launch board for EFVS testing — 3 US airports \(FAA NASR\) /);
+    for (const p of [dep, board, ok]) assert.deepEqual(p.pageErrors, []);
+  },
+
+  // Found by the check of the DEPLOY repair (2026-11-28): with every request for chase.json held unanswered, the
+  // planner said "Trying again every 30 seconds" and new tries came 60 s apart (a request ends only at the page's
+  // 45 s limit, and the tick that comes while it is on its way asks for nothing).
+  async "the list of chase airports never answered: one request at a time, and the planner's line names no interval its tick does not keep"() {
+    let n = 0;
+    const page = await startPage({ hash: "#deploy", list: "ok", answers: { "/data/chase.json": () => (++n <= 2 ? { hang: true } : json(CHASE)) } });
+    // the first open waits for the list; the page's own limit ends the request
+    assert.equal(page.count("/data/chase.json"), 1);
+    assert.doesNotMatch(page.panel(), /BEST BASES/);
+    await page.runTimer(45_000);
+    assert.match(page.panel(), /Deploy planner .*BEST BASES\s*0\b/, "the planner did not open when the request was ended");
+    const line = page.panel();
+    // a tick with nothing on its way asks again; that request hangs too
+    await page.runEvery(30_000);
+    assert.equal(page.count("/data/chase.json"), 2, "the tick did not ask again");
+    // the next tick, 30 s on: the request is still on its way (its limit is 45 s), and no second one is made
+    await page.runEvery(30_000);
+    assert.equal(page.count("/data/chase.json"), 2, "a second request beside the one on its way");
+    // so the line on screen meanwhile may not say a try comes every 30 seconds
+    assert.doesNotMatch(line, /every \d+ seconds/, "the line promises a cadence the tick did not keep");
+    assert.match(line, new RegExp(DEPLOY_NO_CHASE_LIST.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+    assert.equal(page.panel(), line);
+    // the limit ends it, the tick after asks again, and the list comes
+    await page.runTimer(45_000);
+    await page.runEvery(30_000);
+    assert.equal(page.count("/data/chase.json"), 3);
+    assert.match(page.panel(), /BEST BASES\s*[1-9]/, "the planner did not show its bases when the list came");
+    assert.deepEqual([page.pageErrors, page.errors], [[], []]);
+  },
+
+  // Found the same day: the list came by another request (the LED tick), the board filled in at its next read, and
+  // the settings above it still said "the list of chase airports did not load", with the LED choice disabled, until
+  // the pilot changed a setting. The board redrew its settings only when its own request brought the list.
+  async "CHASE open without the list of chase airports: the list brought by the LED tick redraws the board's settings at once"() {
+    let n = 0;
+    const page = await startPage({ hash: "#chase", list: "ok", answers: { "/data/chase.json": () => (++n <= 2 ? json("Service Unavailable", 503) : json(CHASE)) } });
+    // the board opened on the failed request; its first read asked again, and that failed too
+    assert.equal(page.count("/data/chase.json"), 2);
+    assert.match(page.panel(), /^Fog chase launch board for EFVS testing — the list of chase airports did not load .*CHASE AIRPORT LIST DID NOT LOAD/);
+    assert.match(page.$("#panel-content").innerHTML, /<label title="The list of chase airports did not load\.">LED lights <select id="chase-led" disabled>/);
+    const drawn = page.htmlSets["panel-content"];
+    // the pilot ticks LED: its request brings the list
+    await page.tick("#led-show");
+    assert.equal(page.count("/data/chase.json"), 3);
+    assert.match(page.panel(), /^Fog chase launch board for EFVS testing — 3 US airports \(FAA NASR\) /, "the line under the title still says the list did not load");
+    assert.doesNotMatch(page.panel(), /did not load|DID NOT LOAD/);
+    // (this list has no LED block: the choice is now disabled for that reason, and says so)
+    assert.match(page.$("#panel-content").innerHTML, /<label title="This build has no LED approach-light data\.">LED lights <select id="chase-led" disabled>/, "the LED choice still says the list did not load");
+    assert.equal(page.htmlSets["panel-content"], drawn + 1, "the settings were not drawn once when the list came");
+    // the board's own next read: the list is in, nothing more is asked for, and the settings are not drawn again
+    await page.runTimer(60_000);
+    assert.equal(page.count("/data/chase.json"), 3);
+    assert.equal(page.htmlSets["panel-content"], drawn + 1);
+    // the board's own request bringing the list still draws the settings once, as before
+    let m = 0;
+    const own = await startPage({ hash: "#chase", list: "ok", answers: { "/data/chase.json": () => (++m <= 2 ? json("Service Unavailable", 503) : json(CHASE)) } });
+    const ownDrawn = own.htmlSets["panel-content"];
+    await own.runTimer(60_000);
+    assert.equal(own.count("/data/chase.json"), 3);
+    assert.match(own.panel(), /^Fog chase launch board for EFVS testing — 3 US airports \(FAA NASR\) /);
+    assert.equal(own.htmlSets["panel-content"], ownDrawn + 1, `the settings were drawn ${own.htmlSets["panel-content"] - ownDrawn} times when the board's own read brought the list`);
+    for (const p of [page, own]) assert.deepEqual([p.pageErrors, p.errors], [[], []]);
+  },
+
+  // On a phone the × now stays on screen while the panel scrolls (style.css). A board closed 500 px down left the
+  // planner opened after it 500 px down (measured in Chromium at 375x812, 2026-11-28).
+  async "the × closes the panel at its top: the next panel opens at its top"() {
+    const page = await startPage({ hash: "#chase", list: "ok" });
+    assert.match(page.panel(), /^Fog chase/);
+    page.$("#panel").scrollTop = 503;
+    await page.tap("#close");
+    assert.equal(page.panel(), "(hidden)");
+    assert.equal(page.$("#panel").scrollTop, 0, "the panel kept its scroll position when it was closed");
+    await page.tap("#deploy-btn");
+    assert.match(page.panel(), /^Deploy planner/);
+    assert.equal(page.$("#panel").scrollTop, 0);
+    assert.deepEqual([page.pageErrors, page.errors], [[], []]);
+  },
+
+  // Found by the check of the phone layout (2026-11-28): "(max-height: 500px)" alone gave a desktop window 500 px
+  // tall or less (measured at 1024x500 to 1920x450) the phone layout and the planner over the whole window, and a
+  // 320 px wide phone whose page is 460 px tall the bottom bar of a phone on its side, 394 px wide. The media
+  // queries of style.css (beside main.ts) are read here and asked of screens as a browser asks them.
+  async "the phone layout's media queries: no desktop window changes however short; every screen up to 640 px wide gets one bottom bar"() {
+    const css = readFileSync(path.join(path.dirname(MAIN_PATH), "style.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+    const blocks = [...css.matchAll(/@media([^{]+)\{((?:[^{}]*\{[^{}]*\})*)\s*\}/g)].map((m) => ({ q: m[1].trim().replace(/\s+/g, " "), body: m[2] }));
+    // a query asked of a screen { w, h, pointer }: clauses joined by commas, terms by "and"
+    const matches = (q, s) => q.split(",").some((cl) => cl.split(/\band\b/).every((t) => {
+      const m = /\(\s*([\w-]+)\s*:\s*([\w.]+)\s*\)/.exec(t);
+      assert.ok(m, `a term this test cannot read: "${t}" in "${q}"`);
+      const [, f, v] = m, n = parseFloat(v);
+      if (f === "max-width") return s.w <= n;
+      if (f === "min-width") return s.w >= n;
+      if (f === "max-height") return s.h <= n;
+      if (f === "min-height") return s.h >= n;
+      if (f === "orientation") return (s.h >= s.w ? "portrait" : "landscape") === v;
+      if (f === "pointer") return s.pointer === v;
+      throw new Error(`a media feature this test cannot ask: ${f} in "${q}"`);
+    }));
+    const find = (re, what) => { const b = blocks.filter((x) => re.test(x.body)); assert.equal(b.length, 1, `${b.length} blocks for ${what}`); return b[0].q; };
+    const A = find(/#panel\s*\{\s*width:\s*100%/, "the panel over the whole screen");
+    const P = find(/#readout\s*\{[^}]*margin-right:\s*136px/, "the bottom bar in two rows");
+    const L = find(/#scrub\s*\{[^}]*width:\s*max-content/, "the bottom bar in one row");
+    // the view of a plan or a reach is fitted for the same screens (fitPadding)
+    const fit = [...MAIN.matchAll(/matchMedia\("([^"]+)"\)/g)].map((m) => m[1]);
+    assert.deepEqual(fit, [A], "fitPadding and style.css ask different queries");
+    // the queries style.css had before the phone layout; any other block is the phone layout's
+    const before = new Set(["(max-width: 640px)", "(max-width: 1450px)"]);
+    const added = blocks.filter((b) => !before.has(b.q));
+    assert.ok(added.length >= 3);
+    const mouse = [];
+    for (const w of [641, 768, 800, 1024, 1280, 1366, 1440, 1920, 2560]) for (const h of [200, 300, 400, 450, 480, 500, 501, 600, 768, 1080]) {
+      for (const b of added) if (matches(b.q, { w, h, pointer: "fine" })) mouse.push(`${w}x${h}: ${b.q}`);
+    }
+    assert.deepEqual(mouse, [], "a desktop window with a mouse gets a phone rule");
+    // up to 640 px wide: one bottom bar, the one in two rows or the one in one row, never both and never neither
+    const bars = [];
+    for (let w = 320; w <= 640; w += 8) for (const ww of [w, 567, 568]) for (let h = 250; h <= 1000; h += 25) for (const pointer of ["coarse", "fine"]) {
+      const s = { w: ww, h, pointer };
+      if (matches(P, s) === matches(L, s)) bars.push(`${ww}x${h} ${pointer}: ${matches(P, s) ? "both" : "neither"}`);
+    }
+    assert.deepEqual(bars.slice(0, 5), [], "a narrow screen without exactly one bottom bar");
+    // the phones: upright, the bar in two rows (also the short page Safari leaves a 320 pt wide iPhone); on its side, in one row
+    for (const [w, h] of [[320, 460], [320, 568], [360, 500], [375, 553], [375, 812], [390, 664], [402, 874], [430, 932]]) {
+      const s = { w, h, pointer: "coarse" };
+      assert.deepEqual([matches(A, s), matches(P, s), matches(L, s)], [true, true, false], `${w}x${h} upright`);
+    }
+    for (const [w, h] of [[568, 270], [568, 320], [667, 375], [812, 325], [844, 390], [932, 430]]) {
+      const s = { w, h, pointer: "coarse" };
+      assert.deepEqual([matches(A, s), matches(P, s), matches(L, s)], [true, false, true], `${w}x${h} on its side`);
+    }
+  },
 };
+
+// the planner's line while the list of chase airports is missing. Its promise is the tick (PLAN_TICK_MS, 30 s),
+// which asks only when no request is on its way: it names no number of seconds (a request that hangs to the
+// page's 45 s limit puts the next one two ticks on)
+const DEPLOY_NO_CHASE_LIST = "The list of chase airports did not load, so no base can be ranked. This page keeps trying by itself. Reload the page if this stays.";
 
 // A promise on the page that rejects with nothing to catch it (a panel that
 // threw while it opened by itself) is that test's failure, not a crash of this file.

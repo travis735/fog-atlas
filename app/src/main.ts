@@ -1266,6 +1266,12 @@ $("#play").addEventListener("click", () => {
 });
 
 $("#close").addEventListener("click", () => {
+  // The next panel opens at its top. On a phone the × stays on screen while
+  // the panel scrolls (style.css): a board closed 500 px down left the planner
+  // opened after it 500 px down (measured 2026-11-28). Before, the × scrolled
+  // away with the text and was tapped only back at the top. (Set while the
+  // panel is still shown: a hidden one has no scroll position to set.)
+  panel.scrollTop = 0;
   panel.hidden = true;
   document.body.classList.remove("panel-open");
   panelToolSeq++; // a CHASE or DEPLOY that is still loading must not open over this
@@ -1798,8 +1804,9 @@ function baseAge(): { label: string; stale: boolean } | null {
 let chaseData: { meta: any; airports: Record<string, ChaseEnd[]>; led?: unknown } | null | undefined;
 let chaseOpen = false;
 
-// chase.json: the airport list both boards and the feed's coverage gates stand
-// on. One request at a time, shared by whoever asks, and a failure is not
+// chase.json: the list of chase airports both boards and the feed's coverage
+// gates stand on (on screen "the airport list" is /data/airports.json, airports.ts).
+// One request at a time, shared by whoever asks, and a failure is not
 // remembered: CHASE and DEPLOY each latched `null` after one failed fetch, so
 // one dropped request left "IN FOG NOW 0 of 0 … no airports pass the filters
 // within range" (and DEPLOY's "No expected fog within range of any base") on
@@ -1811,7 +1818,7 @@ function loadChaseData(): Promise<boolean> {
   chaseDataLoading ??= (async () => {
     // The feed's own 45 s limit. Without one a request that never answered
     // held everything that waits on this list: CHASE never drew its board (its
-    // "AIRPORT LIST DID NOT LOAD" state needs this to END), DEPLOY never
+    // "CHASE AIRPORT LIST DID NOT LOAD" state needs this to END), DEPLOY never
     // opened, and NOW, which only wants the list for its coverage gate, never
     // read the feed at all.
     const ctl = new AbortController();
@@ -1829,6 +1836,20 @@ function loadChaseData(): Promise<boolean> {
     // has LED data. In its own try: a throw here would reject for CHASE,
     // DEPLOY and the NOW layer, which all wait on this promise.
     if (chaseData) { try { ledApply(); } catch (e) { console.error("LED tick failed to update", e); } }
+    // A planner that was drawn without the list is drawn again with it now,
+    // whoever asked for it (its own tick, CHASE, the LED tick). tickDeploy does
+    // nothing while the planner is closed, and on a first open the planner is
+    // drawn only after this list has come or failed, so a healthy load never
+    // gets here with the planner open.
+    if (chaseData) { try { tickDeploy(); } catch (e) { console.error("planner failed to update", e); } }
+    // The same for an open CHASE board: its settings were drawn without the
+    // list (the line under the title, the LED choice disabled). Until
+    // 2026-11-28 only the board's own read redrew them, when its own request
+    // brought the list; brought by the LED tick, the board filled in at its
+    // next read and the settings above it still said the list did not load
+    // (measured that day). chaseOpen is false until a first open has drawn,
+    // so a healthy load never gets here with the board open.
+    if (chaseData && chaseOpen) { try { renderChase(); } catch (e) { console.error("chase board failed to draw", e); } }
     return !!chaseData;
   })();
   return chaseDataLoading;
@@ -2080,9 +2101,10 @@ async function refreshChaseLive() {
   const started = Date.now();
   let healthy = false;
   try {
-    // the airport list failed to load when the board opened: try it again
-    // with every read, and redraw the settings (their counts) once it is in
-    if (!chaseData && await loadChaseData() && seq === chaseReadSeq && chaseOpen) renderChase();
+    // the list of chase airports failed to load when the board opened: try it
+    // again with every read; loadChaseData redraws the settings (their counts)
+    // once it is in, whoever asked for it
+    if (!chaseData) await loadChaseData();
     const read = await readLiveFeed();
     if (seq !== chaseReadSeq || !chaseActive()) return; // the reads were stopped, or a newer read took over
     healthy = read.ok;
@@ -2359,7 +2381,7 @@ function ledRowBits(icao: string, end: ChaseEnd | null): { pill: string; other: 
 function ledSelectHtml(id: string): string {
   const block = ledData();
   const choice = ledChoice();
-  const title = block ? LED_CHOICE_TITLE : block === null ? LED_NO_DATA : "The airport list did not load.";
+  const title = block ? LED_CHOICE_TITLE : block === null ? LED_NO_DATA : "The list of chase airports did not load.";
   return `<label title="${escHtml(title)}">LED lights <select id="${id}"${block ? "" : " disabled"}>
         ${LED_CHOICES.map((c) => `<option value="${c}"${c === choice ? " selected" : ""}>${LED_CHOICE_LABEL[c]}</option>`).join("")}
       </select></label>`;
@@ -2473,11 +2495,34 @@ function chaseApplyMap(cands: ChaseCand[], base: Airport | undefined, inFog: Cha
     ["interpolate", ["linear"], ["zoom"], 5, 0.35, 6.2, 0]);
 }
 
+// The view a reach (CHASE) or a plan (DEPLOY) is fitted to. Beside a 440 px panel:
+// the map left of it, as always. On a phone the panel is as wide as the screen
+// (style.css, the same media query as below), and "right: 490" was more than the
+// map is wide: MapLibre said "Map cannot fit within canvas" and left the view where
+// it was, so closing the panel showed the world, not the plan. There the view is
+// fitted to the map between the top bar and the bottom bar, which is what shows
+// when the panel is closed. (Asked of the media query, not of the panel: DEPLOY
+// opened a second time fits the view before the panel is shown. The offline test's
+// page has no matchMedia: there it is the wide screen. A desktop window 500 px tall
+// or less is not a phone: the height clause asks for a touch screen, as style.css.)
+function fitPadding() {
+  const phone = typeof matchMedia === "function" && matchMedia("(max-width: 640px), (max-height: 500px) and (pointer: coarse)").matches;
+  if (!phone) return { top: 90, bottom: 110, left: 60, right: 490 };
+  const m = map.getContainer().getBoundingClientRect();
+  const bar = $("#topbar-row"), cs = getComputedStyle(bar);
+  let top = bar.getBoundingClientRect().bottom - m.top + 8;
+  let bottom = m.bottom - $("#scrub").getBoundingClientRect().top + 8;
+  // a third of the map's height is always left to fit into
+  const over = Math.max(0, top + bottom - (m.height * 2) / 3);
+  top = Math.max(0, top - over / 2); bottom = Math.max(0, bottom - over / 2);
+  return { top, bottom, left: parseFloat(cs.paddingLeft) + 4, right: parseFloat(cs.paddingRight) + 4 };
+}
+
 function chaseFitMap(base: Airport) {
   const radiusNm = chasePrefs.speed * chasePrefs.maxEteH;
   const b = new maplibregl.LngLatBounds();
   for (const brg of [0, 90, 180, 270]) b.extend(destPoint(base.lat, base.lon, brg, radiusNm));
-  map.fitBounds(b, { padding: { top: 90, bottom: 110, left: 60, right: 490 }, duration: 1400 });
+  map.fitBounds(b, { padding: fitPadding(), duration: 1400 });
 }
 
 function closeChaseMap() {
@@ -2561,6 +2606,9 @@ async function openChase() {
 function renderChase() {
   if (!chaseOpen) return;
   const base = state.airports.find((x) => x.icao === chasePrefs.base);
+  // Without the list of chase airports the line under the title names it as
+  // every other line does and gives no count: it read "0 US airports (FAA
+  // NASR) — chase.json failed to load".
   const nUS = chaseData?.meta?.us ?? (chaseData ? Object.keys(chaseData.airports).length : 0);
   const nCA = chaseData?.meta?.ca ?? 0;
 
@@ -2582,7 +2630,7 @@ function renderChase() {
 
   panelContent.innerHTML = `
     <h2>Fog chase</h2>
-    <p class="sub">launch board for EFVS testing — ${nUS} US airports (FAA NASR)${nCA ? ` + ${nCA} Canadian curated` : ""}${chaseData ? "" : " — <b style='color:#ff9a9a'>chase.json failed to load</b>"}</p>
+    <p class="sub">launch board for EFVS testing — ${chaseData ? `${nUS} US airports (FAA NASR)${nCA ? ` + ${nCA} Canadian curated` : ""}` : "<b style='color:#ff9a9a'>the list of chase airports did not load</b>"}</p>
 
     <div class="chase-setup">
       ${base
@@ -2796,7 +2844,7 @@ function renderChaseBoard() {
     // refreshChaseLive asks for the list again with every read.
     strata = `
     <div id="chase-list-banner" role="status" style="margin:18px 0 0;padding:10px 12px;border:1px solid #7a352e;border-left:3px solid #ff5a4d;border-radius:6px;background:#401a16;color:#ffd9d4;font-size:11.5px;line-height:1.55">
-      <b style="display:block;color:#ff8d84;letter-spacing:0.06em;margin-bottom:3px">AIRPORT LIST DID NOT LOAD. THERE IS NO BOARD.</b>
+      <b style="display:block;color:#ff8d84;letter-spacing:0.06em;margin-bottom:3px">CHASE AIRPORT LIST DID NOT LOAD. THERE IS NO BOARD.</b>
       <div>The list of chase airports did not load, so the board cannot say which fields are in fog.</div>
       <div>Trying again every ${FEED_RETRY_MS / 1000} seconds. Reload the page if this stays.</div>
     </div>`;
@@ -3166,7 +3214,7 @@ async function openDeploy() {
   // the planner is not drawn from an empty airport list ("no CHASE base set", "BEST BASES 0", "No expected fog", with a base saved)
   if (needList("Deploy planner", openDeploy)) return;
   const mine = ++panelToolSeq;
-  await loadChaseData(); // a failure is said on the panel and tried again on the next open
+  await loadChaseData(); // a failure is said on the panel and tried again by the planner's tick (tickDeploy) and on "online"
   // The first open waits for the plan. A later open shows the copy on hand at
   // once, with its age, and asks for a new one when that copy is more than 15
   // minutes old.
@@ -3253,10 +3301,11 @@ async function refreshDeploy() {
 
 // What the panel as drawn depends on besides the payload: how stale the plan
 // is, the viewer's calendar date ("today" and "tomorrow" move at local
-// midnight) and whether it is evening ("tonight and tomorrow").
+// midnight), whether it is evening ("tonight and tomorrow") and whether the
+// list of chase airports was in (a planner drawn without it has no bases).
 function deploySigAt(now: number): string {
   const f = planFreshness(deployData?.meta, now);
-  return [deployData ? deployData.meta?.generated ?? "undated" : "none", f.level, f.why.join("+"), localIso(now), localHour(now) >= 17].join("|");
+  return [deployData ? deployData.meta?.generated ?? "undated" : "none", f.level, f.why.join("+"), localIso(now), localHour(now) >= 17, !!chaseData].join("|");
 }
 // Every 30 s: the plan's age, the refresh line and every age on the panel
 // advance where they stand, as on the CHASE board, so the scroll position, an
@@ -3269,6 +3318,18 @@ function tickDeploy() {
   // timers are throttled in a background tab and stop while the device sleeps:
   // a refresh that is overdue is asked for now, not when the timer wakes
   if (!deployFetching && deployNextTryAt != null && now > deployNextTryAt + PLAN_TICK_MS) refreshDeploy();
+  // The list of chase airports did not load: it is asked for again with every
+  // tick while the planner is open, as the CHASE board asks with every read.
+  // Until 2026-11-28 only opening DEPLOY again asked for it: one dropped
+  // request (measured on the live site that day) left "BEST BASES 0" on an
+  // open planner for as long as the pilot waited, and on a phone the panel
+  // covers the DEPLOY button. One request at a time: loadChaseData hands back
+  // the one on its way (also one CHASE or the LED tick started), so a request
+  // that hangs to its 45 s limit puts the next new one two ticks on (60 s);
+  // the planner's line says "keeps trying", not a number of seconds. Whoever
+  // gets the list, the planner is drawn again with it (loadChaseData,
+  // deploySigAt).
+  if (!chaseData) loadChaseData();
   if (deploySigAt(now) !== deploySig) {
     const el = document.activeElement as HTMLInputElement | null;
     // a cruise speed half typed is not thrown away; the next tick redraws
@@ -3296,6 +3357,17 @@ function tickDeploy() {
 }
 // the moment the pilot looks at the tab again, not up to 30 s later
 document.addEventListener("visibilitychange", () => { if (!document.hidden) tickDeploy(); });
+// The link is back: an open planner asks at once for what it is missing, the
+// plan (whose own next try can be up to 15 minutes off) and the list of chase
+// airports (tickDeploy), instead of at its next try. Measured on a scratch
+// build 2026-11-28, the link lost for 12 s as the list was asked for: the
+// planner had its 8 bases 0.1 s after the link was back. Before, the plan came
+// back at its own retry 60 s later and the list never did.
+window.addEventListener("online", () => {
+  if (!deployOpen) return;
+  if (deployFail && !deployFetching) refreshDeploy();
+  tickDeploy();
+});
 
 function deployBannerInner(now: number): string {
   const b = planBanner(planFreshness(deployData?.meta, now));
@@ -4512,10 +4584,16 @@ function renderDeploy(ringBase?: Airport, keep = false) {
     ${rows && !expired && partNotes.length ? `<p class="note" id="deploy-partial" style="margin-top:8px;color:${AMBER}">In the hours below, ${escHtml(partNotes.join("; "))}.</p>` : ""}
     ${rows ? `<table class="rank-table"${expired ? ' style="opacity:.6"' : ""}><thead><tr><th>#</th><th>base · top nearby fog</th><th class="num" title="expected chaseable fog hours summed across ALL reachable fields over the window — an inventory of opportunities, not one aircraft's itinerary. Each field counts only the fog-window hours remaining after still-air transit (launch-at-onset + 30 min margin), so a distant field whose fog lifts before arrival counts near zero. A day the hourly forecast covers in part counts the forecast for the hours it covers and, where the plan carries it, climatology for the rest (the note above the table says which). Contributor times are ETE from the base.">chaseable hrs</th></tr></thead><tbody>${rows}</tbody></table>`
       // "no expected fog" is only said when the planner looked. Without its
-      // data, or without the airport list the bases are ranked from, it did
-      // not look, and the same sentence used to be printed for both.
+      // data, or without the list of chase airports the bases are ranked
+      // from, it did not look, and the same sentence used to be printed for
+      // both. Since 2026-11-28 "the airport list" on screen is
+      // /data/airports.json; this one is /data/chase.json, asked for again
+      // by the tick (tickDeploy). The line names no interval: it said "every
+      // 30 seconds", and a request that never answers ends only at its 45 s
+      // limit, so the tick that comes while it is on its way asks for nothing
+      // (measured 2026-11-28: new tries 60 s apart under that line).
       : !deployData ? `<p class="note" id="deploy-nodata" style="color:#ffb347">The plan did not load, so no base can be ranked. This page keeps trying: the line under the title says when.</p>`
-      : !chaseData ? `<p class="note" id="deploy-nodata" style="color:#ffb347">The airport list did not load, so no base can be ranked. Open DEPLOY again to retry, or reload the page.</p>`
+      : !chaseData ? `<p class="note" id="deploy-nodata" style="color:#ffb347">The list of chase airports did not load, so no base can be ranked. This page keeps trying by itself. Reload the page if this stays.</p>`
       : `<p class="note">No expected fog within range of any base under the current filters — widen the CHASE filters or the window.</p>`}
     ${rows ? ledLegendHtml("deploy-led-legend") : ""}
     <div id="deploy-48"${hold48 ? ` style="min-height:${hold48}px"` : ""}></div>`;
@@ -4574,7 +4652,7 @@ function renderDeploy(ringBase?: Airport, keep = false) {
     const b = new maplibregl.LngLatBounds();
     top.forEach((c) => b.extend([c.b.lon, c.b.lat]));
     targets.slice(0, 40).forEach((t) => b.extend([t.a.lon, t.a.lat]));
-    map.fitBounds(b, { padding: { top: 90, bottom: 110, left: 60, right: 490 }, duration: 1400, maxZoom: 6 });
+    map.fitBounds(b, { padding: fitPadding(), duration: 1400, maxZoom: 6 });
   }
 }
 

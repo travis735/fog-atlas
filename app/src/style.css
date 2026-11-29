@@ -321,6 +321,135 @@ input[type="range"] { width: 232px; accent-color: var(--accent); }
   input[type="range"] { width: 34vw; }
 }
 
+/* ---------- phones ----------
+   Measured 2026-11-28 (Chromium as a phone, 320 to 430 px wide, and the live site in iOS Safari at 402 pt):
+   the brand and the search box stood in one row that did not wrap (343 + 12 + up to 146 px), so the page
+   was 482 to 518 px wide on a 320 to 430 px screen and html/body hid the rest. The search box was off the
+   right edge (a tap in it moved the whole page sideways), the bottom bar's readout was cut, and the
+   "methodology & caveats" link lay on the map's attribution. A phone on its side (568 to 932 px wide,
+   320 to 430 tall) is short rather than narrow: it gets these rules by its height and its touch screen.
+   None of this applies at 641 px wide and wider with a mouse or a trackpad, however short the window:
+   "(max-height: 500px)" alone gave a desktop window 500 px tall or less (DevTools docked, browser zoom
+   at 150 to 200%) the phone layout, the planner over the whole window (measured at 1024x500 to 1920x450,
+   2026-11-28). main.ts fitPadding() asks the same media query. */
+@media (max-width: 640px), (max-height: 500px) and (pointer: coarse) {
+  /* the rows wrap inside the screen; on its side a notched phone keeps them clear of the notch */
+  #topbar-row { padding: 10px max(12px, env(safe-area-inset-right)) 10px max(12px, env(safe-area-inset-left)); }
+  /* the panel covers the whole screen here: what is behind it keeps its place (a top bar squeezed to
+     no width stacked every button in its own row) */
+  body.panel-open #topbar-row { right: 0; }
+  body.panel-open #scrub { left: 50%; }
+  #topleft { flex: 1 1 100%; min-width: 0; gap: 8px; }
+  #brandrow { flex-wrap: wrap; gap: 8px; }
+  #brand { max-width: 100%; }
+  #search { flex: 1 1 100%; min-width: 0; }
+  /* 16 px: iOS Safari zooms the page into a text box with smaller type, and leaves it zoomed */
+  #search-input { width: 100%; font-size: 16px; letter-spacing: 0; text-overflow: ellipsis; }
+  #search-input::placeholder { font-size: 13px; letter-spacing: 0.04em; }
+  /* a result: the code and the name on one line, the country and the hours under them (the name had
+     about 120 px beside them), and a row tall enough for a finger */
+  .search-row { flex-wrap: wrap; row-gap: 2px; padding: 10px 13px; }
+  .search-row em { flex-basis: 100%; padding-left: 54px; }
+  #topbar { gap: 8px; }
+  /* 10 px at the sides of a tick: at 320 px the LED tick took a row of its own */
+  #ils-toggle, #lpv-toggle, #now-toggle, #led-toggle { padding-left: 10px; padding-right: 10px; }
+  /* the NOW chip's longer lines ("live feed unavailable — no visibility data · map shows …") ran past the edge */
+  #now-chip { white-space: normal; max-width: 100%; }
+  #legend { display: none; }
+  #play { flex: none; }
+  /* the open panel: the whole screen; its text and its × clear of a notch; the × a finger's size
+     (the cross itself stays where it was: 14 px from the top, 16 from the side) */
+  #panel { width: 100%; padding-top: 0; padding-left: max(26px, calc(env(safe-area-inset-left) + 12px)); padding-right: max(26px, calc(env(safe-area-inset-right) + 12px)); }
+  /* The × stays at the top while the board or the planner scrolls under it. Placed absolutely in the
+     panel, which is what scrolls, it went up with the text (measured at 375x812: at y -474 after the
+     board was scrolled 500 px, -575 after the planner was scrolled 600), and with the panel over the whole
+     screen the only way out was to scroll back to the top first. Sticky, it is in the flow: the same
+     33x38 box at 8 px from the top and max(6px, inset) from the side, its margins taking back the room it
+     would take (-46 = -(8 + 38); the right one is the side distance less the panel's side padding), and a
+     background so it reads over the text below it. The panel's 26 px at the top moved to its content: a
+     sticky box's "top" is counted from inside the scrolling box's padding (with the padding left on the
+     panel, Chromium put the × at 34 px = 26 + 8). */
+  #panel-content { padding-top: 26px; }
+  #close {
+    position: sticky; top: 8px; right: auto; z-index: 40; display: block;
+    width: 33px; height: 38px; padding: 0; line-height: 38px; text-align: center;
+    margin: 8px calc(max(6px, env(safe-area-inset-right)) - max(26px, env(safe-area-inset-right) + 12px)) -46px auto;
+    background: var(--panel); border-radius: 9px;
+  }
+  /* the CHASE and DEPLOY settings: 16 px for the same iOS zoom; the base search list inside the screen */
+  .chase-setup input[type="number"], .chase-setup select, .chase-base input[type="text"] { font-size: 16px; }
+  #chase-base-results { max-width: calc(100vw - 52px); }
+  /* the map's attribution (bottom right): clear of a notch and of the home indicator */
+  .maplibregl-ctrl-bottom-right { right: env(safe-area-inset-right); bottom: env(safe-area-inset-bottom); }
+}
+
+/* phone upright: the bottom bar in two rows (play, months and hour; then the readout) above the map's
+   attribution, which opens about 260 px wide at the bottom right. The methodology link sits on the
+   readout's row, at its right end (beside the attribution there was no room for it below 414 px).
+   By width and orientation, not height: Safari leaves a 320 pt wide iPhone a page about 460 px tall, and
+   with "(min-height: 501px)" that page got the one-row bar of a phone on its side, 394 px wide (the page
+   394 px wide on a 320 px screen, the readout off it). Every screen up to 640 px wide gets this block or
+   the next one ("on its side"), never both. */
+@media (max-width: 567px), (max-width: 640px) and (orientation: portrait) {
+  #scrub { bottom: calc(40px + env(safe-area-inset-bottom)); flex-wrap: wrap; gap: 6px 12px; padding: 10px 14px 7px; }
+  .sliders { flex: 1 1 0; min-width: 0; }
+  .mchip { flex: 1 1 0; width: auto; min-width: 0; }
+  #hr { flex: 1 1 0; width: auto; min-width: 0; }
+  #readout { flex: 1 1 100%; min-width: 0; margin-right: 136px; font-size: 12px; line-height: 17px; }
+  #methodology { right: 27px; bottom: calc(42px + env(safe-area-inset-bottom)); padding: 6px 0; line-height: 17px; }
+}
+
+/* a short phone, on its side or upright (a page 500 px tall or less): a smaller brand, buttons, ticks and
+   chips. Less height from the top to the bottom bar: at 568 x 320 with all three chips on their longest
+   lines, the third chip lay on the month chips' top 8 px (Firefox). */
+@media (max-height: 500px) and (pointer: coarse), (max-width: 640px) and (max-height: 500px) {
+  #topbar-row { padding-top: 8px; padding-bottom: 8px; }
+  #topleft { gap: 6px; }
+  #brand { padding: 6px 12px 7px; }
+  #brand h1 { font-size: 16px; }
+  #brand p { font-size: 10px; margin-top: 2px; }
+  #topbar { gap: 6px; }
+  #rankings-btn, #chase-btn, #deploy-btn { padding: 7px 12px; }
+  #ils-toggle, #lpv-toggle, #now-toggle, #led-toggle { padding: 7px 10px; }
+  /* 4 px above and below the text: with 6 and all three chips on their longest lines, the third still lay
+     3 px on the bottom bar at 568 x 320 in Firefox, and 28 px deep at 320 x 460 upright (the next block) */
+  #now-chip, #led-chip, #map-chip { padding: 4px 10px; }
+}
+
+/* a short phone upright (the page Safari leaves a 320 pt wide iPhone is about 460 px tall): room for the
+   three chips above the bottom bar. Measured at 320x460 with all three on their longest lines: the third
+   lay 28 px deep on the month chips (the map background failed, NOW and LED ticked: 13 px). The brand's
+   second line fits on one line at 320 px with less letter spacing (14 px), the chips take 2 px less above
+   and below their text (12 px, the block above), the bar 4 px less above its first row (its rows and the
+   methodology link beside the readout stay where they are: 2 px less between the rows put the link's
+   box on the hour slider). That left 4 px in Chromium and 11 px too few in Firefox, whose chip lines and
+   hour slider are taller: the chips' lines are set at 14 px (Firefox's were 16, Chromium's 15) and the
+   rows of buttons, ticks and chips 4 px apart instead of 6. */
+@media (max-width: 567px) and (max-height: 500px) {
+  #brand p { letter-spacing: 0.02em; }
+  #topbar { row-gap: 4px; }
+  #now-chip, #led-chip, #map-chip { line-height: 14px; }
+  #scrub { padding-top: 6px; }
+}
+
+/* phone on its side (568 to 932 px wide, 320 to 430 px tall): the search box beside the brand, the
+   buttons and ticks in one row where they fit, the bottom bar in one row above the attribution, the
+   methodology link at the bottom left. The search list stops above the bottom of the screen. (Also a
+   window 568 to 640 px wide that is wider than tall, so that every screen up to 640 px wide gets this
+   block or the one for a phone upright.) */
+@media (min-width: 568px) and (max-height: 500px) and (pointer: coarse), (min-width: 568px) and (max-width: 640px) and (orientation: landscape) {
+  #search { flex: 1 1 160px; }
+  #search-results { max-height: calc(100vh - 70px); max-height: calc(100dvh - 70px); }
+  #scrub {
+    bottom: calc(40px + env(safe-area-inset-bottom)); width: max-content;
+    max-width: calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right));
+    gap: 12px; padding: 6px 14px;
+  }
+  #hr { width: clamp(150px, 30vw, 232px); }
+  #readout { min-width: 0; font-size: 12px; }
+  #methodology { left: max(14px, env(safe-area-inset-left)); right: auto; bottom: calc(14px + env(safe-area-inset-bottom)); }
+}
+
 /* "?" hover chip — long explanations live in the title tooltip */
 .qtip {
   display: inline-flex; align-items: center; justify-content: center;

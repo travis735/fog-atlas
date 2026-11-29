@@ -256,7 +256,7 @@ export const LED_WAS_COUNTS = "An end on the FAA's list of LED installations wit
  * What the choice did to a board, in sentences printed next to the control, so
  * a short board is never a mystery. `scope` says which airports were counted:
  * "in range", "that meet your other filters", "that meet your CHASE filters".
- * `canada`: the airport list has curated Canadian fields.
+ * `canada`: the list of chase airports has curated Canadian fields.
  */
 export function ledImpactWords(choice: LedChoice, im: LedImpact, scope: string, canada = false): { head: string; lines: string[] } {
   if (choice === "all") return { head: "", lines: [] };
@@ -312,7 +312,8 @@ export function ledDataWords(cycle: string | null, now: number): { words: string
 
 export const LED_EFVS = "An infrared EFVS may not see LED lights.";
 export const LED_NO_DATA = "This build has no LED approach-light data.";
-export const LED_LIST_FAILED = "The airport list did not load, so LED approach lights cannot be shown. Tick LED to try again.";
+// chase.json is "the list of chase airports" on screen; "the airport list" is /data/airports.json (airports.ts)
+export const LED_LIST_FAILED = "The list of chase airports did not load, so LED approach lights cannot be shown. Tick LED to try again.";
 
 /** The top-bar tick's hover text: what it shows and its limits. */
 export function ledTickTitle(block: LedBlock | null | undefined, now: number): string {
