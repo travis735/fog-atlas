@@ -1540,7 +1540,9 @@ const tests = {
     const note = (p) => /ETE is great-circle still-air[^¦]*/.exec(p.panel())?.[0].trim();
     const ETE = "ETE is great-circle still-air — no winds, no climb/descent.";
     const SRC = "Infrastructure: FAA NASR 2026-10-29 + CIFP LPV; minima heights are tier proxies, not chart DAs.";
-    const CA = "Canadian fields are a hand-picked curated set (border belt, Maritimes, the foggiest): lights, RVR and approach type from CFS/CAP chart research, runway lengths from OurAirports — not authoritative data.";
+    // 2026-11-30: not "hand-picked … from CFS/CAP chart research" — the airports were chosen by a fog-hours rule and
+    // AI agents did the research without the approach charts (the LPV end is mostly inferred)
+    const CA = "Canadian fields are a curated set chosen by fog hours: lights, RVR and approach type researched by AI agents, mainly from the Canada Flight Supplement and NAV CANADA's LPV map and ILS list (which end has LPV is mostly inferred); runway lengths from OurAirports — not authoritative data.";
     const US = "This list has US airports only.";
     // a list with one curated Canadian field (the build's meta.ca counts them)
     const WITH_CA = { ...CHASE, meta: { ...CHASE.meta, ca: 1 }, airports: { ...CHASE.airports, CYXX: [{ ...END("07"), cur: 1 }] } };
@@ -1570,12 +1572,12 @@ const tests = {
       assert.doesNotMatch(undated.$("#panel-content").innerHTML, /NASR\s{2,}\+/, `nasr_file ${nasr_file}: a gap where the date was`);
       assert.deepEqual([undated.pageErrors, undated.errors], [[], []]);
     }
-    // the methodology panel's CHASE paragraph said the tiers "cover US airports only for now"; the Canadian set is
-    // hand-picked and its runway lengths are OurAirports'
+    // the methodology panel's CHASE paragraph said the tiers "cover US airports only for now"; the Canadian set was
+    // chosen by fog hours, researched by AI agents, and its runway lengths are OurAirports'
     await page.tap("#close"); await page.tap("#methodology");
     const chase = /Fog chase \(CHASE\)(.*?)LED approach lights \(LED\)/.exec(page.panel())?.[1] ?? "";
-    assert.match(chase, /from FAA NASR \+ CIFP for US airports; for a hand-picked set of Canadian fields .* runway lengths from OurAirports .* Other Canadian airports are not on the board\./);
-    assert.doesNotMatch(chase, /US airports only|for now/);
+    assert.match(chase, /from FAA NASR \+ CIFP for US airports; for a set of Canadian fields chosen by fog hours, from curated research by AI agents \(mainly from the Canada Flight Supplement .*which runway end has LPV is mostly inferred.* runway lengths from OurAirports .* Other Canadian airports are not on the board\./);
+    assert.doesNotMatch(chase, /US airports only|for now|hand-picked|CAP chart/);
     for (const p of [page, us, ends, zero]) assert.deepEqual([p.pageErrors, p.errors], [[], []]);
   },
 

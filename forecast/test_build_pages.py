@@ -697,6 +697,79 @@ def test_issue_stamp_carries_its_date():
         "The airport's own terminal forecast (TAF issued 04:40Z 19 Nov) ")
 
 
+# ---------------------------------- B: where the runway table says it came from
+# Until 2026-11-30 every airport page with a runway table said "From FAA NASR /
+# curated AIP Canada research": US pages named a Canadian source, and Canadian
+# pages did not say who researched them, from what, that their runway lengths
+# come from OurAirports, or that the Canadian fields are a selected set.
+
+BUILT = datetime(2026, 11, 30, 12, 0, tzinfo=UTC)
+US_ENDS = [{"e": "28R", "len": 11870, "als": "ALSF2", "rvr": "T", "ils": "IIIB", "lpv": 1, "tier": 50},
+           {"e": "10L", "len": 11870, "als": None, "rvr": None, "ils": None, "lpv": 0, "tier": 400}]
+CA_ENDS = [{"e": "23", "len": 10500, "als": "ALSF2", "rvr": "Y", "ils": "II", "lpv": 1, "tier": 100, "cur": 1},
+           {"e": "05", "len": 10500, "als": None, "rvr": None, "ils": None, "lpv": 0, "tier": 400, "cur": 1}]
+US_NOTE = "From FAA NASR (approach lights, length, RVR, ILS category) and FAA CIFP (LPV)."
+# What the record shows (checked 2026-11-30): the airports were chosen by a fog-hours
+# rule (0a447d68), not one by one; an AI agent fleet did the research, mainly from
+# CFS pages and NAV CANADA's LPV map and ILS list (c44a4dbd); verifier agents
+# re-checked only the CAT II/III, ALSF and RVR claims and a few airports, so 17 of
+# the 37 pages have nothing re-checked and the note names no checking; no CAP
+# approach chart was read, so the LPV end is mostly inferred. Not "by hand", not
+# "hand-picked", not "from CAP charts", not "checked by verifier agents".
+CA_NOTE = ("This airport is one of a set of Canadian fields chosen by fog hours, with curated data: approach lights, "
+           "RVR and approach type were researched by AI agents, mainly from the Canada Flight Supplement and NAV "
+           "CANADA's LPV map and ILS list. Which runway end has an LPV approach is mostly inferred, not read from the "
+           "approach chart. Runway lengths come from OurAirports. Runway ends rated low-confidence are left out, so "
+           "this table may not list every runway end. Not authoritative data.")
+REST = " Approach-light class and minima tier drive how low an approach can be flown"
+
+
+def runway_note(icao, ends):
+    """The page as main() bakes it for these runway ends, and the note under its runway table (None: no table)."""
+    html, _ = bp.page(airport(icao), ends, False, {}, None, _ATLAS["window"], {}, BUILT)
+    m = re.search(r"<h2>Runway infrastructure</h2>.*?<p class=\"note\">(.*?)</p>", html, re.S)
+    return html, (m.group(1) if m else None)
+
+
+def test_runway_note_on_a_us_page_names_the_faa_and_no_canadian_source():
+    html, note = runway_note("KSFO", US_ENDS)
+    assert note.startswith(US_NOTE + REST), note
+    for words in ("Canad", "AIP", "OurAirports", "curated", "agents"):
+        assert words not in note, words
+    assert "AIP Canada research" not in html
+
+
+def test_runway_note_on_a_canadian_page_says_what_the_curated_set_is():
+    html, note = runway_note("CYHZ", CA_ENDS)
+    assert note.startswith(CA_NOTE + REST), note
+    assert "FAA" not in note
+    assert "AIP Canada research" not in html
+    for claim in ("by hand", "hand-picked", "Canada Air Pilot charts", "checked by verifier"):
+        assert claim not in html, claim
+
+
+def test_no_runway_ends_means_no_runway_table_and_no_note():
+    for ends in (None, []):
+        html, note = runway_note("EGLL", ends)
+        assert note is None and "Runway infrastructure" not in html
+
+
+def test_every_chase_airport_gets_the_note_its_own_ends_call_for():
+    """Every airport in the committed chase.json, baked with its own ends the way
+    main() does: the 37 curated Canadian fields say so, no US field names Canada."""
+    doc = bp.read_json(bp.APP_DATA / "chase.json")
+    n_ca = 0
+    for icao, ends in doc["airports"].items():
+        _, note = runway_note(icao, ends)
+        if all(e.get("cur") for e in ends):
+            n_ca += 1
+            assert note.startswith(CA_NOTE + REST), (icao, note)
+        else:
+            assert not any(e.get("cur") for e in ends), f"{icao} mixes curated and FAA ends"
+            assert note.startswith(US_NOTE + REST), (icao, note)
+    assert n_ca == doc["meta"]["ca"] > 0, (n_ca, doc["meta"])
+
+
 # ------------------------------------------------------------------ runner
 
 def main() -> int:

@@ -1173,7 +1173,7 @@ function openMethodology() {
     <h3>Honest limitations</h3>
     <p class="note" style="margin-top:6px">METAR prevailing visibility is a proxy for RVR — RVR on a lit runway is often better, so the bands understate what's flyable; read them as a climatological index, not operating minima. Thresholds are global constants, not per-runway minima. CAT II/III flags are authoritative for the US (FAA CIFP), hand-curated internationally, and "assumed CAT I" elsewhere — confidence is shown per airport. The cause chart folds BR (mist) into fog: BR officially means vis ≥ 800 m, so BR on a sub-CAT-I observation is conservatively-coded fog.</p>
     <h3>Fog chase (CHASE)</h3>
-    <p class="note" style="margin-top:6px">A launch board for EFVS flight testing: airports filtered by per-runway infrastructure — approach light system, runway length, RVR sensors, and a <b>go-around height</b> tier: the lowest published minima height on the runway (ILS CAT I/II/III → 200/100/50 ft, LPV → ~250 ft, otherwise ≥350 ft). Tiers are proxies, not chart DAs: from FAA NASR + CIFP for US airports; for a hand-picked set of Canadian fields (border belt, Maritimes, the foggiest) from curated CFS/CAP chart research, with runway lengths from OurAirports — not authoritative data. Other Canadian airports are not on the board. Distance and ETE are great-circle <b>still-air</b> at your cruise speed — no winds, no climb/descent. IN FOG NOW reads the same ~3-minute NOAA cache as NOW mode; LIKELY SOON ranks the top five by the experimental nowcast above. Alerts fire only while the tab is open — a static site cannot wake your phone. A scouting tool, not an ops release.</p>
+    <p class="note" style="margin-top:6px">A launch board for EFVS flight testing: airports filtered by per-runway infrastructure — approach light system, runway length, RVR sensors, and a <b>go-around height</b> tier: the lowest published minima height on the runway (ILS CAT I/II/III → 200/100/50 ft, LPV → ~250 ft, otherwise ≥350 ft). Tiers are proxies, not chart DAs: from FAA NASR + CIFP for US airports; for a set of Canadian fields chosen by fog hours, from curated research by AI agents (mainly from the Canada Flight Supplement and NAV CANADA's LPV map and ILS list; which runway end has LPV is mostly inferred), with runway lengths from OurAirports — not authoritative data. Other Canadian airports are not on the board. Distance and ETE are great-circle <b>still-air</b> at your cruise speed — no winds, no climb/descent. IN FOG NOW reads the same ~3-minute NOAA cache as NOW mode; LIKELY SOON ranks the top five by the experimental nowcast above. Alerts fire only while the tab is open — a static site cannot wake your phone. A scouting tool, not an ops release.</p>
     <h3>LED approach lights (LED)</h3>
     <p class="note" id="led-method" style="margin-top:6px">${escHtml(ledMethodWords(ledData(), Date.now()))}</p>
     <h3>Does it predict real cancellations?</h3>
@@ -2568,7 +2568,7 @@ function chaseRowBadges(end: ChaseEnd, icao: string): string {
     `${end.len.toLocaleString()} ft`,
     end.rvr ? (end.rvr === "Y" ? "RVR" : `RVR ${end.rvr}`) : null,
     // a curated end has no LED source: it is unknown, and the row must not read as "no LED"
-    end.cur ? `<span title="Canadian runway end, curated: approach lights, RVR and approach type from CFS/CAP chart research (high- and medium-confidence ends only), runway length from OurAirports — not authoritative data. There is no LED data for Canadian fields: whether these approach lights are LED is unknown.">curated</span>` : null,
+    end.cur ? `<span title="Canadian runway end, curated: approach lights, RVR and approach type researched by AI agents, mainly from the Canada Flight Supplement and NAV CANADA's LPV map and ILS list (high- and medium-confidence ends only; where an end shows LPV, that is mostly inferred, not read from the approach chart), runway length from OurAirports — not authoritative data. There is no LED data for Canadian fields: whether these approach lights are LED is unknown.">curated</span>` : null,
     led.other || null,
   ].filter(Boolean);
   return parts.join(" · ");
@@ -2609,14 +2609,20 @@ async function openChase() {
 // with the list failed, it named no date and said the list was US-only with
 // Canadian fields to come; the list held 37 curated Canadian fields.
 // The Canadian ends (pipeline/data/ca_chase_curated.csv): approach lights, RVR
-// and approach type researched from CFS / CAP charts, runway lengths copied
-// from OurAirports; a hand-picked set, not every Canadian airport.
+// and approach type researched in July 2026 by an AI agent fleet, mainly from
+// Canada Flight Supplement pages and NAV CANADA's LPV map and ILS inspection
+// list (c44a4dbd); verifier agents re-checked every CAT II/III, ALSF and RVR
+// claim and a few airports in full, so 17 of the 37 airports had nothing
+// re-checked. No Canada Air Pilot approach chart was read, so which end has
+// LPV is mostly inferred. Runway lengths copied from OurAirports. The airports
+// were chosen by fog hours (0a447d68), not every Canadian airport. Until
+// 2026-11-30 this note said "hand-picked … from CFS/CAP chart research".
 function chaseNote(): string {
   if (!chaseData) return "Minima heights are tier proxies, not chart DAs.";
   const date = String(chaseData.meta?.nasr_file ?? "").match(/\d{4}-\d{2}-\d{2}/)?.[0];
   const canada = Number(chaseData.meta?.ca) > 0 || Object.values(chaseData.airports ?? {}).some((ends) => ends.some((e) => e.cur));
   return `Infrastructure: FAA NASR${date ? ` ${date}` : ""} + CIFP LPV; minima heights are tier proxies, not chart DAs. ${canada
-    ? "Canadian fields are a hand-picked curated set (border belt, Maritimes, the foggiest): lights, RVR and approach type from CFS/CAP chart research, runway lengths from OurAirports — not authoritative data."
+    ? "Canadian fields are a curated set chosen by fog hours: lights, RVR and approach type researched by AI agents, mainly from the Canada Flight Supplement and NAV CANADA's LPV map and ILS list (which end has LPV is mostly inferred); runway lengths from OurAirports — not authoritative data."
     : "This list has US airports only."}`;
 }
 

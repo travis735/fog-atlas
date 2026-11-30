@@ -889,10 +889,23 @@ def page(a, ends, covered, r10_by_mh, fc, window, pers, now_utc, city_link=None,
         f"<td>{('CAT ' + e['ils']) if e['ils'] else ('LPV' if e['lpv'] else '—')}</td>"
         f"<td>{e['len']:,} ft</td><td>{'RVR' if e['rvr'] else '—'}</td></tr>"
         for e in (ends or []))
+    # Where this table came from, said per airport. Until 2026-11-30 every page
+    # said "From FAA NASR / curated AIP Canada research": US pages named a
+    # Canadian source, and Canadian pages did not say who researched them, from
+    # what, or that their runway lengths come from OurAirports. Curated ends
+    # carry "cur": 1 in chase.json (pipeline/build_chase.py, the Canadian tier).
+    if any(e.get("cur") for e in (ends or [])):
+        rwy_src = ("This airport is one of a set of Canadian fields chosen by fog hours, with curated data: approach "
+                   "lights, RVR and approach type were researched by AI agents, mainly from the Canada Flight Supplement "
+                   "and NAV CANADA's LPV map and ILS list. Which runway end has an LPV approach is mostly inferred, not "
+                   "read from the approach chart. Runway lengths come from OurAirports. Runway ends rated low-confidence "
+                   "are left out, so this table may not list every runway end. Not authoritative data.")
+    else:
+        rwy_src = "From FAA NASR (approach lights, length, RVR, ILS category) and FAA CIFP (LPV)."
     rwy_html = f"""
   <h2>Runway infrastructure</h2>
   <table><tr><th>end</th><th>approach lights</th><th>best approach</th><th>length</th><th>RVR</th></tr>{rwy_rows}</table>
-  <p class="note">From FAA NASR / curated AIP Canada research. Approach-light class and minima tier drive how low an approach can be flown — details in the <a href="{SITE}/#chase">chase board</a>.</p>""" if rwy_rows else ""
+  <p class="note">{rwy_src} Approach-light class and minima tier drive how low an approach can be flown — details in the <a href="{SITE}/#chase">chase board</a>.</p>""" if rwy_rows else ""
 
     tule_html = (f'<div class="blk">The winter fog here is the Central Valley\'s <b>tule fog</b> — dense radiation fog that forms on '
                  f'calm, clear nights after the first autumn rains and can sit for days. {icao} averages '

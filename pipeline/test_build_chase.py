@@ -163,6 +163,26 @@ def test_sanity_gate_has_a_volume_check_on_approach_lights_and_rvr():
     assert bc.sanity_problems(thin) == [], bc.sanity_problems(thin)
 
 
+def test_committed_chase_json_says_where_its_runway_ends_come_from():
+    # Until 2026-11-30 meta.source said "Canada curated from AIP Canada/CFS": the
+    # curated Canadian ends were researched by AI agents (LPV end mostly inferred),
+    # their lengths come from OurAirports, and the airports were chosen by fog
+    # hours. The committed file was set to the builder's string by hand that day;
+    # the next refresh writes the same string.
+    import inspect
+    import json
+    meta = json.loads((bc.APP_DATA / "chase.json").read_text())["meta"]
+    assert meta["source"] == bc.SOURCE, meta["source"]
+    # and the builder writes that string, not a literal of its own
+    assert inspect.getsource(bc).count('"source": SOURCE,') == 1
+    for words in ("FAA NASR + CIFP", "(US airports)", "chosen by fog hours", "researched by AI agents",
+                  "every CAT II/III, ALSF and RVR claim re-checked", "mostly inferred",
+                  "runway lengths from OurAirports", "not authoritative"):
+        assert words in bc.SOURCE, words
+    for claim in ("AIP Canada", "CAP chart", "hand-picked", "by hand"):
+        assert claim not in bc.SOURCE, claim
+
+
 if __name__ == "__main__":
     fails = 0
     for name, fn in sorted(globals().items()):

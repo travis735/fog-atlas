@@ -14,10 +14,10 @@ The fixed-width APT.txt / ILS.txt this build read until 2026-11 are only a
 fallback now (see "legacy fixed-width reader" below).
 
 Join is restricted to airports already in the atlas (out/app/airports.json,
-country US). A hand-picked set of Canadian airports comes from the curated
-tier (data/ca_chase_curated.csv: lights/RVR/approach type researched from
-CFS/CAP charts, lengths from OurAirports; high/med confidence rows only),
-added after it.
+country US). A set of Canadian airports chosen by fog hours comes from the
+curated tier (data/ca_chase_curated.csv: lights/RVR/approach type researched
+by AI agents, mainly from CFS pages and NAV CANADA's LPV map and ILS list;
+lengths from OurAirports; high/med confidence rows only), added after it.
 
 LED approach lights: an infrared EFVS may not see them, and the only FAA record
 of where they are is one sentence in the airport remarks ("PILOTS CONDUCTING
@@ -62,6 +62,19 @@ NASR = HERE / "data" / "nasr"
 OUT = HERE / "out" / "app"
 APP_DATA = HERE.parent / "app" / "public" / "data"
 LED_IR_CSV = HERE / "data" / "led_ir_curated.csv"
+
+# meta.source in chase.json: where the runway ends come from. Until 2026-11-30
+# it said "Canada curated from AIP Canada/CFS". The curated Canadian ends were
+# researched by AI agents, mainly from CFS pages and NAV CANADA's LPV map and
+# ILS list; verifier agents re-checked every CAT II/III, ALSF and RVR claim
+# (17 of the 37 airports had nothing re-checked); no CAP approach chart was
+# read, so the LPV end is mostly inferred; their lengths come from OurAirports;
+# the airports were chosen by fog hours, not all of Canada.
+# test_build_chase.py holds the committed chase.json to this string.
+SOURCE = ("FAA NASR + CIFP via APRA (US airports); Canada: a curated set of fields chosen by fog hours — approach "
+          "lights, RVR and approach type researched by AI agents, mainly from the Canada Flight Supplement and NAV "
+          "CANADA's LPV map and ILS list; every CAT II/III, ALSF and RVR claim re-checked by verifier agents; which "
+          "runway end has LPV mostly inferred; runway lengths from OurAirports; not authoritative")
 
 MIN_RWY_LEN_FT = 2000  # drop helipads / ultralight strips outright
 
@@ -1049,7 +1062,16 @@ def build(args) -> None:
         if out_ends:
             airports[icao] = out_ends
 
-    # Canadian curated tier (agent-researched AIP Canada/CFS; owner-audited).
+    # Canadian curated tier: 37 airports chosen by fog hours (0a447d68: the 40
+    # foggiest Canadian atlas fields south of 50N, east of 67W or over 150 h a
+    # year; 3 dropped with no medium-confidence end). Lights, RVR and approach
+    # type researched by an agent fleet, mainly from CFS pages and NAV CANADA's
+    # LPV map and ILS inspection list (c44a4dbd). Adversarial verifier agents
+    # re-checked every CAT II/III, ALSF-1/2 and RVR claim plus a few airports in
+    # full; 17 of the 37 airports had nothing re-checked. No CAP approach chart
+    # was read, so the LPV end is mostly inferred. Five ends researched "low"
+    # were relabelled "med" after a verifier corrected them. Runway lengths
+    # from OurAirports (data/ca_chase_runways.json).
     # Only high/med confidence rows apply; low-confidence ends are omitted —
     # better absent than confidently wrong on a chase board.
     ca_csv = HERE / "data" / "ca_chase_curated.csv"
@@ -1088,7 +1110,7 @@ def build(args) -> None:
     zips = [p.name for p in sorted(nasr_dir.glob("*.zip")) if not p.name.lower().startswith("cifp")]
     mine = [z for z in zips if nasr["cycle"] and nasr["cycle"] in z]
     meta = {
-        "source": "FAA NASR + CIFP via APRA; Canada curated from AIP Canada/CFS",
+        "source": SOURCE,
         "nasr_file": mine[0] if mine else f"cycle {nasr['cycle']} (zip not kept)" if nasr["cycle"]
         else zips[0] if zips else "unknown",
         "nasr_cycle": nasr["cycle"],

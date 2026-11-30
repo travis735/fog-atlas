@@ -24,7 +24,7 @@
 export interface ChaseEnd {
   e: string; len: number; als: string | null; rvr: string | null;
   ils: string | null; lpv: 0 | 1; tier: number;
-  cur?: 0 | 1;  // 1 = curated Canadian end (CFS/CAP chart research, length from OurAirports), not FAA NASR: no LED data
+  cur?: 0 | 1;  // 1 = curated Canadian end (AI-agent research, length from OurAirports), not FAA NASR: no LED data
   led?: 1;      // an FAA airport remark names this end as having LED approach lights
   led_ir?: 1;   // only beside led: the FAA's list says those lamps have infrared emitters
   // The airport has an FAA LED remark that names no runway the build could

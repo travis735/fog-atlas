@@ -556,7 +556,7 @@ jobs:
           #     now refuses to write one like it (build_chase.sanity_problems);
           #     this is the same gate from the consumer's side, on the file
           #     that is being served. Counted on FAA-derived ends only, as the
-          #     builder does (the 37 Canadian airports are curated by hand).
+          #     builder does (the 37 Canadian airports are a curated tier).
           #     Healthy (2026-10-29 cycle): 900 US airports, 3,578 ends, 46.6%
           #     with no approach.
           #     Age ("runway data age"): the FAA issues a cycle every 28 days
