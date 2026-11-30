@@ -1,11 +1,11 @@
 # Roadmap / TODO
 
-## ★ Chase readiness for 2026-12-08 — the five-item plan (status 2026-11-29 16:40Z)
+## ★ Chase readiness for 2026-12-08 — the five-item plan (status 2026-11-29 21:35Z)
 From the readiness review of 2026-11-24 (notes/chase-readiness-2026-11-24.md).
 
-**Resume here:** the CHASE footnote fix is being released (see "Released
-2026-11-29, later" below; live check pending). Before it, everything
-approved was live (DEPLOY's own retry of the chase airport list and the
+**Resume here:** nothing is in flight; everything approved is live (see
+"Released 2026-11-29, later" below: the CHASE footnote went out last,
+5c8a3f85; before it DEPLOY's own retry of the chase airport list and the
 phone layout, 74f3ab74). Next is the owner's pick
 from "Owner decisions open". One pass on the real phone is still owed
 before 12-08 (see "Not yet seen on the real phone" under "Still open").
@@ -78,8 +78,8 @@ no mismatch; the hourly rebuilds and the watchdog (22 ok lines) ran green.
 Not yet seen live: the 10:00Z day flip and a carried chance.
 
 **Released 2026-11-29, later — the CHASE footnote** (owner's go
-2026-11-29, "go ahead with the CHASE footnote fix"): **RELEASING — live
-check pending.**
+2026-11-29, "go ahead with the CHASE footnote fix"): **LIVE (5c8a3f85,
+deployed 21:20:58Z by run 46310919672; checked on the live site).**
 - Before: with `/data/chase.json` failed, the note under the board read
   "Infrastructure: FAA NASR + CIFP LPV; … US airports only — curated
   Canadian fields arrive in a later build." (no date), under the banner
@@ -106,6 +106,16 @@ check pending.**
   "US airports only."); tsc; three checkers (code, truth, rendered in Chromium and
   Firefox at 1280x800 and 375x812: missing-list note exact, self-recovery
   at 60 s with no tap, methodology paragraph, 0 page errors, no overflow).
+- Live check (21:23–21:29Z): index.html, script `index-Aorg5UAG.js`, css
+  and map worker byte-identical to a scratch build of 5c8a3f85. Chromium
+  and Firefox at 1280x800 and 375x812: the loaded note and the
+  missing-list note exact in all four; nothing in the missing-list panel
+  says "US airports only", "later build" or "FAA NASR"; with the block
+  lifted the note filled by itself at 60 s (no reload, no tap); the
+  methodology panel's paragraph exact in all four; all 8 "curated" badges
+  on a CYHZ board carry the new tooltip; the public /methodology/ bullet
+  has the new words and none of the old; 0 page errors in 10 loads; no
+  overflow at 375 px. The 21:25Z hourly tick ran green on 5c8a3f85.
 
 **Released 2026-11-29** (owner's go 2026-11-28, "go on 1 and 2"; both in
 74f3ab74, deployed 15:54Z by run 46280262275):
@@ -285,6 +295,15 @@ Still open, known:
   - chase.json carries no confidence per Canadian end; the badge cannot
     show high or medium (the words say "high- and medium-confidence ends
     only", which is what the build keeps).
+  - The public chase.json still says `meta.source` "FAA NASR + CIFP via
+    APRA; Canada curated from AIP Canada/CFS" (`build_chase.py` ~1091),
+    without OurAirports for the Canadian lengths. The app does not show
+    it; data files are read by AI readers. A string change would reach
+    the live file only at the next reference run.
+  - Firefox (headless) at 375 px: the full-screen panel looks
+    see-through (top bar and timeline show behind its text; Chromium is
+    opaque; maybe headless rendering of backdrop-filter), and the cruise
+    speed box's spinner covers its last digit ("25" of 250).
 - Left as low by the 74f3ab74 checkers:
   - When the list of chase airports arrives late, the planner draws its
     bases but does not move the map to them (on a phone, × then shows the
