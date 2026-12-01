@@ -8,12 +8,14 @@
 #   plain http. Not preload: that list is slow to leave, a separate decision.
 # - X-Frame-Options: the site cannot be framed by another origin.
 # - Permissions-Policy: device APIs the site never uses are switched off.
-# - Content-Security-Policy-Report-Only: a candidate policy that BLOCKS NOTHING.
-#   Violations are only logged to the browser console. It stays report-only
-#   until the map (MapLibre worker + CARTO tiles), the baked pages and the
-#   analytics beacon have all been seen clean under it.
-#   script-src has no 'unsafe-inline' since 2026-12-01 (CSP restructure), so
-#   the console shows exactly what enforcing it would block. Page scripts are
+# - Content-Security-Policy: ENFORCED since 2026-12-01 (owner's go: "enforce
+#   the CSP once the console is clean"). It was report-only until then; the
+#   strict policy below ran report-only on the live site first, and the map
+#   (MapLibre worker + CARTO tiles), DEPLOY, CHASE, NOW, airport, city, list,
+#   hub, scorecard, about, methodology and 404 pages showed no violation.
+#   script-src has no 'unsafe-inline' since 2026-12-01 (CSP restructure). A new
+#   inline script, host or eval would now be BLOCKED: check the console after
+#   any change to scripts, map styles or third-party hosts. Page scripts are
 #   same-origin files (/fog/_fog.js, _scorecard.js, _404.js and the map's
 #   bundle); per-page data rides in <script type="application/json"> blocks,
 #   which never execute. The one inline script is the pages.dev -> fogatlas.org
@@ -26,4 +28,4 @@
   Strict-Transport-Security: max-age=31536000; includeSubDomains
   X-Frame-Options: SAMEORIGIN
   Permissions-Policy: camera=(), microphone=(), payment=(), usb=(), accelerometer=(), gyroscope=(), magnetometer=(), browsing-topics=()
-  Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com 'sha256-k4uQfktJ5DcOS3FQiks0GkABBEbWbT95V2L0GdrSBG4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://basemaps.cartocdn.com https://*.basemaps.cartocdn.com; font-src 'self' data:; connect-src 'self' https://basemaps.cartocdn.com https://*.basemaps.cartocdn.com https://cloudflareinsights.com https://static.cloudflareinsights.com; worker-src 'self' blob:; child-src 'self' blob:; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com 'sha256-k4uQfktJ5DcOS3FQiks0GkABBEbWbT95V2L0GdrSBG4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://basemaps.cartocdn.com https://*.basemaps.cartocdn.com; font-src 'self' data:; connect-src 'self' https://basemaps.cartocdn.com https://*.basemaps.cartocdn.com https://cloudflareinsights.com https://static.cloudflareinsights.com; worker-src 'self' blob:; child-src 'self' blob:; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'

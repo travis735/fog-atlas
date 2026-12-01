@@ -15,7 +15,7 @@
 //   in its "gate on secret" test. They go through env, as reference.yml
 //   already handed over allow_led_removals.
 // - HSTS covers every subdomain (and stays off the preload list).
-// - The report-only CSP's script-src has no 'unsafe-inline' (CSP restructure,
+// - The CSP's script-src has no 'unsafe-inline' (CSP restructure; enforced
 //   later the same day): app/index.html's one inline script, the pages.dev
 //   redirect line, is allowed by its sha256 and nothing else inline is. The
 //   baked pages are held to the same policy by forecast/test_build_pages.py.
@@ -269,8 +269,8 @@ const tests = {
     const found = lines.slice(all + 1).filter((l) => /^\s+Content-Security-Policy(-Report-Only)?\s*:/i.test(l));
     assert.equal(found.length, 1, `one CSP header under /*, found ${found.length}`);
     const [name, ...rest] = found[0].trim().split(":");
-    // still report-only: enforcing is a separate step, taken after the live console is seen clean
-    assert.equal(name, "Content-Security-Policy-Report-Only");
+    // enforced since 2026-12-01, after the strict policy ran report-only on the live site with a clean console
+    assert.equal(name, "Content-Security-Policy");
     const policy = Object.fromEntries(rest.join(":").split(";").map((d) => d.trim().split(/\s+/)).filter((t) => t[0]).map(([k, ...v]) => [k.toLowerCase(), v]));
     const src = policy["script-src"] ?? [];
     for (const bad of ["'unsafe-inline'", "'unsafe-eval'", "'unsafe-hashes'", "*", "https:", "data:"]) {

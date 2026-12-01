@@ -1369,8 +1369,8 @@ def every_page_kind():
 
 def test_the_csp_lists_no_unsafe_inline_and_the_redirect_hash():
     name, pol = csp()
-    # report-only until the lead has seen the live console clean; this is the policy enforcing would apply
-    assert name == "Content-Security-Policy-Report-Only", name
+    # enforced since 2026-12-01, after the strict policy ran report-only on the live site with a clean console
+    assert name == "Content-Security-Policy", name
     src = pol["script-src"]
     for bad in ("'unsafe-inline'", "'unsafe-eval'", "'unsafe-hashes'", "'wasm-unsafe-eval'", "*", "https:", "data:", "blob:"):
         assert bad not in src, f"script-src lists {bad}: {src}"
