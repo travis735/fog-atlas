@@ -1,15 +1,18 @@
 # Roadmap / TODO
 
-## ★ Chase readiness for 2026-12-08 — the five-item plan (status 2026-11-30 19:35Z)
+## ★ Chase readiness for 2026-12-08 — the five-item plan (status 2026-12-01 17:20Z)
 From the readiness review of 2026-11-24 (notes/chase-readiness-2026-11-24.md).
 
 **Resume here:** nothing is in flight; everything approved is live (see
-"Released 2026-11-30" below: where the Canadian runway data comes from,
-74f246ac, went out last; before it the CHASE footnote, 5c8a3f85, and
+"Released 2026-12-01" below: Palm Beach, filed by the FAA and NOAA as KDJT,
+6f011e33, went out last; before it where the Canadian runway data comes
+from, 74f246ac; the CHASE footnote, 5c8a3f85, and
 DEPLOY's own retry of the chase airport list and the phone layout,
 74f3ab74). Next is the owner's pick from "Owner decisions open". One pass
 on the real phone is still owed before 12-08 (see "Not yet seen on the
-real phone" under "Still open").
+real phone" under "Still open"). **Queued by Travis 2026-12-01: another
+sweep for known vulnerabilities** (see "Security sweep" under the
+2026-11-24 audit section below).
 
 1. **DEPLOY day-level chance recalibrated — LIVE (ae4df0b4, reworked in
    a081c75f).** Day-level chance goes through hindcast-fitted maps
@@ -77,6 +80,47 @@ from the released commit reproduced the live plan exactly; a real browser
 compared 18,495 values on the DEPLOY screens with the API responses and found
 no mismatch; the hourly rebuilds and the watchdog (22 ok lines) ran green.
 Not yet seen live: the 10:00Z day flip and a carried chance.
+
+**Released 2026-12-01 — Palm Beach: the FAA and NOAA now file it as KDJT**
+(owner's go 2026-12-01, "go ahead with the Palm Beach fix"; 6f011e33,
+deployed by run 46696823128 at 17:07Z):
+- What was wrong: the atlas knows Palm Beach as KPBI; FAA NASR (from the
+  2026-07-09 cycle at the latest), CIFP (by 2026-08), the ILS Master (from
+  the 2026-11-03 refresh), NOAA AWC METARs/TAFs and IEM file it as KDJT /
+  DJT, and nothing translated. KPBI was never on the CHASE board or in
+  DEPLOY; its page said "CAT I ILS · assumed / no ILS on record" with
+  1,600 m floors; it had no live report anywhere (NOW layer, airport panel,
+  /api/metar?ids=KPBI empty) and no TAF on its page; the verification log
+  held no truth for it; the history fetch asked IEM for PBI and logged "up
+  to date (0 new)". The only US atlas airport whose code changed (all 901
+  swept against NASR and the live METAR cache).
+- The fix: one table, `app/src/renamed_ids.json`, read by
+  `pipeline/renamed.py`, copied in `app/src/renamed.ts`, the watchdog
+  (FEED_ID) and `cron/src/fog.js` (AWC_ID), each copy pinned by a test. Ids
+  are translated only on the wire; CIFP and the ILS Master are looked up by
+  KDJT. KDJT and DJT find KPBI in both search boxes ("KPBI (KDJT)"),
+  #KDJT opens it, /fog/kdjt and /fog/djt redirect, the page says "Filed as
+  KDJT (FAA identifier DJT) …", data.json and /fog/index.json carry
+  `filedAs`. The NBM still says KPBI (KDJT from it is accepted too).
+- Checks before release: every new alias test fails on the old code
+  (mutant runs; two pass-through guards pin unchanged behaviour by design);
+  all 24 test files pass; tsc clean; four adversarial reviewers, 10 findings
+  confirmed (one reported twice), all fixed or written down here. chase.json
+  regenerated: KPBI added, nothing else (byte-identical to a rebuild);
+  airports.json regenerated: KPBI only (ILS yes, LPV yes, 732 m, faa-nasr),
+  all 3,497 detail files identical.
+- Live checks: chase.json 938 / 901 US with KPBI's 6 ends; airports.json
+  KPBI as above; /api/metar?ids=KPBI 5 reports labelled KPBI (rawOb "METAR
+  KDJT …"); the four kdjt/djt paths 301 to /fog/kpbi/; /fog/kpbi/ shows the
+  Filed-as line, the runway table and the TAF sentence, no "no ILS"; the
+  airport panel reads "KPBI · RIGHT NOW · … normal ops"; the live feed read
+  by the deployed feed.ts has KPBI (913 of 938 chase airports with a
+  report); the run's R2 truth log has KPBI (16:39Z), the 15:25 one had not.
+- Still short: KPBI's fog history file ends 2025-12-31 while its page says
+  "Data through 2026-11-15" (the atlas-wide date). `fetch_iem.py` now asks
+  IEM for DJT, so the next quarterly refresh (2027-02-15) fills 2026 in, or
+  run it sooner (owner decision below). Its verification record starts
+  from zero on 2026-12-01.
 
 **Released 2026-11-30 — where the Canadian runway data comes from**
 (owner's go 2026-11-30, "go ahead with the three wording fixes too"):
@@ -378,10 +422,7 @@ Still open, known:
     (fogatlas.org), "(2016–2025)"; "CAT II/III capability: FAA CIFP for US
     airports" (it is the NASR ILS table); the "METHODOLOGY.md" link is
     relative and 404s on /about/ (should go to /methodology/).
-  - **KPBI is not on the board**: NASR now files Palm Beach as DJT (site
-    03555., "PRESIDENT DONALD J TRUMP INTL"); the join keys on the atlas's
-    KPBI. An alias in `build_chase.py` before the US filter would bring
-    it back.
+  - KPBI not on the board: FIXED 6f011e33 (see "Released 2026-12-01").
   - 19 curated Canadian pages say "Approaches: CAT I ILS · assumed" while
     their runway table lists no ILS on any end.
   - The 17 Canadian airports with no verifier verdict, and the LPV ends
@@ -537,6 +578,16 @@ Still open, known:
 - `refresh_cat_nasr` must move to the FAA CSV tables before 2027-03-03.
 
 Owner decisions open:
+- Palm Beach (6f011e33): the page line "Filed as KDJT (FAA identifier DJT):
+  the FAA and NOAA now file this airport under that identifier, and its TAF
+  and METAR are quoted as filed" and the search label "KPBI (KDJT)": keep or
+  reword. The display name stays "Palm Beach International Airport"
+  (OurAirports); the FAA's name is a search synonym only. The JSON-LD still
+  says icaoCode KPBI. KPBI's 2026 history: backfill now (fetch DJT,
+  rebuild, re-upload the parquet to R2) or let the 2027-02-15 quarterly
+  refresh do it.
+- Palm Beach 28R has a CAT I LOC/GS ILS the board does not credit (the
+  ILS_FULL_CODES rule, now 70 ends): the board shows 28R as LPV only.
 - 74f246ac's words: the site now says on its pages that **AI agents**
   researched the Canadian runway data (METHODOLOGY already said
   "agent-researched" for the international CAT I floors), that the LPV end
@@ -653,6 +704,13 @@ with `cd cron && npx wrangler@4.167.0 secret put GH_PAT`.
   rate-limiting rule on `/api/*` (Functions share the Free plan's 100k
   requests/day), confirm the CI API token has no near expiry.
 - **Travis, GitHub:** enable Dependabot alerts (Settings → Code security).
+- **Security sweep — queued by Travis 2026-12-01:** another sweep for known
+  vulnerabilities on the site: `npm audit` in app/ and cron/ (npm cache
+  redirected under the sandbox, or it lies), the pinned pip versions in
+  `.github/pip-constraints.txt` against current advisories, the Actions and
+  wrangler pins, the Pages Functions (`/api/*`) for input handling, the
+  `_headers` (CSP still report-only), and the Cloudflare/GitHub items just
+  above. Not started.
 - CSP is report-only; promote it once the console is clean on map + pages.
 - Actions still on Node-20-era majors (checkout@v4, setup-python@v5,
   cache@v4): a deprecation warning today, forced onto Node 24 and working.
