@@ -39,11 +39,18 @@ export const onRequestGet: PagesFunction = async ({ request }) => {
   const asked = new Map<string, string>();
   for (const id of ids) if (outsideIcao(id) !== id) asked.set(outsideIcao(id), id);
   const named = new Set(ids);
-  // KPBI and KDJT in one list are one station upstream; the cap counts what goes upstream
-  const wire = [...new Set(ids.map(outsideIcao))];
+  // KPBI and KDJT in one list are one station upstream; the cap counts what goes upstream.
+  // Sorted (2026-12-01 sweep): the 2-minute edge cache below is keyed on the
+  // upstream URL, so ids=KSFO,KOAK and ids=KOAK,KSFO were two cache entries and
+  // two requests to AWC for the same reports. Every caller finds a report by
+  // its icaoId, never by its place in the list (main.ts filters and keys by
+  // icaoId, the /fog/ page script asks for one id, the watchdog takes a set).
+  const wire = [...new Set(ids.map(outsideIcao))].sort();
   if (wire.length > MAX_IDS) return refuse(400, `too many ids (max ${MAX_IDS})`);
-  // hours of history (for the nowcast model's trend features), capped small
-  const hours = Math.min(parseInt(url.searchParams.get("hours") ?? "1", 10) || 1, 6);
+  // hours of history (for the nowcast model's trend features), 1 to 6. Until
+  // the 2026-12-01 sweep only the top was capped: hours=-5 went to AWC as
+  // hours=-5. 0 and anything that is not a number were already 1.
+  const hours = Math.max(1, Math.min(parseInt(url.searchParams.get("hours") ?? "1", 10) || 1, 6));
   let upstream: Response;
   try {
     upstream = await fetch(

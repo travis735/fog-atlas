@@ -90,7 +90,7 @@ async function enableIfDisabled(env, job) {
 // { status: 204, expires } or an Error carrying .status, .detail and .expires.
 async function startWorkflow(env, cron) {
   if (!env.GH_PAT) {
-    throw new Error("GH_PAT secret is not set — run `npx wrangler secret put GH_PAT` in cron/");
+    throw new Error("GH_PAT secret is not set — run `npx wrangler@4.167.0 secret put GH_PAT` in cron/");
   }
   const job = JOBS[cron];
   if (!job) {

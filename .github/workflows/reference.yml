@@ -60,6 +60,14 @@ jobs:
       # security release (Brotli RCE, TLS hostname bypasses, eMudhra CA) — bump deliberately
       - uses: actions/setup-node@v7
         with: { node-version: "24.22.1" }
+      # wrangler from ci/package-lock.json, every package of its tree pinned by
+      # hash, not wrangler 4.167.0 through npx with its dependencies resolved
+      # fresh from npm in steps that hold CLOUDFLARE_API_TOKEN (security sweep,
+      # 2026-12-01). No install script runs; none is needed (forecast.yml says why).
+      # The --version calls fail the step if npm skipped a platform binary
+      # (2026-12-01; forecast.yml says why).
+      - name: install the locked wrangler (ci/package-lock.json)
+        run: npm ci --prefix ci --ignore-scripts --no-audit --no-fund && "$GITHUB_WORKSPACE/ci/node_modules/.bin/wrangler" --version && "$GITHUB_WORKSPACE/ci/node_modules/.bin/esbuild" --version
       - name: refresh reference data
         env:
           ALLOW_LED_REMOVALS: ${{ inputs.allow_led_removals }}
@@ -79,7 +87,7 @@ jobs:
         run: |
           if git status --porcelain pipeline/data/us_ils_levels.csv pipeline/data/us_lpv.csv \
                pipeline/data/egnos_lpv.csv pipeline/cat_curated.csv | grep -q .; then
-            npx --yes wrangler@4.167.0 r2 object get fogatlas-forecast/reference/classified.parquet \
+            "$GITHUB_WORKSPACE/ci/node_modules/.bin/wrangler" r2 object get fogatlas-forecast/reference/classified.parquet \
               --file pipeline/out/classified.parquet --remote
             python pipeline/build_airport_list.py
             python pipeline/export_aggregates.py --list airports_full.csv
@@ -128,4 +136,4 @@ jobs:
           cd app
           npm ci
           npx vite build
-          npx --yes wrangler@4.167.0 pages deploy dist --project-name=fog-atlas
+          "$GITHUB_WORKSPACE/ci/node_modules/.bin/wrangler" pages deploy dist --project-name=fog-atlas

@@ -1,6 +1,8 @@
 <!doctype html>
 <html lang="en">
   <head>
+    <!-- The site's one inline script. public/_headers allows it by the sha256 of its exact bytes (CSP script-src,
+         no 'unsafe-inline'), and forecast/build_pages.py (REDIRECT) bakes the same bytes into every page: edit all three together. -->
     <script>location.hostname.endsWith(".pages.dev")&&location.replace("https://fogatlas.org"+location.pathname+location.search+location.hash)</script>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />

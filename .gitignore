@@ -32,3 +32,17 @@ forecast/out/nws_mentions.json
 
 # wrangler local state (any directory)
 .wrangler/
+
+# Private files that sit in this folder and are not the site: the owner's
+# reports, indexing and social-media notes, an approach-chart PDF, and the
+# dated logs of local rebuilds (the undated pipeline/*.log are tracked). The
+# repository is public, and a `git add -A` would have published them
+# (security sweep, 2026-12-01).
+Performance Reports/
+Indexing/
+Social Media/
+/approaches-with-lpv-minima.pdf
+pipeline/*_20[0-9][0-9]-*.log
+# local secrets in any of their other names (.env itself is above)
+.env.*
+.dev.vars*

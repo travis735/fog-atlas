@@ -1,0 +1,8 @@
+{
+  "name": "fogatlas-ci",
+  "private": true,
+  "description": "The one tool the workflows take from npm: wrangler, at exactly the version they have always named, with its whole dependency tree locked in package-lock.json. forecast.yml, reference.yml and barcheck.yml install it with `npm ci --prefix ci --ignore-scripts` and run ci/node_modules/.bin/wrangler, in steps that hold CLOUDFLARE_API_TOKEN; `npx --yes wrangler@4.167.0` resolved that tree fresh from npm on every hourly run (security sweep, 2026-12-01). No scripts on purpose. To move wrangler: change the version here, run `npm install --package-lock-only --ignore-scripts` in ci/, commit both files. node ci/test_ci.mjs holds the workflows to this file.",
+  "dependencies": {
+    "wrangler": "4.167.0"
+  }
+}

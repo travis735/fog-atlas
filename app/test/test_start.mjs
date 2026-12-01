@@ -26,7 +26,8 @@
 // ./led.ts, ./airports.ts and ./style.css are taken from the same folder). It is how the
 // cases were shown to FAIL on the sources as they were at c1a5288f (and the
 // last eight, DEPLOY, CHASE, the list of chase airports and the phone
-// layout, at a2b93a73).
+// layout, at a2b93a73; the DEPLOY base case, 2026-12-01, on that day's main.ts
+// without the base rule in deployRank).
 // START_MODULE=<path> swaps the airports.ts the first half tests.
 import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
@@ -67,7 +68,8 @@ const DEPLOY = {
 const DETAIL = { coveragePct: 99, efvsGrid: grid(), belowGrid: grid() };
 
 // ---------- stand-ins for the page ----------
-const unesc = (s) => s.replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+// (&#39; since 2026-12-01: escHtml escapes ' too, and a browser shows it as ')
+const unesc = (s) => s.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
 const plain = (html) => unesc(String(html).replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim();
 
 // An element: what main.ts sets on it is kept, and a child asked for by #id is
@@ -171,10 +173,12 @@ const json = (body, status = 200) => ({ status, body: typeof body === "string" ?
 //   o.base     the saved CHASE base (default KAAA; null = none)
 //   o.list     how /data/airports.json is answered: "hold" (the test answers it, page.answerList) or "ok"
 //   o.now      the page's clock (default 2026-11-28T05:56Z); o.airports: the list "ok" answers with
+//   o.prefs    more saved CHASE settings ({ led: "avoid" }), over the base, speed and max ETE above
 async function startPage(o = {}) {
   const NOW = o.now ?? NOW_DEFAULT;
   // htmlSets: how many times each element was given new HTML (a panel drawn again, not an age moved in place)
-  const page = { drawn: [], errors: [], pageErrors: [], asked: [], timers: [], held: [], htmlSets: {} };
+  // popups: every HTML a map popup was given (the dots' hover tooltip, the LED ring's popup), in order
+  const page = { drawn: [], errors: [], pageErrors: [], asked: [], timers: [], held: [], htmlSets: {}, popups: [] };
   // every text an element was given, in order: "every text the panel ever showed"
   page.drew = (el) => { let top = el; while (top.parent) top = top.parent; page.drawn.push({ id: top.id, text: top.shown() }); };
   const els = new Map();
@@ -196,7 +200,7 @@ async function startPage(o = {}) {
     addEventListener: (t, fn) => { (docOn[t] ??= []).push(fn); },
     body, hidden: false, visibilityState: "visible", activeElement: null,
   };
-  const store = new Map(o.base === null ? [] : [["fa-chase", JSON.stringify({ base: o.base ?? "KAAA", baseSetAt: NOW - 2 * 3600e3, speed: 150, maxEteH: 2 })]]);
+  const store = new Map(o.base === null ? [] : [["fa-chase", JSON.stringify({ base: o.base ?? "KAAA", baseSetAt: NOW - 2 * 3600e3, speed: 150, maxEteH: 2, ...(o.prefs ?? {}) })]]);
   if (o.led) store.set("fa-led", "1");
   const storage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => void store.set(k, String(v)), removeItem: (k) => void store.delete(k) };
   const location = { hash: o.hash ?? "", pathname: "/", reload() {} };
@@ -264,7 +268,7 @@ async function startPage(o = {}) {
   page.listAsked = () => page.asked.filter((p) => p === "/data/airports.json").length;
   page.count = (p) => page.asked.filter((x) => x === p).length;
 
-  class Popup { setLngLat() { return this; } setHTML() { return this; } addTo() { return this; } remove() { return this; } getElement() { return null; } }
+  class Popup { setLngLat() { return this; } setHTML(h) { page.popups.push(String(h)); return this; } addTo() { return this; } remove() { return this; } getElement() { return null; } }
   class LngLatBounds { extend() { return this; } }
   let map = null;
   // MapLibre's shared dispatcher, as far as main.ts uses it (util/global_dispatcher.ts and util/worker_pool.ts in
@@ -1831,7 +1835,282 @@ const tests = {
       assert.deepEqual([matches(A, s), matches(P, s), matches(L, s)], [true, false, true], `${w}x${h} on its side`);
     }
   },
+
+  // ===== strings from the data are shown as text (sweep finding, 2026-12-01) =====
+  // Airport names and places come from OurAirports, which anyone can edit, and
+  // went into innerHTML and the map's tooltip as they came: a name such as
+  // "<img src=x onerror=alert(1)>" would have been an element with a script on
+  // the live site. Shown to FAIL on main.ts as it was at 83804183 (START_MAIN).
+  "escHtml: & < > \" and ' are escaped, and a plain name comes out as it went in"() {
+    const at = MAIN.indexOf("const escHtml = (s: string) =>");
+    assert.ok(at >= 0, "escHtml not found in main.ts");
+    const escHtml = new Function(`${stripTypeScriptTypes(MAIN.slice(at, MAIN.indexOf("\n\n", at)))}\nreturn escHtml;`)();
+    assert.equal(escHtml(EVIL), "&lt;img src=x onerror=alert(1)&gt;");
+    assert.equal(escHtml(`a"b'c&d`), "a&quot;b&#39;c&amp;d", "' is not escaped: a name with one would end an attribute in single quotes");
+    for (const s of ["Alpha Field", "KPBI (KDJT)", "Arcata, CA", "São Paulo–Guarulhos", "fog / mist", "29 Oct 2026"]) assert.equal(escHtml(s), s);
+    // a field missing from a file reads as it did before it was escaped, and does not throw
+    assert.equal(escHtml(undefined), "undefined");
+  },
+
+  async "a name, a place or a country that is markup is shown as text: the map's tooltip, the search box, the rankings, the airport page"() {
+    // the tooltip over a dot
+    const page = await startPage({ list: "ok", airports: EVIL_LIST, answers: EVIL_ANSWERS });
+    page.map.styleIn();
+    await settle();
+    const hover = page.map.layerOn.find((h) => h.type === "mousemove" && h.layer === "core");
+    assert.ok(hover, "no hover handler on the dots");
+    const feats = page.map.sources.get("airports").data.features;
+    for (const id of ["KEVL", "KOHR", EVIL_ID, "KBBB"]) hover.fn({ features: [feats.find((f) => f.properties.icao === id)], lngLat: { lng: 0, lat: 0 } });
+    const [tipEvil, tipOhare, tipId, tipPlain] = page.popups.slice(-4);
+    asText(tipEvil, [`KEVL ${EVIL}`], "the tooltip");
+    asText(tipOhare, ["KOHR O'Hare International"], "the tooltip");
+    asText(tipId, [`${EVIL_ID} Q Field`], "the tooltip");
+    assert.match(tipPlain, /^<b>KBBB<\/b> Bravo Field<br>/, "a plain name is not drawn as it was");
+
+    // the search box: the id, the name and the country (an unknown country code is printed as it is)
+    await page.type("img");
+    asText(page.$("#search-results").innerHTML, [`KEVL ${EVIL}`, '"><img src=c> ·', `${EVIL_ID} Q Field`], "the search box");
+    assert.match(page.$("#search-results").innerHTML, /data-icao="KEVL"/);
+    await page.type("o'hare");
+    asText(page.$("#search-results").innerHTML, ["KOHR O'Hare International"], "the search box");
+    await page.type("brav");
+    assert.match(page.$("#search-results").innerHTML, /data-icao="KBBB">\s*<b>KBBB<\/b><span>Bravo Field<\/span>/, "a plain name is not drawn as it was");
+
+    // the rankings: a name over 26 characters is cut, then escaped; the country also in the hover text
+    const rank = await startPage({ hash: "#rankings", list: "ok", airports: EVIL_LIST, answers: EVIL_ANSWERS });
+    asText(htmlOf(rank.$("#panel-content")), [`KEVL ${EVIL.slice(0, 25)}… "><img src=c>`, "KOHR O'Hare International US", `${EVIL_ID} Q Field US`], "the rankings");
+    assert.match(rank.$("#panel-content").innerHTML, /title="&quot;&gt;&lt;img src=c&gt;"/, "the country in the hover text");
+
+    // the airport page: name, country, a capability word and a cause this page has no words for, and the
+    // forecast's cycle words in the 48 h strip
+    const strip = { fhrs: EVIL_FHRS, p: EVIL_FHRS.map(() => [70, 40, 20]), liv: EVIL_FHRS.map(() => 30) };
+    const fc = { meta: { cycle: "2026-<img src=cy>" }, airports: { KEVL: strip, [EVIL_ID]: strip } };
+    const air = await startPage({ hash: "#KEVL", list: "ok", airports: EVIL_LIST, answers: { ...EVIL_ANSWERS, "/api/forecast": () => json(fc) } });
+    asText(htmlOf(air.$("#panel-content")), [`KEVL ${EVIL} · "><img src=c>`, "<img src=conf>", "Hours are local (America/Los_Angeles)", "cycle <img srcz"], "the airport page");
+    asText(air.$("#causes").innerHTML, ["<img src=cause>", "fog / mist"], "the causes");
+    // an id that is markup, in the heading and in the link to its forecast page
+    await air.api.openAirport(EVIL_ID);
+    await settle();
+    asText(htmlOf(air.$("#panel-content")), [`${EVIL_ID} Q Field · United States`], "the airport page");
+    assert.match(air.$("#panel-content").kids.get("fcast")?.innerHTML ?? "", /href="\/fog\/x&quot;&gt;&lt;img src=id&gt;\/"/, "the forecast page link");
+    const ohare = await startPage({ hash: "#KOHR", list: "ok", airports: EVIL_LIST, answers: EVIL_ANSWERS });
+    asText(htmlOf(ohare.$("#panel-content")), ["KOHR O'Hare International · United States"], "the airport page");
+    // methodology: the years of the cancellation data (bts_validation.json)
+    const meth = await startPage({ hash: "#methodology", list: "ok", airports: EVIL_LIST, answers: { ...EVIL_ANSWERS, "/data/bts_validation.json": () => json(BTS) } });
+    asText(htmlOf(meth.$("#panel-content")), [`on-time data (${EVIL}, 3 departures)`], "methodology");
+    for (const p of [page, rank, air, ohare, meth]) assert.deepEqual([p.pageErrors, p.errors], [[], []]);
+  },
+
+  async "a name, a place or a runway word that is markup is shown as text: the CHASE board, its base and base picker, the DEPLOY rows, verdict and next 48 h"() {
+    // CHASE from KAAA: KEVL's row with its runway end's words (chase.json), KOHR's, and the row of an id that is markup
+    const chase = await startPage({ hash: "#chase", list: "ok", airports: EVIL_LIST, answers: EVIL_ANSWERS });
+    asText(htmlOf(chase.$("#panel-content")), [`KEVL ${EVIL.slice(0, 19)}…`, `${EVIL} · MALSR · CAT ${EVIL}`, `RVR ${EVIL}`, "KOHR O'Hare International", `${EVIL_ID} Q Field`], "the CHASE board");
+    assert.match(htmlOf(chase.$("#panel-content")), /<tr data-icao="X&quot;&gt;&lt;img src=id&gt;">/);
+    // with the OTHER chip on, KCCC shows its end with a light system this page has no name for
+    chase.api.chasePrefs.als = [...chase.api.chasePrefs.als, "OTHER"];
+    await chase.api.openChase();
+    await settle();
+    asText(htmlOf(chase.$("#panel-content")), [`23 · ${EVIL} · CAT I`], "the CHASE board");
+    // the base's name in the chip's hover text: an attribute, so " and ' end it
+    const fromEvil = await startPage({ hash: "#chase", list: "ok", base: "KEVL", airports: EVIL_LIST, answers: EVIL_ANSWERS });
+    assert.doesNotMatch(fromEvil.$("#panel-content").innerHTML, /<img/i, "the base chip");
+    assert.match(fromEvil.$("#panel-content").innerHTML, /<span class="base-chip" title="&lt;img src=x onerror=alert\(1\)&gt;">BASE KEVL</);
+    const fromOhare = await startPage({ hash: "#chase", list: "ok", base: "KOHR", airports: EVIL_LIST, answers: EVIL_ANSWERS });
+    assert.match(fromOhare.$("#panel-content").innerHTML, /<span class="base-chip" title="O&#39;Hare International">BASE KOHR</);
+    // a base whose id is markup, and the line that asks whether an old one is still the base
+    const fromId = await startPage({ hash: "#chase", list: "ok", base: EVIL_ID, airports: EVIL_LIST, answers: EVIL_ANSWERS });
+    asText(htmlOf(fromId.$("#panel-content")), [`BASE ${EVIL_ID}`], "the base chip");
+    fromId.api.chasePrefs.baseSetAt = NOW_DEFAULT - 30 * 86400e3;
+    await fromId.api.openChase();
+    await settle();
+    asText(htmlOf(fromId.$("#panel-content")), [`BASE ${EVIL_ID}`, `✓ still ${EVIL_ID}`], "the base chip");
+    // the base picker
+    const pick = await startPage({ hash: "#chase", list: "ok", base: null, airports: EVIL_LIST, answers: EVIL_ANSWERS });
+    const input = pick.$("#panel-content").querySelector("#chase-base-input");
+    assert.ok(input, "no base field on the board");
+    input.value = "img";
+    input.fire("input");
+    await settle();
+    asText(pick.$("#panel-content").querySelector("#chase-base-results").innerHTML, [`KEVL ${EVIL}`, `${EVIL_ID} Q Field`], "the base picker");
+
+    // DEPLOY from KAAA: KEVL is the top base (first in the list, every base scores the same) and the verdict's
+    const plan = await startPage({ hash: "#deploy", list: "ok", airports: EVIL_LIST, answers: EVIL_ANSWERS });
+    plan.map.styleIn();
+    await settle();
+    assert.match(plan.$("#panel-content").innerHTML, /<tr data-icao="KEVL"/);
+    asText(htmlOf(plan.$("#panel-content")), [`KEVL ${EVIL.slice(0, 17)}… · ${EVIL}, OR`, "KOHR O'Hare Internatio… · O'Fallon, OR", `in reach of KEVL (${EVIL}, OR)`,
+      `${EVIL_ID} Q Field · O'Neill, NE`, `go to: ${EVIL_ID} in`, `hourly forecast check: ${EVIL_ID} passed`], "the DEPLOY rows and verdict");
+    // a click on KEVL's dot selects it: WHEELS UP (to the id that is markup: its fog is the highest in reach) and the
+    // next 48 h at its fields
+    const select = async (icao, lon, lat) => {
+      plan.map.queryRenderedFeatures = (_box, o) => (o?.layers?.[0] === "deploy-base" ? [{ geometry: { coordinates: [lon, lat] }, properties: { icao } }] : []);
+      plan.map.fire("click", { point: { x: 0, y: 0 } });
+      await settle();
+    };
+    await select("KEVL", -121.2, 44.2);
+    asText(htmlOf(plan.$("#panel-content")), ["NEXT 48 H FROM KEVL", `→ ${EVIL_ID} (O'Neill, NE)`, `KEVL 0:00 out ${EVIL.slice(0, 15)}… · ${EVIL}, OR`,
+      `Q Field · O'Neill, NE`], "WHEELS UP and NEXT 48 H");
+    assert.match(htmlOf(plan.$("#panel-content")), /<tr data-icao="X&quot;&gt;&lt;img src=id&gt;" class="fpeek">/);
+    await select(EVIL_ID, -121.0, 40.5);
+    asText(htmlOf(plan.$("#panel-content")), [`NEXT 48 H FROM ${EVIL_ID}`], "NEXT 48 H");
+    // the same base under each other answer the hourly forecast can give, the id with no place this time
+    const noPlace = { ...EVIL_LIST, airports: EVIL_LIST.airports.map((a) => (a.icao === EVIL_ID ? { ...a, muni: undefined } : a)) };
+    const hourly = (cycle, p) => () => json({ meta: { cycle }, airports: { [EVIL_ID]: { fhrs: EVIL_FHRS, p: EVIL_FHRS.map((h) => [p(h), 0, 0]) } } });
+    for (const [what, forecast, shown] of [
+      ["no forecast", () => json({ error: "none here" }, 503), [`NEXT 48 H FROM ${EVIL_ID}`, "Hourly forecast unavailable"]],
+      ["fog from 12Z", hourly("2026-11-28T03:00:00Z", (h) => (h > 8 ? 90 : 0)), [`→ ${EVIL_ID} (0:00 out)`, `The time is ${EVIL_ID}'s, the base you launch from. It gets you to ${EVIL_ID} for`]],
+      ["no fog", hourly("2026-11-28T03:00:00Z", () => 0), [`No launch window in the next 30 h from ${EVIL_ID}:`]],
+      ["a forecast two days old", hourly("2026-11-26T03:00:00Z", () => 90), [`No launch time from ${EVIL_ID}:`]],
+    ]) {
+      const p = await startPage({ hash: "#deploy", list: "ok", airports: noPlace, answers: { ...EVIL_ANSWERS, "/api/forecast": forecast } });
+      p.map.styleIn();
+      await settle();
+      p.map.queryRenderedFeatures = (_box, o) => (o?.layers?.[0] === "deploy-base" ? [{ geometry: { coordinates: [-121.0, 40.5] }, properties: { icao: EVIL_ID } }] : []);
+      p.map.fire("click", { point: { x: 0, y: 0 } });
+      await settle();
+      asText(htmlOf(p.$("#panel-content")), shown, `NEXT 48 H, ${what}`);
+      assert.deepEqual([p.pageErrors, p.errors], [[], []], what);
+    }
+    // DEPLOY from a base whose id is markup: the line under the settings, also when it asks whether it is still the base
+    const plan2 = await startPage({ hash: "#deploy", list: "ok", base: EVIL_ID, airports: EVIL_LIST, answers: EVIL_ANSWERS });
+    asText(htmlOf(plan2.$("#panel-content")), [`deploy-by times from your base ${EVIL_ID}`], "the DEPLOY base line");
+    plan2.api.chasePrefs.baseSetAt = NOW_DEFAULT - 30 * 86400e3;
+    await plan2.tap("#deploy-btn");
+    asText(htmlOf(plan2.$("#panel-content")), [`deploy-by times from your base ${EVIL_ID}`, `✓ still ${EVIL_ID}`], "the DEPLOY base line");
+    for (const p of [chase, fromEvil, fromOhare, fromId, pick, plan, plan2]) assert.deepEqual([p.pageErrors, p.errors], [[], []]);
+  },
+
+  // The LED ring's popup escaped the FAA's names and remark words (NASR data)
+  // before the sweep: held here, so it stays that way. The LED note on a DEPLOY
+  // row put the runway end in raw.
+  async "the LED ring's popup and the LED note on a DEPLOY row show the FAA's names, runway ends and remark words as text"() {
+    const led = { cycle: "2026-10-29", airports: [
+      { id: "KEVL", name: "EVIL FIELD", st: "OR", lat: 44.2, lon: -121.2, atlas: 1, nonstd: 1, rmk: EVIL, ends: [{ e: EVIL, als: EVIL }] },
+      { id: "KLED", name: EVIL, st: "<b>", lat: 45.0, lon: -122.0, nonstd: 1, rmk: "PILOTS' REMARK", ends: [{ e: "16", als: "MALSR" }] },
+    ] };
+    // KEVL's one runway end is named by the LED remark, and so is the one of the id that is markup
+    const chase = { ...EVIL_CHASE, airports: { ...EVIL_CHASE.airports, KEVL: [{ ...EVIL_CHASE.airports.KEVL[0], led: 1 }],
+      [EVIL_ID]: [{ ...EVIL_CHASE.airports[EVIL_ID][0], led: 1 }] }, led };
+    const answers = { ...EVIL_ANSWERS, "/data/chase.json": () => json(chase) };
+    const page = await startPage({ list: "ok", led: true, airports: EVIL_LIST, answers });
+    page.map.styleIn();
+    await settle();
+    for (const id of ["KEVL", "KLED"]) {
+      page.map.queryRenderedFeatures = () => [{ geometry: { coordinates: [0, 0] }, properties: { id } }];
+      page.map.fire("click", { point: { x: 0, y: 0 } });
+    }
+    assert.equal(page.popups.length, 2, "the LED popup did not open");
+    const [atlas, other] = page.popups;
+    asText(atlas, [`KEVL ${EVIL} · ${EVIL}, OR`, `RWY ${EVIL} · ${EVIL}`, `It reads: "${EVIL}"`], "the LED popup");
+    asText(other, [`KLED ${EVIL}, <b>`, `It reads: "PILOTS' REMARK"`], "the LED popup");
+    // DEPLOY names KEVL's runway end and its LED tag on the rows that reach it
+    const plan = await startPage({ hash: "#deploy", list: "ok", led: true, airports: EVIL_LIST, answers });
+    asText(htmlOf(plan.$("#panel-content")), [`KEVL RWY ${EVIL} LED`, `${EVIL_ID} RWY 09 LED`], "the LED note on a DEPLOY row");
+    for (const p of [page, plan]) assert.deepEqual([p.pageErrors, p.errors], [[], []]);
+  },
+
+  // ===== DEPLOY offers only EFVS test points as bases =====
+
+  // Owner report, 2026-12-01, with a screenshot of DEPLOY: BEST BASES #1 was
+  // KDLS (Columbia Gorge Regional, The Dalles; its four runway ends in
+  // chase.json have no approach lights) and the verdict read "Best field in
+  // reach of KDLS". It "shouldn't be offered as possible deploy or chase
+  // options as it's not a test point for EFVS". The targets were held to the
+  // saved CHASE filters; the bases were every atlas airport. Here two fog
+  // fields lie 340 nm apart (the reach is 300 nm), KDLS 173 nm from each, and
+  // KQAL, with approach lights, 30 nm north of KDLS and 181 nm from each. A 6 h
+  // fog window makes the longer flights cost hours, so KDLS is the best base by
+  // hours, and KQAL, within 80 nm of it, was not listed at all. The saved CHASE
+  // base is KDLS: that one is the pilot's own, and stays.
+  async "DEPLOY offers no base that is not an EFVS test point: no approach lights, not on chase.json, or off the saved filters"() {
+    // KQAL before KDLS in the list: on equal hours KQAL would rank first, so KDLS leads the control on hours alone
+    const GORGE = { ...AIRPORTS, airports: [airport("KTGA", "Tango A Field", 45.0, -124.0), airport("KQAL", "Quebec Field", 46.1, -120.0),
+      airport("KDLS", "Columbia Gorge Regional", 45.6, -120.0), airport("KTGB", "Tango B Field", 45.0, -116.0)] };
+    const fog = { eh: TIERS.map(() => 4), win: TIERS.map(() => 6), p: TIERS.map(() => 0.6), tiers: TIERS };
+    const plan = { ...DEPLOY, airports: { KTGA: fog, KTGB: fog } };
+    const chase = (dls, extra = {}) => ({ ...CHASE, ...extra, airports: { KTGA: [END("10")], KTGB: [END("28")], KQAL: [END("34")], ...(dls ? { KDLS: dls } : {}) } });
+    const answers = (c) => ({ "/data/chase.json": () => json(c), "/api/deploy": () => json(plan) });
+    const open = async (c, prefs) => {
+      const page = await startPage({ hash: "#deploy", list: "ok", base: "KDLS", prefs, airports: GORGE, answers: answers(c) });
+      page.map.styleIn();
+      await settle();
+      const html = page.$("#panel-content").innerHTML;
+      const from = html.indexOf('id="deploy-verdict"');
+      return {
+        page, html,
+        rows: [...html.matchAll(/<tr data-icao="([^"]*)"/g)].map((m) => m[1]),
+        n: /BEST BASES<\/b><span class="n">(\d+)</.exec(html)?.[1],
+        dots: (page.map.getSource("deploy-src")?.data?.features ?? []).filter((f) => f.properties.kind === "b").map((f) => f.properties.icao),
+        verdict: from < 0 ? "" : plain(html.slice(from, html.indexOf('class="chase-setup"', from))),
+      };
+    };
+    // the control: with approach lights KDLS is a test point, and the best base by hours
+    const lit = await open(chase([END("31")]));
+    assert.deepEqual([lit.rows, lit.dots], [["KDLS", "KTGA", "KTGB"], ["KDLS", "KTGA", "KTGB"]], "the case does not make KDLS the best base by hours");
+    assert.match(lit.verdict, /in reach of KDLS \(Columbia Gorge Regional City, OR\)/, "the control's verdict does not name its top base");
+    const LED = { cycle: "2026-10-29", airports: [{ id: "KDLS", name: "COLUMBIA GORGE RGNL", st: "OR", lat: 45.6, lon: -120.0, atlas: 1, board: 1, ends: [{ e: "31", als: "MALSR", board: 1 }] }] };
+    for (const [what, c, prefs] of [
+      ["four runway ends, no approach lights (KDLS as chase.json has it)", chase(["13", "31", "07", "25"].map((e) => ({ ...END(e), als: null })))],
+      ["not on chase.json", chase(null)],
+      ["approach lights on a runway under the saved 5000 ft", chase([{ ...END("31"), len: 4000 }])],
+      ["approach lights on an LED end only, under \"avoid LED ends\"", chase([{ ...END("31"), led: 1 }], { led: LED }), { led: "avoid" }],
+    ]) {
+      const p = await open(c, prefs);
+      assert.deepEqual([p.rows, p.n], [["KQAL", "KTGA", "KTGB"], "3"], `${what}: BEST BASES offers a field that is not a test point`);
+      assert.deepEqual(p.dots, ["KQAL", "KTGA", "KTGB"], `${what}: an orange base dot on a field that is not a test point`);
+      assert.match(p.verdict, /in reach of KQAL \(Quebec Field City, OR\)/, `${what}: the verdict does not name the best test point: ${p.verdict.slice(0, 300)}`);
+      assert.doesNotMatch(p.verdict, /KDLS/, `${what}: the verdict names KDLS`);
+      // the saved base is the pilot's own: it stays, and the departure lines are from it
+      assert.match(plain(p.html), /deploy-by times from your base KDLS/, `${what}: the saved base was dropped`);
+      assert.deepEqual([p.page.pageErrors, p.page.errors], [[], []], what);
+    }
+    // CHASE from the same saved base: the board is built from it, and offers its test points
+    const board = await startPage({ hash: "#chase", list: "ok", base: "KDLS", airports: GORGE, answers: answers(chase(null)) });
+    const html = htmlOf(board.$("#panel-content"));
+    assert.match(html, />BASE KDLS</, "the saved base is not on the CHASE board");
+    assert.ok(html.includes('<tr data-icao="KQAL"'), "the CHASE board from KDLS does not list KQAL");
+    assert.deepEqual([board.pageErrors, board.errors], [[], []]);
+  },
 };
+
+// ---------- strings from the data that are markup (sweep finding, 2026-12-01) ----------
+const EVIL = "<img src=x onerror=alert(1)>";
+// name and place markup; a country code that is no country's (it is printed as it is); a capability word and a
+// cause this page has no words for
+const EVIL_AIRPORT = { ...airport("KEVL", EVIL, 44.2, -121.2), muni: EVIL, country: '"><img src=c>',
+  catConfidence: "<img src=conf>", causes: { FG: 80, "<img src=cause>": 20 } };
+const OHARE = { ...airport("KOHR", "O'Hare International", 42.0, -121.0), muni: "O'Fallon" };
+// an id that is markup, far enough from the others (over 80 nm) to be a DEPLOY base of its own
+const EVIL_ID = 'X"><img src=id>';
+const EVIL_ID_AIRPORT = { ...airport(EVIL_ID, "Q Field", 40.5, -121.0), muni: "O'Neill", st: "NE" };
+const EVIL_LIST = { ...AIRPORTS, airports: [EVIL_AIRPORT, OHARE, EVIL_ID_AIRPORT, ...AIRPORTS.airports] };
+// KEVL's runway end: its id, ILS category and RVR words are chase.json's; KCCC has a second end with a light
+// system this page has no name for (on the board with the OTHER chip on)
+const EVIL_CHASE = { ...CHASE, airports: { ...CHASE.airports, KEVL: [{ ...END(EVIL), ils: EVIL, rvr: EVIL }], KOHR: [END("04L")],
+  [EVIL_ID]: [END("09")], KCCC: [...CHASE.airports.KCCC, { ...END("23"), als: EVIL, tier: 100 }] } };
+const EVIL_FHRS = Array.from({ length: 48 }, (_, i) => i + 1);
+const EVIL_ANSWERS = {
+  "/data/chase.json": () => json(EVIL_CHASE),
+  "/data/detail/KEVL.json": () => json(DETAIL), "/data/detail/KOHR.json": () => json(DETAIL), [`/data/detail/${EVIL_ID}.json`]: () => json(DETAIL),
+  // KEVL and the id that is markup are DEPLOY fields as well as bases (the latter with the most hours and a
+  // verdict on its hourly forecast), and KBBB has day chances, so the verdict is drawn
+  "/api/deploy": () => json({ ...DEPLOY, airports: { ...DEPLOY.airports, KBBB: { ...DEPLOY.airports.KBBB, p: TIERS.map(() => 0.6) },
+    KEVL: { eh: TIERS.map(() => 3), tiers: TIERS }, [EVIL_ID]: { eh: TIERS.map(() => 5), tiers: TIERS, bar: "pass" } } }),
+  // fog in every hour of the hourly forecast at KEVL, and more at the id that is markup: WHEELS UP and NEXT 48 H name them
+  "/api/forecast": () => json({ meta: { cycle: "2026-11-28T03:00:00Z", generated: "2026-11-28T04:30:00Z" }, airports: {
+    KEVL: { fhrs: EVIL_FHRS, p: EVIL_FHRS.map(() => [70, 40, 20]), liv: EVIL_FHRS.map(() => 30) },
+    [EVIL_ID]: { fhrs: EVIL_FHRS, p: EVIL_FHRS.map(() => [90, 60, 30]), liv: EVIL_FHRS.map(() => 30) } } }),
+};
+// bts_validation.json with years that are markup
+const BTS = { window: EVIL, bands: { efvs: { flights: 1, wxCancelPct: 2 }, normal: { flights: 2, wxCancelPct: 1 } }, multiplier_efvs: 2, multiplier_below: 1 };
+// the HTML an element holds, and what was written into the children found in it
+const htmlOf = (el) => [el.innerHTML, ...[...el.kids.values()].map(htmlOf)].join("\n");
+// no element was made from the data, and each string is on screen as text
+function asText(html, shown, where) {
+  assert.doesNotMatch(html, /<img/i, `${where}: a string from the data became an element`);
+  const text = plain(html);
+  for (const s of shown) assert.ok(text.includes(s), `${where}: "${s}" is not shown as text in: ${text.slice(0, 500)}`);
+}
 
 // the planner's line while the list of chase airports is missing. Its promise is the tick (PLAN_TICK_MS, 30 s),
 // which asks only when no request is on its way: it names no number of seconds (a request that hangs to the

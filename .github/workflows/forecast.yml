@@ -41,8 +41,13 @@ jobs:
     steps:
       - name: gate on secret
         id: gate
+        env:
+          # "true" or "false", never the token: the test was `-z` on the
+          # secret's own expression, which pasted the token itself into this
+          # script's text (security sweep, 2026-12-01)
+          HAS_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
         run: |
-          if [ -z "${{ secrets.CLOUDFLARE_API_TOKEN }}" ]; then
+          if [ "$HAS_TOKEN" != "true" ]; then
             echo "no CLOUDFLARE_API_TOKEN secret — engine idle (shadow mode not started via CI)"
             echo "enabled=false" >> "$GITHUB_OUTPUT"
           else
@@ -58,6 +63,22 @@ jobs:
       - uses: actions/setup-node@v7
         if: steps.gate.outputs.enabled == 'true'
         with: { node-version: "24.22.1" }
+      # wrangler from ci/package-lock.json, every package of its tree pinned
+      # by hash. Each call used to fetch wrangler 4.167.0 through npx: the
+      # exact wrangler, but its dependencies resolved fresh from npm on every
+      # hourly run, in steps that hold CLOUDFLARE_API_TOKEN (security sweep,
+      # 2026-12-01). No install script runs: esbuild and workerd find their
+      # platform binaries without one (the Pages Functions bundle that
+      # `pages deploy` makes was built that way). node ci/test_ci.mjs holds
+      # every wrangler call in these workflows to this one.
+      # The two --version calls prove the binaries are there (2026-12-01): npm
+      # skips an optional platform package that fails to download and still
+      # exits 0, and then every wrangler call fails at load (wrangler requires
+      # workerd's binary when it starts). This step fails instead, before the
+      # engine runs.
+      - name: install the locked wrangler (ci/package-lock.json)
+        if: steps.gate.outputs.enabled == 'true'
+        run: npm ci --prefix ci --ignore-scripts --no-audit --no-fund && "$GITHUB_WORKSPACE/ci/node_modules/.bin/wrangler" --version && "$GITHUB_WORKSPACE/ci/node_modules/.bin/esbuild" --version
       - name: engine
         if: steps.gate.outputs.enabled == 'true'
         run: |
@@ -68,14 +89,14 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
-          npx --yes wrangler@4.167.0 kv key put current \
+          "$GITHUB_WORKSPACE/ci/node_modules/.bin/wrangler" kv key put current \
             --path forecast/out/current.json --namespace-id "$KV_NAMESPACE" --remote
           LOG=$(ls forecast/out/log/run_*.json.gz | tail -1)
           # R2 is the log home; KV fallback keeps the record unbroken if the
           # token lacks R2 scope (migrate strays with the next R2-capable run)
-          npx --yes wrangler@4.167.0 r2 object put \
+          "$GITHUB_WORKSPACE/ci/node_modules/.bin/wrangler" r2 object put \
             "fogatlas-forecast/logs/$(basename "$LOG")" --file "$LOG" --remote \
-          || npx --yes wrangler@4.167.0 kv key put "log:$(basename "$LOG" .json.gz)" \
+          || "$GITHUB_WORKSPACE/ci/node_modules/.bin/wrangler" kv key put "log:$(basename "$LOG" .json.gz)" \
             --path "$LOG" --namespace-id "$KV_NAMESPACE" --remote
       # ---- the DEPLOY planner, rebuilt on EVERY run (since 2026-11-25) ----
       # It was built once a day with the page bake, so the pilot read a plan 14
@@ -97,7 +118,7 @@ jobs:
           # Never a failure. Absent, unreadable or old-format only means this
           # build carries nothing; build_deploy.py records which in meta.carry.
           PREV="$RUNNER_TEMP/deploy_prev.json"
-          if npx --yes wrangler@4.167.0 kv key get deploy \
+          if "$GITHUB_WORKSPACE/ci/node_modules/.bin/wrangler" kv key get deploy \
                --namespace-id "$KV_NAMESPACE" --remote > "$PREV" 2> "$RUNNER_TEMP/deploy_prev.err"; then
             echo "live planner payload: $(wc -c < "$PREV") bytes"
           else
@@ -119,7 +140,7 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
-          npx --yes wrangler@4.167.0 kv key put deploy \
+          "$GITHUB_WORKSPACE/ci/node_modules/.bin/wrangler" kv key put deploy \
             --path forecast/out/deploy.json --namespace-id "$KV_NAMESPACE" --remote
           # One log per build (the name carries the cycle and the build time),
           # so the day-level chance of every cycle hour can be re-scored later.
@@ -131,7 +152,7 @@ jobs:
           # skip this and leave a live payload with no log on any runner.
           DLOG=$(ls forecast/out/deploylog/deploy_*.json.gz | tail -1)
           logged=true
-          if ! npx --yes wrangler@4.167.0 r2 object put \
+          if ! "$GITHUB_WORKSPACE/ci/node_modules/.bin/wrangler" r2 object put \
                "fogatlas-forecast/deploylogs/$(basename "$DLOG")" --file "$DLOG" --remote; then
             echo "::error::deploy planner: the payload was put to KV, but its log $(basename "$DLOG") did not reach R2"
             logged=false
@@ -145,7 +166,7 @@ jobs:
           landed=false
           for pause in 0 10 20; do
             sleep "$pause"
-            npx --yes wrangler@4.167.0 kv key get deploy \
+            "$GITHUB_WORKSPACE/ci/node_modules/.bin/wrangler" kv key get deploy \
               --namespace-id "$KV_NAMESPACE" --remote > "$BACK" 2>/dev/null || true
             if python forecast/build_deploy.py --same-build forecast/out/deploy.json "$BACK"; then
               landed=true; break
@@ -161,6 +182,12 @@ jobs:
       - name: bake gate — does the live site still need today's bake?
         id: bake
         if: steps.gate.outputs.enabled == 'true'
+        env:
+          # through env, not the input's expression pasted into the script
+          # text, as reference.yml hands over allow_led_removals (security
+          # sweep, 2026-12-01). The event name is the runner's own
+          # $GITHUB_EVENT_NAME, the same value github.event_name gave.
+          FORCE_BAKE: ${{ inputs.force_bake }}
         run: |
           # A clock gate (HOUR == 10) silently lost whole days: GitHub's cron
           # drifts and sheds runs, so no run may ever START inside 10z. Ask the
@@ -171,7 +198,7 @@ jobs:
           # force_bake=false and must fall through to the state gate below:
           # its first tick ran the full 5-minute bake + Pages deploy + IndexNow
           # ping, which would otherwise have happened 24 times a day.
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.force_bake }}" != "false" ]; then
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ] && [ "$FORCE_BAKE" != "false" ]; then
             echo "manual dispatch — baking"
             echo "needed=true" >> "$GITHUB_OUTPUT"; exit 0
           fi
@@ -251,7 +278,7 @@ jobs:
           # answers from the issuance the engine just wrote, then ship
           python forecast/build_pages.py
           cd app && npm ci --no-audit --no-fund && npx vite build
-          npx --yes wrangler@4.167.0 pages deploy dist --project-name=fog-atlas
+          "$GITHUB_WORKSPACE/ci/node_modules/.bin/wrangler" pages deploy dist --project-name=fog-atlas
       - name: log the NWS fog mentions to R2 (future verification)
         if: steps.gate.outputs.enabled == 'true' && steps.bake.outputs.needed == 'true'
         env:
@@ -263,7 +290,7 @@ jobs:
           if [ -f forecast/out/nws_mentions.json ]; then
             NAME="nws_$(date -u +%Y%m%dT%H%M).json.gz"
             gzip -c forecast/out/nws_mentions.json > "$RUNNER_TEMP/$NAME"
-            npx --yes wrangler@4.167.0 r2 object put \
+            "$GITHUB_WORKSPACE/ci/node_modules/.bin/wrangler" r2 object put \
               "fogatlas-forecast/nws/$NAME" --file "$RUNNER_TEMP/$NAME" --remote || true
           fi
       - name: ping IndexNow with today's changed URLs

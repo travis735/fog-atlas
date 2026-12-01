@@ -40,10 +40,18 @@ jobs:
           path: forecast/data/shadowlogs
           key: shadowlogs-${{ github.run_id }}
           restore-keys: shadowlogs-
+      # wrangler from ci/package-lock.json, every package of its tree pinned by
+      # hash. It was a global npm install of wrangler 4.167.0: its
+      # dependencies resolved fresh from npm and their install scripts run,
+      # with CLOUDFLARE_API_TOKEN in this job's environment and the output
+      # thrown away (security sweep, 2026-12-01). No install script runs now;
+      # none is needed (forecast.yml says why). The --version calls fail the
+      # step if npm skipped a platform binary (2026-12-01; forecast.yml says why).
+      - name: install the locked wrangler (ci/package-lock.json)
+        run: npm ci --prefix ci --ignore-scripts --no-audit --no-fund && "$GITHUB_WORKSPACE/ci/node_modules/.bin/wrangler" --version && "$GITHUB_WORKSPACE/ci/node_modules/.bin/esbuild" --version
       - name: sync shadow logs from R2
         run: |
           pip install --quiet -c .github/pip-constraints.txt duckdb
-          npm install -g wrangler@4.167.0 >/dev/null 2>&1
           mkdir -p forecast/data/shadowlogs
           python3 - <<'PY'
           import json, os, urllib.request
@@ -66,8 +74,8 @@ jobs:
           open("missing.txt", "w").write("\n".join(missing) + ("\n" if missing else ""))
           PY
           if [ -s missing.txt ]; then
-            xargs -P 8 -I{} sh -c 'wrangler r2 object get "fogatlas-forecast/{}" --file "forecast/data/shadowlogs/$(basename {})" --remote >/dev/null 2>&1 || echo "FAILED {}"' < missing.txt | tee fetch.log
-            if grep -q FAILED fetch.log; then echo "::warning::some log objects failed to download — retrying once"; grep FAILED fetch.log | cut -d' ' -f2 | xargs -P 4 -I{} sh -c 'wrangler r2 object get "fogatlas-forecast/{}" --file "forecast/data/shadowlogs/$(basename {})" --remote >/dev/null 2>&1 || echo "STILL FAILED {}"'; fi
+            xargs -P 8 -I{} sh -c '"$GITHUB_WORKSPACE/ci/node_modules/.bin/wrangler" r2 object get "fogatlas-forecast/{}" --file "forecast/data/shadowlogs/$(basename {})" --remote >/dev/null 2>&1 || echo "FAILED {}"' < missing.txt | tee fetch.log
+            if grep -q FAILED fetch.log; then echo "::warning::some log objects failed to download — retrying once"; grep FAILED fetch.log | cut -d' ' -f2 | xargs -P 4 -I{} sh -c '"$GITHUB_WORKSPACE/ci/node_modules/.bin/wrangler" r2 object get "fogatlas-forecast/{}" --file "forecast/data/shadowlogs/$(basename {})" --remote >/dev/null 2>&1 || echo "STILL FAILED {}"'; fi
           fi
           echo "$(ls forecast/data/shadowlogs | wc -l) logs on disk"
       - name: score every airport against the pre-registered bar
@@ -81,8 +89,8 @@ jobs:
           cat summary.txt >> "$GITHUB_STEP_SUMMARY"
       - name: publish the scorecard (KV key the site serves) and verify
         run: |
-          wrangler kv key put scorecard --path forecast/out/shadow_report.json --namespace-id "$KV_NAMESPACE" --remote
-          wrangler kv key get scorecard --namespace-id "$KV_NAMESPACE" --remote > got.json
+          "$GITHUB_WORKSPACE/ci/node_modules/.bin/wrangler" kv key put scorecard --path forecast/out/shadow_report.json --namespace-id "$KV_NAMESPACE" --remote
+          "$GITHUB_WORKSPACE/ci/node_modules/.bin/wrangler" kv key get scorecard --namespace-id "$KV_NAMESPACE" --remote > got.json
           python3 -c "
           import json, sys; s = open('got.json').read(); d = json.loads(s[s.find('{'):])
           assert d['generated'] == json.load(open('forecast/out/shadow_report.json'))['generated'], 'KV put did not land'

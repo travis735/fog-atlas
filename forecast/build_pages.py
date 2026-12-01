@@ -25,9 +25,12 @@ script first. All inputs fall back to committed copies so CI runners can
 build without pipeline/out (same rule as build_chase/build_deploy).
 
 Output: app/public/fog/{icao}/index.html + data.json, /fog/index.html,
-/fog/_fog.js, /fog/scorecard/, sitemap.xml, robots.txt, llms.txt
+/fog/_fog.js + _scorecard.js + _404.js, /fog/scorecard/, 404.html,
+sitemap.xml, robots.txt, llms.txt
 """
 import csv
+import hashlib
+import html as _html  # as _html: most functions here bind a local named html
 import json
 import re
 import sys
@@ -55,6 +58,18 @@ SITE = "https://fogatlas.org"
 # legacy fog-atlas.pages.dev visitors hop to the real domain (crawlers
 # consolidate via the canonical tags; a host-based 301 isn't possible on
 # pages.dev without metering every static request through Functions)
+#
+# The only inline script left on the site (2026-12-01, CSP restructure). The
+# Content-Security-Policy in app/public/_headers no longer allows inline
+# script ('unsafe-inline' is gone from script-src); it allows these exact
+# bytes by their sha256 instead, and app/index.html carries the same bytes.
+# Edit the line and the hash together: test_build_pages.py recomputes the
+# hash from this constant and from app/index.html and finds it in _headers,
+# so a one-character edit fails a test rather than every page's redirect.
+# It stays inline because it must run before first paint and a blocking
+# external file would cost every landing page a round trip. Every other
+# page script is a file under /fog/ (SCRIPTS below) and per-page data rides
+# in <script type="application/json"> blocks, which never execute.
 REDIRECT = ('<script>location.hostname.endsWith(".pages.dev")&&'
             'location.replace("https://fogatlas.org"+location.pathname+location.search+location.hash)</script>')
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",
@@ -153,8 +168,37 @@ def clean_upstream(obj):
 def ld_json(obj) -> str:
     """JSON for a <script type="application/ld+json"> block. json.dumps escapes
     quotes but not '</', and the HTML parser ends a script element at the
-    first '</script' it sees, inside a JSON string or not."""
-    return json.dumps(obj, separators=(",", ":")).replace("</", "<\\/")
+    first '</script' it sees, inside a JSON string or not.
+
+    '<!--' is escaped too (security sweep 2026-12-01): an airport name
+    reaches the FAQ JSON-LD raw, and '<!--' followed by '<script' inside a
+    script element puts the parser in a state where the real '</script>'
+    no longer ends it, so the rest of the page would be swallowed into the
+    JSON-LD. A JSON parser reads '\\u003c' back as '<'.
+
+    The <script type="application/json"> data blocks the page scripts read
+    (an airport page's fog-data, the 404 page's alias maps) are written
+    through here as well (CSP restructure, 2026-12-01): the same parser rules
+    apply to any script element, executable or not."""
+    return json.dumps(obj, separators=(",", ":")).replace("</", "<\\/").replace("<!--", "\\u003c!--")
+
+
+def esc(s) -> str:
+    """OurAirports text (airport names, municipalities, region and IATA
+    codes) for an HTML sink: element text or a double-quoted attribute.
+
+    Security sweep 2026-12-01: clean_upstream() covers the TAF/METAR/NWS
+    feeds, but these strings went into ~3,500 airport pages, the city pages
+    and the index, list and hub pages as OurAirports spells them, so an edit
+    there such as a name carrying "</title><script>…" would have been parsed
+    as markup on fogatlas.org. They are escaped at each HTML sink rather than
+    where they are loaded, because the same strings feed data.json,
+    index.json and the JSON-LD (through ld_json), which keep the raw text.
+    Only & < > " are touched: an apostrophe ("St. John's", "Val-d'Or") is
+    harmless in element text and in this site's double-quoted attributes, so
+    those names keep their bytes, and a name with none of the four renders
+    byte-identically."""
+    return _html.escape(str(s), quote=False).replace('"', "&quot;")
 
 
 def snippet(answer: str, tail="", body_cap: int = 150, cap: int = 158) -> str:
@@ -186,17 +230,29 @@ def snippet(answer: str, tail="", body_cap: int = 150, cap: int = 158) -> str:
 
 
 def og_tags(url: str, title: str, desc: str) -> str:
+    # an airport or city name arrives here raw (security sweep 2026-12-01).
+    # trunc() already swaps '"' out, so nothing can end the attribute; '<' and
+    # '>' are inert inside it but are kept out all the same. A bare '&' cannot
+    # end an attribute and is left alone, so site titles such as "Methodology
+    # & assumptions" keep their bytes.
+    def attr(s: str, n: int) -> str:
+        return trunc(s, n).replace("<", "&lt;").replace(">", "&gt;")
     return (f'<meta property="og:type" content="website"><meta property="og:url" content="{url}">\n'
-            f'<meta property="og:title" content="{trunc(title, 90)}">\n'
-            f'<meta property="og:description" content="{trunc(desc, 190)}">\n'
+            f'<meta property="og:title" content="{attr(title, 90)}">\n'
+            f'<meta property="og:description" content="{attr(desc, 190)}">\n'
             f'<meta property="og:image" content="{OG_IMAGE}"><meta property="og:image:width" content="1200">'
             f'<meta property="og:image:height" content="630">\n'
             f'<meta name="twitter:card" content="summary_large_image">')
 
 
-def breadcrumb(items) -> tuple[str, dict]:
-    """items: [(label, url)] — visible trail + BreadcrumbList node."""
-    html = ' › '.join(f'<a href="{u}">{l}</a>' if u else l for l, u in items)
+def breadcrumb(items, escape: bool = False) -> tuple[str, dict]:
+    """items: [(label, url)] — visible trail + BreadcrumbList node.
+    escape=True where a label is OurAirports text (an airport code, a city
+    name): the trail shows it escaped, the JSON-LD node keeps it raw (sweep
+    2026-12-01). The other pages' labels are the site's own and keep their
+    bytes ("Methodology & assumptions")."""
+    show = esc if escape else str
+    html = ' › '.join(f'<a href="{u}">{show(l)}</a>' if u else show(l) for l, u in items)
     node = {"@type": "BreadcrumbList", "itemListElement": [
         {"@type": "ListItem", "position": i + 1, "name": l, **({"item": u} if u else {})}
         for i, (l, u) in enumerate(items)]}
@@ -786,16 +842,22 @@ def jsonld(a, plain_answer, season_plain, subH, window, med, extra_faq=(), crumb
 CONF_LABEL = {"faa-nasr": "FAA NASR", "faa-c060": "FAA OpSpec C060", "aip": "national AIP", "assumed": "assumed"}
 
 
-def capability_text(a, name) -> str:
+def capability_text(a, name, show=str) -> str:
+    """The capability sentence. show=esc for the page's HTML (2026-12-01): the
+    name, a source tag CONF_LABEL does not know and an ILS category CAT_LABEL
+    does not know are atlas text, written as they are, as main.ts escapes its
+    catConfidence fallback. show=str (the default) for data.json and the
+    JSON-LD FAQ, which keep the raw text."""
     cat = a.get("catIls") or ""
-    conf = CONF_LABEL.get(a.get("catConfidence") or "", a.get("catConfidence") or "")
+    conf = show(CONF_LABEL.get(a.get("catConfidence") or "", a.get("catConfidence") or ""))
+    name = show(name)
     if cat == "NONE" or a.get("ils") == "no":
         s = f"{name} has no ILS on record"
         s += " but has LPV (GPS) approaches" if a.get("lpv") == "yes" else ""
         s += f" ({conf})" if conf else ""
         s += ", so real minima are typically above CAT I (LPV ~200–250 ft, LNAV/VNAV 350 ft or more) and the sub-CAT-I hours here understate the blocked time."
         return s
-    lab = CAT_LABEL.get(cat, cat or "CAT I")
+    lab = show(CAT_LABEL.get(cat, cat or "CAT I"))
     s = f"{name} has {lab} ILS approaches"
     s += " plus LPV (GPS) approaches" if a.get("lpv") == "yes" else ""
     s += f" ({conf})" if conf else ""
@@ -885,13 +947,23 @@ def page(a, ends, covered, r10_by_mh, fc, window, pers, now_utc, city_link=None,
     monthly = [month_hours(grid, m) for m in range(12)]
     foggiest = max(range(12), key=lambda m: monthly[m])
     quietest = min(range(12), key=lambda m: monthly[m])
+    # the name is OurAirports text: escaped where it goes into the page's
+    # HTML, raw in data.json and the JSON-LD (security sweep 2026-12-01)
+    name_h = esc(name)
     cap_txt = capability_text(a, name)
-    cause_txt = cause_text(a)
+    cap_html = capability_text(a, name, show=esc)
+    # cause_text() names a cause code it has no label for by the code itself,
+    # atlas data: the line goes only into the page's HTML, so it is escaped
+    # whole (2026-12-01, as main.ts escapes it); the labelled codes keep their bytes
+    cause_txt = esc(cause_text(a))
     efvs = a.get("efvsOppHoursPerYear")
     rel = a.get("reliability")
     cov = a.get("coveragePct")
     rel_txt = (f"{cov:g}% of possible hours observed" if cov is not None else "") + \
               (" · flagged: low coverage or suspect reporting — treat frequencies with care" if rel and rel != "ok" else "")
+    # the capability source tag; one CONF_LABEL does not know is written as
+    # the atlas spells it, so it is escaped (2026-12-01, parity with main.ts)
+    conf_h = esc(CONF_LABEL.get(a.get("catConfidence") or "", a.get("catConfidence") or ""))
 
     facts = f"""
   <dl class="facts" id="facts">
@@ -899,7 +971,7 @@ def page(a, ends, covered, r10_by_mh, fc, window, pers, now_utc, city_link=None,
     <dt>Fog season</dt><dd data-fact="fogSeason">{pk_txt}{' · the winter tule fog' if icao in TULE_FOG else ''}</dd>
     {f'<dt>Typical fog event</dt><dd data-fact="medianEventH">~{med["medianH"]} h once it forms (middle half {med["p25H"]}–{med["p75H"]} h, n={med["n"]})</dd>' if med else ''}
     {f'<dt>What causes it</dt><dd data-fact="causes">{cause_txt}</dd>' if cause_txt else ''}
-    <dt>Approaches</dt><dd data-fact="capability">{CAT_LABEL.get(a.get('catIls') or '', 'CAT I')}{' ILS' if (a.get('catIls') or '') != 'NONE' else ''}{' · LPV' if a.get('lpv') == 'yes' else ''}{f" · {CONF_LABEL.get(a.get('catConfidence') or '', a.get('catConfidence') or '')}" if a.get('catConfidence') else ''}</dd>
+    <dt>Approaches</dt><dd data-fact="capability">{CAT_LABEL.get(a.get('catIls') or '', 'CAT I')}{' ILS' if (a.get('catIls') or '') != 'NONE' else ''}{' · LPV' if a.get('lpv') == 'yes' else ''}{f" · {conf_h}" if a.get('catConfidence') else ''}</dd>
     {f'<dt>EFVS-recoverable</dt><dd data-fact="efvsOppHoursPerYear">~{efvs:g} h/yr an EFVS-equipped aircraft at CAT I minima could fly</dd>' if efvs is not None else ''}
     {f'<dt>Observation record</dt><dd data-fact="reliability">{rel_txt}</dd>' if rel_txt else ''}
     {filed_as_row(icao)}
@@ -910,9 +982,13 @@ def page(a, ends, covered, r10_by_mh, fc, window, pers, now_utc, city_link=None,
     months_html = (f'<table class="months"><tr><th>month</th><th>hours below CAT I</th></tr>{month_rows}</table>'
                    f'<p class="note">Foggiest month {MONTHS[foggiest]} (~{monthly[foggiest]} h); quietest {MONTHS[quietest]} (~{monthly[quietest]} h). {yrs} average.</p>')
 
+    # the runway end's words are chase.json data, escaped in these cells as
+    # main.ts's chaseRowBadges escapes them (2026-12-01): the end, an
+    # approach-light code the label table does not know, the ILS category.
+    # Every value chase.json holds today keeps its bytes.
     rwy_rows = "".join(
-        f"<tr><td><b>{e['e']}</b></td><td>{ALS_LABEL.get(e['als'] or '', e['als'] or '—')}</td>"
-        f"<td>{('CAT ' + e['ils']) if e['ils'] else ('LPV' if e['lpv'] else '—')}</td>"
+        f"<tr><td><b>{esc(e['e'])}</b></td><td>{esc(ALS_LABEL.get(e['als'] or '', e['als'] or '—'))}</td>"
+        f"<td>{('CAT ' + esc(e['ils'])) if e['ils'] else ('LPV' if e['lpv'] else '—')}</td>"
         f"<td>{e['len']:,} ft</td><td>{'RVR' if e['rvr'] else '—'}</td></tr>"
         for e in (ends or []))
     # Where this table came from, said per airport. Until 2026-11-30 every page
@@ -942,7 +1018,7 @@ def page(a, ends, covered, r10_by_mh, fc, window, pers, now_utc, city_link=None,
     near_html = ""
     if nearby:
         near_html = "<h2>Nearby airports</h2><p class=\"note\">" + " · ".join(
-            f'<a href="/fog/{b["icao"].lower()}/">{b["icao"]} {b["name"]}</a> ({nm} nm, {round(b["efvsHoursPerYear"] + b["belowHoursPerYear"])} h/yr)'
+            f'<a href="/fog/{b["icao"].lower()}/">{b["icao"]} {esc(b["name"])}</a> ({nm} nm, {round(b["efvsHoursPerYear"] + b["belowHoursPerYear"])} h/yr)'
             for b, nm in nearby) + "</p>"
 
     receipt_html = ""
@@ -982,7 +1058,7 @@ def page(a, ends, covered, r10_by_mh, fc, window, pers, now_utc, city_link=None,
     if nws_s:
         extra_faq.append(nws_faq(nws_s, name))
 
-    crumb_html, crumb_node = breadcrumb([("Fog Atlas", f"{SITE}/"), ("Airports", f"{SITE}/fog/"), (code, None)])
+    crumb_html, crumb_node = breadcrumb([("Fog Atlas", f"{SITE}/"), ("Airports", f"{SITE}/fog/"), (code, None)], escape=True)
     title = f"{code} fog forecast — will it be foggy at {name} tomorrow?"
     desc = snippet(answer_plain, desc_tails(nws_s, machine, f"{subH} fog hours/yr, season peaks {pk_txt}."))
     url = f"{SITE}/fog/{icao.lower()}/"
@@ -991,7 +1067,7 @@ def page(a, ends, covered, r10_by_mh, fc, window, pers, now_utc, city_link=None,
 <html lang="en"><head>
 {REDIRECT}
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{title}</title>
+<title>{esc(title)}</title>
 <meta name="description" content="{trunc(desc, 158)}">
 <link rel="canonical" href="{url}">
 <link rel="alternate" type="application/json" href="{url}data.json" title="{icao} fog data (JSON)">
@@ -1002,8 +1078,8 @@ def page(a, ends, covered, r10_by_mh, fc, window, pers, now_utc, city_link=None,
 <style>{CSS}</style>
 </head><body><main>
 {crumb_html}
-<h1><b>{code}</b> — {name}</h1>
-<div class="sub">fog forecast &amp; climatology{f' · <a href="{city_link[1]}">{city_link[0]} city page</a>' if city_link else ''} · <a href="{SITE}/#{icao}">interactive 10-year analysis →</a></div>
+<h1><b>{esc(code)}</b> — {name_h}</h1>
+<div class="sub">fog forecast &amp; climatology{f' · <a href="{city_link[1]}">{esc(city_link[0])} city page</a>' if city_link else ''} · <a href="{SITE}/#{icao}">interactive 10-year analysis →</a></div>
 <div id="answer">{answer_html}</div>
 <div id="verdict"{'' if ob else ' hidden'}>{ob[0] if ob else ''}</div>
 <div id="strip"></div>
@@ -1011,19 +1087,19 @@ def page(a, ends, covered, r10_by_mh, fc, window, pers, now_utc, city_link=None,
 {facts}
 {receipt_html}
 <h2>When this airport fogs in</h2>
-<div class="blk">In a typical year {name} spends <b>{subH} hours</b> below CAT I approach minima (visibility under ~½ mile or ceiling under 200 ft), concentrated in <b>{pk_txt}</b>{f' — {cause_txt}' if cause_txt else ''}. The strip above shows the hour-by-hour pattern for the current month from ten years of weather observations.</div>
+<div class="blk">In a typical year {name_h} spends <b>{subH} hours</b> below CAT I approach minima (visibility under ~½ mile or ceiling under 200 ft), concentrated in <b>{pk_txt}</b>{f' — {cause_txt}' if cause_txt else ''}. The strip above shows the hour-by-hour pattern for the current month from ten years of weather observations.</div>
 {tule_html}
 {season_html}
 {months_html}
 <h2>Approach capability</h2>
-<div class="blk">{cap_txt}{f' An EFVS-equipped aircraft flying to CAT I minima would recover about <b>{efvs:g} hours a year</b> here.' if efvs is not None else ''}</div>
+<div class="blk">{cap_html}{f' An EFVS-equipped aircraft flying to CAT I minima would recover about <b>{efvs:g} hours a year</b> here.' if efvs is not None else ''}</div>
 {rwy_html}
 {near_html}
 <h2>For flight operations</h2>
 <p class="note">EFVS crews: the <a href="{SITE}/#chase">CHASE board</a> ranks airports by live fog status, approach lighting, go-around height and flight time from your base. Forecast probabilities publish here per-airport once the calibrated model beats climatology on live verification — receipts on the <a href="{SITE}/fog/scorecard/">scorecard</a>.</p>
 <p class="note">Sources: NOAA/NWS National Blend of Models (model guidance) · NWS point forecasts (api.weather.gov) · NOAA Aviation Weather Center TAF/METAR · METAR observations {yrs} (Iowa Environmental Mesonet) · FAA NASR. <a href="{SITE}/fog/forecast/">where it will be foggy tomorrow</a> · <a href="{SITE}/methodology/">Methodology</a> · <a href="{SITE}/about/">About</a> · <a href="{SITE}/fog/">all airports</a> · <a href="{SITE}/fog/city/">by city</a>. Machine access: <a href="/fog/{icao.lower()}/data.json">data.json</a> · <a href="/llms.txt">llms.txt</a>. Not for operational use.</p>
-<script>window.__FOG={{icao:"{icao}",clim:{json.dumps(clim)},climLabel:"{clim_label}",covered:{str(covered).lower()},tz:"{a['tz']}"}}</script>
-<script src="/fog/_fog.js" defer></script>
+<script type="application/json" id="fog-data">{ld_json({"icao": icao, "clim": clim, "climLabel": clim_label, "covered": covered, "tz": a["tz"]})}</script>
+<script src="{script_url('_fog.js')}" defer></script>
 {BEACON}
 </main></body></html>"""
 
@@ -1079,9 +1155,21 @@ def page(a, ends, covered, r10_by_mh, fc, window, pers, now_utc, city_link=None,
     return html, data
 
 
+# /fog/_fog.js. The page's own data comes from its fog-data JSON block, not
+# from an inline `window.__FOG = {...}` script as it did until 2026-12-01:
+# a data block does not execute, so the CSP needs no hash or 'unsafe-inline'
+# for 3,497 different per-page scripts.
+#
+# It still reads window.__FOG when the page has no fog-data block (2026-12-01):
+# a page baked before the change, held by a browser or the edge, loads
+# /fog/_fog.js at its old fixed address and gets this file. A page with
+# neither draws nothing rather than throwing. New pages load the file by a
+# fingerprinted address (script_url), so they never get an older copy.
 FOG_JS = r"""
 (async function () {
-  const S = window.__FOG;
+  const el = document.getElementById("fog-data");
+  const S = el ? JSON.parse(el.textContent) : window.__FOG;
+  if (!S) return;
   const $ = (id) => document.getElementById(id);
   const mon = new Date().getMonth();
   const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
@@ -1105,7 +1193,12 @@ FOG_JS = r"""
     const arr = await (await fetch(`/api/metar?ids=${S.icao}&hours=3`)).json();
     const ob = arr && arr[0];
     if (ob) {
-      const vis = typeof ob.visib === "string" ? parseFloat(ob.visib) || 10 : ob.visib;
+      // vis is written into innerHTML below, and visib is AWC's field passed
+      // through /api/metar: only a finite number gets through, anything else
+      // reads "unknown" (security sweep 2026-12-01). A string keeps its old
+      // reading ("10+" -> 10, "6+" -> 6); a number is shown as it comes.
+      const v = typeof ob.visib === "string" ? parseFloat(ob.visib) || 10 : ob.visib;
+      const vis = typeof v === "number" && Number.isFinite(v) ? v : null;
       const foggy = vis != null && vis < 1.0;
       const when = (ob.rawOb || "").match(/\d{6}Z/) || [""];
       live = foggy
@@ -1216,19 +1309,21 @@ def season_svg(monthly) -> str:
 
 def season_section(a, sp, med, subject: str) -> tuple[str, str]:
     """(html section, plain-language summary) — the summary also feeds the
-    FAQ answer and data.json so humans, Google and AI read the same fact."""
+    FAQ answer and data.json so humans, Google and AI read the same fact.
+    `subject` is an airport or city name from OurAirports: escaped in the
+    html, raw in the summary (security sweep 2026-12-01)."""
     if sp["low"]:
         plain = (f"{subject} has no real fog season — dense fog is rare in every month "
                  f"(under 2 hours even in the peak month).")
         html = f"""
   <h2>Fog season</h2>
   {season_svg(sp["monthly"])}
-  <div class="blk">{plain}</div>"""
+  <div class="blk">{esc(plain)}</div>"""
         return html, plain
     st = sp["seasonTxt"]
     lead = (f"Fog occurs {st} at {subject}" if st in ("year-round", "most of the year")
             else f"Fog season {'runs' if 'through' in st else 'is'} {st}")
-    bits = [f"{lead.replace(st, '<b>' + st + '</b>')}, peaking in {MONTHS[sp['peakMonth']]}"]
+    bits = [f"{esc(lead).replace(st, '<b>' + st + '</b>')}, peaking in {MONTHS[sp['peakMonth']]}"]
     plain_bits = [f"{lead}, peaking in {MONTHS[sp['peakMonth']]}"]
     tod = (f"fog here can hit at {sp['bandTxt']}" if sp["allDay"]
            else f"fog is mostly an early-hours <b>{sp['bandTxt']}</b> phenomenon")
@@ -1304,21 +1399,25 @@ def city_page(city, stations, primary, fc, window, pers, r10, now_utc, taf=None,
     answer_html, answer_plain, machine = bake_answer(a, fc, covered, now_utc, sp=sp, taf=taf_s, nws=nws_s)
     ob = obs_line(obs, tz) if obs else None
     if a["icao"] in MARINE_LAYER:
-        ml = (f"{muni}'s famous \"fog\" is usually the marine layer — a low stratus deck at roughly 500–1,500 ft — while this page "
+        ml = (f"'s famous \"fog\" is usually the marine layer — a low stratus deck at roughly 500–1,500 ft — while this page "
               f"measures dense ground fog (visibility under a mile or ceiling under 200 ft), which {a['icao']} records only "
               f"about {subH} hours a year.")
-        answer_html = f"{answer_html} <b>Marine layer ≠ dense fog.</b> {ml}"  # forecast first (see page())
-        answer_plain = f"{answer_plain.rstrip()} {ml}"
+        # the city name is OurAirports text: escaped in the HTML only (sweep 2026-12-01)
+        answer_html = f"{answer_html} <b>Marine layer ≠ dense fog.</b> {esc(muni)}{ml}"  # forecast first (see page())
+        answer_plain = f"{answer_plain.rstrip()} {muni}{ml}"
+    # the city, region and airport names below are OurAirports text: escaped
+    # wherever they go into the HTML, raw in data.json and the JSON-LD
+    # (security sweep 2026-12-01)
     src = f"Measured at {a['name']} ({a['icao']})."
     answer_plain_city = f"{answer_plain} {src}"
     season_html, season_plain = season_section(a, sp, med, disp)
     monthly = [month_hours(a["grid"], m) for m in range(12)]
     foggiest = max(range(12), key=lambda m: monthly[m])
-    crumb_html, crumb_node = breadcrumb([("Fog Atlas", f"{SITE}/"), ("Cities", f"{SITE}/fog/city/"), (disp, None)])
+    crumb_html, crumb_node = breadcrumb([("Fog Atlas", f"{SITE}/"), ("Cities", f"{SITE}/fog/city/"), (disp, None)], escape=True)
 
     rows = "".join(
         f'<tr><td><a href="/fog/{s["icao"].lower()}/"><b>{s["icao"]}</b></a></td>'
-        f"<td>{s['name']}</td><td>{round(s['efvsHoursPerYear'] + s['belowHoursPerYear'])} h/yr</td>"
+        f"<td>{esc(s['name'])}</td><td>{round(s['efvsHoursPerYear'] + s['belowHoursPerYear'])} h/yr</td>"
         f"<td>{fc_status(s, fc, s['_covered'])}</td></tr>"
         for s in stations)
 
@@ -1380,10 +1479,10 @@ def city_page(city, stations, primary, fc, window, pers, r10, now_utc, taf=None,
 <html lang="en"><head>
 {REDIRECT}
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Will it be foggy in {ask} tomorrow? {disp} fog forecast</title>
+<title>Will it be foggy in {esc(ask)} tomorrow? {esc(disp)} fog forecast</title>
 <meta name="description" content="{desc}">
 <link rel="canonical" href="{url}">
-<link rel="alternate" type="application/json" href="{url}data.json" title="{disp} fog data (JSON)">
+<link rel="alternate" type="application/json" href="{url}data.json" title="{esc(disp)} fog data (JSON)">
 <link rel="describedby" href="/llms.txt">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 {og_tags(url, f"Will it be foggy in {ask} tomorrow? {disp} fog forecast", desc)}
@@ -1391,15 +1490,15 @@ def city_page(city, stations, primary, fc, window, pers, r10, now_utc, taf=None,
 <style>{CSS}</style>
 </head><body><main>
 {crumb_html}
-<h1>Fog in <b>{disp}</b></h1>
+<h1>Fog in <b>{esc(disp)}</b></h1>
 <div class="sub">daily fog outlook &amp; {window['start'][:4]}–{window['through'][:4]} climatology · <a href="{SITE}/">live world fog map</a></div>
 <div id="answer">{answer_html}</div>
 {f'<div id="verdict">{ob[0]}</div>' if ob else ''}
-<p class="ctx">{src} {'Forecast percentages for this station have passed live verification.' if machine.get('public') else ('This station is in forecast verification — percentages publish when it clears the accuracy bar.' if covered else 'This station has climatology, its official terminal forecast and live observations.')}</p>
+<p class="ctx">{esc(src)} {'Forecast percentages for this station have passed live verification.' if machine.get('public') else ('This station is in forecast verification — percentages publish when it clears the accuracy bar.' if covered else 'This station has climatology, its official terminal forecast and live observations.')}</p>
 <h2>Measuring station{'s' if len(stations) != 1 else ''}</h2>
 <table><tr><th>station</th><th>airport</th><th>fog hours/yr</th><th>forecast</th></tr>{rows}</table>
 <p class="note">Fog is measured where instruments live — airports. Hours/yr = time below CAT I approach minima (visibility under ~½ mile or ceiling under 200 ft), the aviation definition of seriously dense fog.</p>
-<h2>When {ask} fogs in</h2>
+<h2>When {esc(ask)} fogs in</h2>
 <div class="blk">Fog here concentrates in <b>{pk_txt}</b> — about <b>{subH} hours</b> in a typical year at {a['icao']}{f", usually lasting ~{med['medianH']} h once it forms" if med else ""}. Hour-by-hour patterns, live conditions and the forecast strip live on the <a href="/fog/{a['icao'].lower()}/">{a['icao']} station page</a>.</div>
 {season_html}
 <table class="months"><tr><th>month</th><th>hours below CAT I at {a['icao']}</th></tr>{month_rows}</table>
@@ -1637,10 +1736,14 @@ def list_page(url, title, h1, sub, intro, headers, rows, monthly_agg, faq, desc,
 
 
 def row_link(a, fc):
+    """Table cells (HTML) for a list page row; the name is OurAirports text,
+    escaped here (security sweep 2026-12-01) — the pages' data.json carries
+    it raw from the atlas record, not from these cells. So is the country
+    code, escaped here too since 2026-12-01 (a two-letter code keeps its bytes)."""
     icao = a["icao"]
     st = ("live forecast" if fc and icao in set(fc.get("meta", {}).get("publicAirports", []))
           else "verifying" if a.get("_covered") else "guidance")
-    return f'<a href="/fog/{icao.lower()}/">{icao}</a>', a["name"], a["country"], \
+    return f'<a href="/fog/{icao.lower()}/">{icao}</a>', esc(a["name"]), esc(a["country"]), \
         f"{round(a['efvsHoursPerYear'] + a['belowHoursPerYear'])}", \
         " and ".join(MONTHS_S[m] for m in peak_months(a["grid"])) or "—", \
         CAT_LABEL.get(a.get("catIls") or "", "CAT I"), st
@@ -1720,7 +1823,8 @@ def bake_lists(atlas, by_icao, fc, now_utc) -> list[tuple[str, str, dict]]:
     pool = sorted([a for a in gated if (a.get("catIls") or "") not in ("CATII", "CATIII") and a.get("efvsOppHoursPerYear")],
                   key=lambda a: -a["efvsOppHoursPerYear"])[:50]
     url = f"{SITE}/fog/efvs/"
-    rows = [(i + 1, f'<a href="/fog/{a["icao"].lower()}/">{a["icao"]}</a>', a["name"], a["country"],
+    # name and country are OurAirports text: escaped in the cells, raw in data.json (2026-12-01)
+    rows = [(i + 1, f'<a href="/fog/{a["icao"].lower()}/">{a["icao"]}</a>', esc(a["name"]), esc(a["country"]),
              f"{a['efvsOppHoursPerYear']:g}", f"{round(a['efvsHoursPerYear'] + a['belowHoursPerYear'])}",
              CAT_LABEL.get(a.get("catIls") or "", "CAT I")) for i, a in enumerate(pool)]
     intro = ("An Enhanced Flight Vision System (EFVS) lets a suitably equipped aircraft continue an approach in visibility that would "
@@ -1756,8 +1860,8 @@ def forecast_hub(entries, now_utc) -> tuple[str, dict]:
     from the same daily bake: verified probabilities, official TAFs, the NWS
     public point forecasts that mention fog (US), and the latest observations."""
     url = f"{SITE}/fog/forecast/"
-    def loc(e):
-        return f'<a href="/fog/{e["icao"].lower()}/">{e["icao"]}</a> {e["name"]}' + (f' <span class="tag">{e["place"]}</span>' if e["place"] else "")
+    def loc(e):   # name and place are OurAirports text: escaped here, raw in data.json (sweep 2026-12-01)
+        return f'<a href="/fog/{e["icao"].lower()}/">{e["icao"]}</a> {esc(e["name"])}' + (f' <span class="tag">{esc(e["place"])}</span>' if e["place"] else "")
     def peak_when(fc):
         try:
             t = datetime.fromisoformat(fc["peakAtLocal"])
@@ -1782,14 +1886,16 @@ def forecast_hub(entries, now_utc) -> tuple[str, dict]:
     def table(rows, cols):
         return ("<table class=\"rank\"><tr>" + "".join(f"<th>{c}</th>" for c in cols) + "</tr>" +
                 "".join("<tr>" + "".join(f"<td>{c}</td>" for c in r) + "</tr>" for r in rows) + "</table>") if rows else "<p class=\"note\">none at this build.</p>"
-    likely_rows = [(loc(e), e["country"], f"<b>{e['fc']['peakPct']}%</b>", peak_when(e["fc"])) for e in likely]
-    some_rows = [(loc(e), e["country"], f"{e['fc']['peakPct']}%", peak_when(e["fc"])) for e in some]
-    taf_rows = [(loc(e), e["country"], f"TAF issued {e['fc']['taf']['issued'][11:16]}Z", "dense fog") for e in taf_dense] + \
-               [(loc(e), e["country"], f"TAF issued {e['fc']['taf']['issued'][11:16]}Z", "possible (TEMPO/PROB)") for e in taf_poss]
-    obs_rows = [(loc(e), e["country"], f"{'unknown' if e['obs']['visibilityMi'] is None else str(e['obs']['visibilityMi']) + ' mi'}", e["obs"]["time"][11:16] + "Z") for e in now_fog]
+    # the country code is OurAirports text too: escaped in every table's cell,
+    # raw in data.json and in the sort keys (2026-12-01; "US" keeps its bytes)
+    likely_rows = [(loc(e), esc(e["country"]), f"<b>{e['fc']['peakPct']}%</b>", peak_when(e["fc"])) for e in likely]
+    some_rows = [(loc(e), esc(e["country"]), f"{e['fc']['peakPct']}%", peak_when(e["fc"])) for e in some]
+    taf_rows = [(loc(e), esc(e["country"]), f"TAF issued {e['fc']['taf']['issued'][11:16]}Z", "dense fog") for e in taf_dense] + \
+               [(loc(e), esc(e["country"]), f"TAF issued {e['fc']['taf']['issued'][11:16]}Z", "possible (TEMPO/PROB)") for e in taf_poss]
+    obs_rows = [(loc(e), esc(e["country"]), f"{'unknown' if e['obs']['visibilityMi'] is None else str(e['obs']['visibilityMi']) + ' mi'}", e["obs"]["time"][11:16] + "Z") for e in now_fog]
     def nws_row(e):   # the most severe mention (the list is ranked on it), stamped like the TAF rows
         n, m = e["fc"]["nws"], nws_mention_top(e["fc"]["nws"])
-        return (loc(e), e["country"], f"NWS {nws_office(n)} · issued {n.get('issuedShort') or n.get('issued')}",
+        return (loc(e), esc(e["country"]), f"NWS {nws_office(n)} · issued {n.get('issuedShort') or n.get('issued')}",
                 f"{m['phrase']} ({nws_label(m)})")
     nws_rows = [nws_row(e) for e in nws_fog]
     nws_cols = ["airport", "country", "source", "forecast wording"]
@@ -1910,23 +2016,31 @@ def scorecard_page(sc, fc, now_utc) -> str:
     body = f"""<h1>Forecast verification</h1>
 <div class="sub">the receipt, not the promise</div>
 <div class="blk">Every forecast this site issues is <b>logged at issuance</b> and later scored against what the airport's weather station actually reported. No forecast probability appears publicly for an airport until its calibrated model <b>beats that airport's own 10-year climatology</b> on Brier score over live verification — a pre-registered bar, not a vibe.</div>
-<div class="blk" id="sc-status">{status}</div>
+<div class="blk" id="sc-status" data-built="{esc(sc.get('generated', '')[:10] if sc else '')}">{status}</div>
 <div id="sc-detail">{pooled}{table}</div>
 <p class="note">Method: guidance from the NOAA/NWS National Blend of Models, recalibrated per airport against ten years of METAR truth at four thresholds (vis &lt; 1 mi / ½ mi / ¼ mi, and below-CAT-I). Verification obs come from the same live feed the maps use. Bar rule: at least 3,000 verified forecast/outcome pairs and 10 observed event-hours, then the calibrated model must beat that airport's own climatology on Brier score at both the public and the pro threshold. Marginal failures (within ±5% of zero) are held rather than whipsawed; decisively negative records are demoted. <a href="{SITE}/methodology/">Full methodology</a> · <a href="{SITE}/api/scorecard">scorecard JSON</a>.</p>
-<script>
-(async () => {{
-  try {{
-    const sc = await (await fetch("/api/scorecard")).json();
-    if (!sc.thresholds || !(sc.bar && sc.bar.pass && sc.bar.pass.length)) return;
-    const built = "{sc.get('generated', '')[:10] if sc else ''}";
-    if ((sc.generated || "").slice(0, 10) <= built) return;  // static copy is as fresh
-    document.getElementById("sc-status").innerHTML = `<b>Scored through ${{sc.generated.slice(0, 10)}}</b> (live) · ${{sc.runs}} hourly issuances · <b>${{sc.bar.pass.length}} airports</b> pass the bar.`;
-  }} catch (e) {{ /* static copy stands */ }}
-}})();
-</script>"""
+<script src="{script_url('_scorecard.js')}" defer></script>"""
     return shell(f"{SITE}/fog/scorecard/", "Forecast verification — Fog Atlas",
                  "How the Fog Atlas fog forecasts are scored: every issued probability is logged and verified against what actually happened; per-airport receipts.",
                  [("Fog Atlas", f"{SITE}/"), ("Verification", None)], body, sc_graph, now_utc)
+
+
+# /fog/_scorecard.js: the scorecard page's status line, refreshed from the
+# live /api/scorecard when it is newer than the copy baked into the page. It
+# was an inline script with the bake date written into it until 2026-12-01
+# (CSP restructure); the date now rides in #sc-status's data-built attribute.
+SCORECARD_JS = r"""
+(async () => {
+  try {
+    const box = document.getElementById("sc-status");
+    const sc = await (await fetch("/api/scorecard")).json();
+    if (!sc.thresholds || !(sc.bar && sc.bar.pass && sc.bar.pass.length)) return;
+    const built = box.dataset.built || "";
+    if ((sc.generated || "").slice(0, 10) <= built) return;  // static copy is as fresh
+    box.innerHTML = `<b>Scored through ${sc.generated.slice(0, 10)}</b> (live) · ${sc.runs} hourly issuances · <b>${sc.bar.pass.length} airports</b> pass the bar.`;
+  } catch (e) { /* static copy stands */ }
+})();
+"""
 
 
 def write_404_and_redirects(iata_by_icao: dict, covered: set, atlas_icaos: set, slugs: set,
@@ -1971,21 +2085,16 @@ def write_404_and_redirects(iata_by_icao: dict, covered: set, atlas_icaos: set, 
         lines = lines[:1990]
     (APP_PUB / "_redirects").write_text("\n".join(lines) + "\n")
     full = {v.lower(): k.lower() for k, v in iata_by_icao.items() if k in atlas_icaos}
-    full.update(renamed_to)  # kdjt/djt -> kpbi too; the match below takes 4 characters for kdjt
+    full.update(renamed_to)  # kdjt/djt -> kpbi too; NOT_FOUND_JS's match takes 4 characters for kdjt
+    # the alias maps are a JSON data block and the code that reads them is
+    # /fog/_404.js, a blocking script in <head> so the hop still happens
+    # before first paint (an inline script until the CSP restructure, 2026-12-01)
     (APP_PUB / "404.html").write_text(f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Not found — Fog Atlas</title><meta name="robots" content="noindex">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg"><style>{CSS}</style>
-<script>
-(function(){{
-  var p = location.pathname, m;
-  if (p.indexOf('/fog/') === 0 && p !== p.toLowerCase()) {{ location.replace(p.toLowerCase() + location.search + location.hash); return; }}
-  var M = {json.dumps(full, separators=(",", ":"))};
-  var C = {json.dumps(CITY_ALIASES, separators=(",", ":"))};
-  if ((m = p.match(/^\\/fog\\/([a-z0-9]{{3,4}})\\/?$/)) && M[m[1]]) {{ location.replace('/fog/' + M[m[1]] + '/'); return; }}
-  if ((m = p.match(/^\\/fog\\/city\\/([a-z0-9-]+)\\/?$/)) && C[m[1]]) {{ location.replace('/fog/city/' + C[m[1]] + '/'); return; }}
-}})();
-</script></head><body><main>
+<script type="application/json" id="fog-404">{ld_json({"airports": full, "cities": CITY_ALIASES})}</script>
+<script src="{script_url('_404.js')}"></script></head><body><main>
 <h1>Not found</h1>
 <div class="sub">that page is not in the atlas</div>
 <div class="blk">Airport pages live at <b>/fog/&lt;icao&gt;/</b> (lower-case ICAO, e.g. <a href="/fog/ksfo/">/fog/ksfo/</a>) and city pages at <b>/fog/city/&lt;city&gt;/</b> (e.g. <a href="/fog/city/san-francisco-ca/">/fog/city/san-francisco-ca/</a>). Three-letter IATA codes and common city spellings redirect automatically.</div>
@@ -1993,6 +2102,51 @@ def write_404_and_redirects(iata_by_icao: dict, covered: set, atlas_icaos: set, 
 {BEACON}
 </main></body></html>""")
     return len(lines)
+
+
+# /fog/_404.js, run by 404.html at whatever path was not found: an upper-case
+# /fog/ path goes to its lower-case form, a 3-4 character IATA/ICAO alias to
+# its airport page, a common city spelling to its city page. The maps come
+# from 404.html's fog-404 data block. A key must be the map's own (2026-12-01):
+# an inherited name such as /fog/city/constructor/ used to "redirect" to the
+# text of a JavaScript function.
+NOT_FOUND_JS = r"""
+(function () {
+  var p = location.pathname, m;
+  if (p.indexOf("/fog/") === 0 && p !== p.toLowerCase()) { location.replace(p.toLowerCase() + location.search + location.hash); return; }
+  var D = JSON.parse(document.getElementById("fog-404").textContent);
+  var own = function (o, k) { return Object.prototype.hasOwnProperty.call(o, k); };
+  if ((m = p.match(/^\/fog\/([a-z0-9]{3,4})\/?$/)) && own(D.airports, m[1])) { location.replace("/fog/" + D.airports[m[1]] + "/"); return; }
+  if ((m = p.match(/^\/fog\/city\/([a-z0-9-]+)\/?$/)) && own(D.cities, m[1])) { location.replace("/fog/city/" + D.cities[m[1]] + "/"); return; }
+})();
+"""
+
+# Every script a baked page runs, as a file under /fog/ (gitignored, written
+# by every bake like the pages that load it). The policy in app/public/_headers
+# allows same-origin script files and, inline, only REDIRECT by its hash.
+SCRIPTS = {"_fog.js": FOG_JS, "_scorecard.js": SCORECARD_JS, "_404.js": NOT_FOUND_JS}
+
+
+def script_url(name: str) -> str:
+    """The address a page loads one of SCRIPTS by: /fog/{name}?v= the first
+    ten hex digits of the sha256 of the file's text (2026-12-01).
+
+    The file lives at a fixed path while the page contract changed under it
+    (window.__FOG became the fog-data block the same day), and a browser
+    keeps a script for hours while the HTML revalidates on every visit: a
+    returning visitor ran the old _fog.js against the new page, and it threw.
+    Each bake now names the script by its content, so a page whose script
+    changed asks for an address no cache has seen. Pages serves the file
+    whatever the query, and script-src 'self' covers it all the same.
+    write_scripts() writes the same UTF-8 bytes this hashes."""
+    return f"/fog/{name}?v={hashlib.sha256(SCRIPTS[name].encode('utf-8')).hexdigest()[:10]}"
+
+
+def write_scripts(fog_dir=None) -> None:
+    fog_dir = fog_dir or FOG
+    fog_dir.mkdir(parents=True, exist_ok=True)
+    for name, src in SCRIPTS.items():
+        (fog_dir / name).write_text(src, encoding="utf-8")   # the bytes script_url() hashes
 
 
 def write_sitemaps(entries: dict, now_utc):
@@ -2084,8 +2238,7 @@ def main() -> None:
     city_of_icao = {s["icao"]: (key[0], f"{SITE}/fog/city/{slug}/")
                     for slug, key in slugs.items() for s in groups[key]}
 
-    FOG.mkdir(parents=True, exist_ok=True)
-    (FOG / "_fog.js").write_text(FOG_JS)
+    write_scripts()   # /fog/_fog.js, _scorecard.js, _404.js
     today = now_utc.strftime("%Y-%m-%d")
     month1 = now_utc.strftime("%Y-%m-01")
     n = n_baked = n_taf = n_nws = n_nws_fog = 0
@@ -2157,7 +2310,8 @@ def main() -> None:
     city_links.sort()
     (CITY / "index.json").write_text(json.dumps({"schemaVersion": SCHEMA_VERSION, "updated": now_utc.strftime("%Y-%m-%dT%H:%MZ"),
                                                   "count": len(city_index), "cities": city_index}, separators=(",", ":")))
-    city_rows = "".join(f'<a href="/fog/city/{s}/" style="display:inline-block;min-width:11em">{m} <span class="tag">{r}</span></a>'
+    # city and region are OurAirports text: escaped here, raw in index.json (sweep 2026-12-01)
+    city_rows = "".join(f'<a href="/fog/city/{s}/" style="display:inline-block;min-width:11em">{esc(m)} <span class="tag">{esc(r)}</span></a>'
                         for m, r, s in city_links)
     (CITY / "index.html").write_text(shell(
         f"{SITE}/fog/city/", "City fog forecasts — will it be foggy tomorrow in your city? — Fog Atlas",

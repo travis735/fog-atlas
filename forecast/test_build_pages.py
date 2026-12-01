@@ -19,16 +19,38 @@ the sentence easy to check.
 Airports come from the committed atlas (app/public/data/airports.json), the
 same file main() falls back to. No network; the one test that writes a file
 writes it under a temp directory, never under forecast/out.
+
+Also guarded since the security sweep of 2026-12-01: an OurAirports name or
+city with markup in it stays text on every baked page (section C), and the
+live script _fog.js only ever writes a number for the visibility (section D;
+that test runs the script under node when node is installed, in a temp
+directory, and checks only the template when it is not).
+
+And since the CSP restructure of 2026-12-01 (section E): the policy in
+app/public/_headers allows no inline script but the pages.dev redirect line,
+by its hash; every kind of baked page, and app/index.html, runs nothing that
+policy would block; the scripts the pages load are files the bake writes; and
+those scripts get their data from JSON blocks (run under node when installed).
+
+Later the same day: a page asks for each script by a fingerprint of its text
+(?v=, section F) and _fog.js still draws a page baked before the data block;
+and the country code, the runway table's words, an unlabelled cause code and
+an unlabelled capability source stay text too (end of section C).
 """
+import base64
+import hashlib
 import inspect
 import io
 import json
 import re
+import shutil
+import subprocess
 import sys
 import tempfile
 import traceback
 from contextlib import contextmanager, redirect_stdout
 from datetime import datetime, timedelta, timezone
+from html.parser import HTMLParser
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -841,9 +863,10 @@ def test_kdjt_and_djt_redirect_to_the_palm_beach_page_first_in_the_file():
     lines, page = _redirects({"KPBI": "PBI", "KSFO": "SFO"}, {"KPBI", "KSFO"}, {"KPBI", "KSFO"})
     assert lines[:4] == RENAMED_LINES, lines
     assert "/fog/pbi /fog/kpbi/ 301" in lines and "/fog/sfo /fog/ksfo/ 301" in lines
-    M = json.loads(re.search(r"var M = (\{.*?\});", page).group(1))
+    # the map is 404.html's fog-404 data block and the match is /fog/_404.js (CSP restructure 2026-12-01)
+    M = json.loads(data_block(page, "fog-404"))["airports"]
     assert M["djt"] == M["kdjt"] == M["pbi"] == "kpbi", M
-    assert "{3,4}" in page, "the 404 page's match must take kdjt's four characters"
+    assert "{3,4}" in bp.NOT_FOUND_JS, "the 404 page's match must take kdjt's four characters"
     # a full file is cut at the cap from the END: Palm Beach's lines stay
     many = {f"K{n:03d}": f"Q{n:02d}" for n in range(1000)}
     lines, _ = _redirects(dict(many, KPBI="PBI"), set(many) | {"KPBI"}, set(many) | {"KPBI"},
@@ -852,6 +875,747 @@ def test_kdjt_and_djt_redirect_to_the_palm_beach_page_first_in_the_file():
     # no Palm Beach page, no redirect to one
     lines, page = _redirects({"KSFO": "SFO"}, {"KSFO"}, {"KSFO"})
     assert not any("kpbi" in ln for ln in lines) and '"djt"' not in page, lines
+
+
+# ------------------------- C: OurAirports names stay text (security sweep 2026-12-01)
+# Airport names, municipalities and IATA codes come from the OurAirports dump
+# and went into the baked HTML as spelled there (clean_upstream covers the
+# TAF/METAR/NWS feeds only). A page now parses into the same elements whatever
+# the name; data.json, index.json and the JSON-LD keep the raw text.
+
+EVIL = '<script>x</script> & "Q"'
+EVIL_H = "&lt;script&gt;x&lt;/script&gt; &amp; &quot;Q&quot;"
+LD = re.compile(r'<script type="application/ld\+json">(.*?)</script>', re.S)
+
+
+class Parsed(HTMLParser):
+    """What an HTML parser makes of a page: the element sequence, each
+    element's attributes, the text of <script> elements and the other text.
+    Python's parser treats <title> as text-only, as browsers do."""
+
+    def __init__(self, page):
+        super().__init__(convert_charrefs=True)
+        self.tags, self.attrs, self.scripts, self.text, self._script = [], [], [], [], False
+        self.feed(page)
+        self.close()
+
+    def handle_starttag(self, tag, attrs):
+        self.tags.append(tag)
+        self.attrs.append((tag, dict(attrs)))
+        self._script = tag == "script"
+
+    def handle_endtag(self, tag):
+        self.tags.append("/" + tag)
+        self._script = False
+
+    def handle_data(self, data):
+        (self.scripts if self._script else self.text).append(data)
+
+
+def outside_ld(page):
+    """The page with its JSON-LD blocks taken out (they hold the raw name)."""
+    return LD.sub("", page)
+
+
+def assert_name_is_text(evil_html, plain_html, *raw):
+    """evil_html is the same page as plain_html with names swapped for markup."""
+    ev, pl = Parsed(evil_html), Parsed(plain_html)
+    assert ev.tags == pl.tags, "the name added or removed elements"
+    assert "x" not in ev.scripts and len(ev.scripts) == len(pl.scripts)
+    rest = outside_ld(evil_html)
+    assert "<script>x" not in rest and "</script> &" not in rest and '"Q"' not in rest, \
+        "outside the JSON-LD the raw name appears nowhere, attributes included"
+    text = "".join(ev.text)
+    for r in raw:
+        assert r in text, f"{r!r} reads back as itself"
+    for block in LD.findall(evil_html):
+        json.loads(block)   # the JSON-LD still parses
+
+
+def test_esc_touches_only_the_four_characters():
+    assert bp.esc(EVIL) == EVIL_H
+    for plain in ("San Francisco International Airport", "St. John's International Airport", "Val-d'Or",
+                  "Zürich — Flughafen", "Sydney (Mascot)", ""):
+        assert bp.esc(plain) == plain, plain
+
+
+def test_an_airport_name_with_markup_stays_text_on_its_page():
+    plain_grid = airport("KSFO")["grid"]
+    grids = {"as recorded": plain_grid, "no season (name in the season line)": [[0.0] * 24 for _ in range(12)],
+             "year-round (name in the season lead)": [[5.0] * 24 for _ in range(12)]}
+    for label, grid in grids.items():
+        pages = {}
+        for name, iata, muni in ((EVIL, "<i>", EVIL), ("Plain Field", "SFO", "Plain Town")):
+            a = airport("KSFO", name=name, grid=grid)
+            near = [(airport("KOAK", name=name), 9)]
+            pages[name] = bp.page(a, None, False, {}, None, _ATLAS["window"], {}, BUILT, iata=iata,
+                                  city_link=(muni, f"{bp.SITE}/fog/city/x/"), nearby=near)
+        (html, data), (plain_html, _) = pages[EVIL], pages["Plain Field"]
+        assert_name_is_text(html, plain_html, EVIL, f"KSFO / <i> fog forecast — will it be foggy at {EVIL} tomorrow?")
+        assert f"<h1><b>KSFO / &lt;i&gt;</b> — {EVIL_H}</h1>" in html, label
+        assert f"{EVIL_H} city page" in html and f"KOAK {EVIL_H}</a>" in html, label
+        if "year-round" in label:
+            assert f"Fog occurs <b>year-round</b> at {EVIL_H}, peaking" in html
+        if "no season" in label:
+            assert f'<div class="blk">{EVIL_H} has no real fog season' in html
+        # the machine layers keep the raw text
+        assert data["name"] == EVIL and data["nearby"][0]["name"] == EVIL, label
+        assert data["capability"]["summary"].startswith(EVIL + " has "), label
+        if label != "as recorded":
+            assert EVIL in data["climatology"]["season"]["summary"], label
+        ld = json.loads(LD.findall(html)[0])["@graph"]
+        assert ld[0]["@type"] == "Airport" and ld[0]["name"] == EVIL and ld[0]["iataCode"] == "<i>"
+        assert ld[1]["breadcrumb"]["itemListElement"][-1]["name"] == "KSFO / <i>"
+        og = next(at for t, at in Parsed(html).attrs if t == "meta" and at.get("property") == "og:title")
+        assert og["content"] == f"KSFO / <i> fog forecast — {EVIL}".replace('"', "'"), og
+
+
+def test_a_city_name_with_markup_stays_text_on_its_page():
+    """KSFO is a marine-layer station: the city name is also in that sentence."""
+    pages = {}
+    for muni, name in ((EVIL, EVIL), ("Plain Town", "Plain Field")):
+        a = airport("KSFO", name=name, grid=[[5.0] * 24 for _ in range(12)])
+        pages[muni] = bp.city_page((muni, "US-CA", "US", "testville"), [a], a, None, _ATLAS["window"], {}, {}, BUILT)
+    (html, data), (plain_html, _) = pages[EVIL], pages["Plain Town"]
+    disp = f"{EVIL}, CA"
+    assert_name_is_text(html, plain_html, disp, f"{EVIL}'s famous \"fog\"", f"Measured at {EVIL} (KSFO).")
+    # the attribute an unescaped '"' ended: its value reads back whole
+    alt = next(at for t, at in Parsed(html).attrs if t == "link" and at.get("rel") == "alternate")
+    assert alt["title"] == f"{disp} fog data (JSON)", alt
+    assert f"<h1>Fog in <b>{EVIL_H}, CA</b></h1>" in html and f"<h2>When {EVIL_H} fogs in</h2>" in html
+    assert f'<nav class="crumb"><a href="{bp.SITE}/">Fog Atlas</a> › <a href="{bp.SITE}/fog/city/">Cities</a> › {EVIL_H}, CA</nav>' in html
+    assert data["city"] == EVIL and data["stations"][0]["name"] == EVIL
+    ld = json.loads(LD.findall(html)[0])["@graph"]
+    assert ld[0]["name"] == EVIL and ld[1]["breadcrumb"]["itemListElement"][-1]["name"] == disp
+    assert ld[2]["mainEntity"][0]["name"] == f"Will it be foggy in {EVIL} tomorrow?"
+
+
+def test_list_and_hub_pages_keep_names_as_text():
+    def lists(name):   # two regions, the rankings, CAT III, CAT II and EFVS: every list page has a row
+        atlas = [airport("KFAT", name=name), airport("KBFL", name=name), airport("KSMF", name=name, catIls="CATII"),
+                 airport("VIDP", name=name)]
+        return {url: (h, d) for url, h, d in bp.bake_lists(atlas, {a["icao"]: a for a in atlas}, None, BUILT)}
+    evil, plain = lists(EVIL), lists("Plain Field")
+    assert set(evil) == set(plain) and len(evil) == 7
+    seen = 0
+    for url, (h, d) in evil.items():
+        assert_name_is_text(h, plain[url][0])
+        rows = d.get("stations") or d.get("airports")
+        if rows:
+            seen += 1
+            assert all(r["name"] == EVIL for r in rows), url
+            assert f"<td>{EVIL_H}</td>" in h, url
+    assert seen == 7, seen
+
+    def hub(name, place):
+        a = airport("KSFO")
+        e = {"icao": "KSFO", "name": name, "country": a["country"], "place": place,
+             "fc": {"taf": {"verdict": "dense fog", "issued": "2026-11-30T06:00Z"}},
+             "obs": {"fog": True, "visibilityMi": 0.25, "time": "2026-11-30T11:00Z"}}
+        return bp.forecast_hub([e], BUILT)
+    (h, d), (ph, _) = hub(EVIL, EVIL), hub("Plain Field", "Plain Town")
+    assert_name_is_text(h, ph)
+    assert h.count(f'</a> {EVIL_H} <span class="tag">{EVIL_H}</span>') == 2   # TAF table and observation table
+    assert d["tafDenseFog"][0]["name"] == d["tafDenseFog"][0]["place"] == EVIL
+    assert d["fogAtLatestObservation"][0]["name"] == EVIL
+
+
+def test_the_city_index_escapes_its_names():
+    """main() bakes /fog/city/ and cannot run here (network, 7,000 pages); its row template is read."""
+    src = inspect.getsource(bp.main)
+    assert '{esc(m)} <span class="tag">{esc(r)}</span></a>' in src
+    assert '"city": key[0], "region": key[1]' in src, "index.json keeps the raw city and region"
+
+
+def test_a_name_cannot_take_over_its_json_ld_block():
+    """'<!--' then '<script' inside a script element stops the real '</script>'
+    from ending it. ld_json escapes the '<!--'; a JSON parser reads it back."""
+    name = "<!--<script>"
+    html, data = bp.page(airport("KSFO", name=name), None, False, {}, None, _ATLAS["window"], {}, BUILT)
+    block = LD.findall(html)[0]
+    assert "<!--" not in block and "<script" in block
+    assert json.loads(block)["@graph"][0]["name"] == name == data["name"]
+    assert bp.ld_json({"a": "x<!--y"}) == '{"a":"x\\u003c!--y"}'
+
+
+def test_plain_names_render_byte_identically():
+    """With esc() swapped for the identity, a name with none of & < > " bakes
+    the same bytes: the escaping adds nothing to an ordinary page."""
+    def everything():
+        out = []
+        for name, muni in (("San Francisco International Airport", "San Francisco"),
+                           ("St. John's International Airport", "St. John's")):
+            a = airport("KSFO", name=name)
+            out.append(bp.page(a, None, False, {}, None, _ATLAS["window"], {}, BUILT, iata="SFO",
+                               city_link=(muni, "u"), nearby=[(airport("KOAK", name=name), 9)]))
+            out.append(bp.city_page((muni, "US-CA", "US", "s"), [a], a, None, _ATLAS["window"], {}, {}, BUILT))
+            atlas = [airport("KFAT", name=name), airport("KBFL", name=name)]
+            out.append(bp.bake_lists(atlas, {x["icao"]: x for x in atlas}, None, BUILT))
+            out.append(bp.forecast_hub([{"icao": "KSFO", "name": name, "country": "US", "place": muni,
+                                         "fc": {"taf": {"verdict": "dense fog", "issued": "2026-11-30T06:00Z"}},
+                                         "obs": None}], BUILT))
+        return json.dumps(out)
+    with temp_constant("esc", str):
+        unescaped = everything()
+    assert everything() == unescaped
+
+
+# The country code (OurAirports), the runway end's words (chase.json), a cause
+# code with no label and a capability source tag with no label (the atlas)
+# reached the HTML raw too, until 2026-12-01. main.ts escaped them in the map's
+# panel; the baked pages now do the same, and keep them raw in data.json.
+
+def test_a_country_code_with_markup_stays_text_on_list_and_hub_pages():
+    def lists(country):   # "ZZ" for the plain twin: foggiest-us-airports is empty for both
+        atlas = [airport("KFAT", country=country), airport("KBFL", country=country),
+                 airport("KSMF", country=country, catIls="CATII"), airport("VIDP", country=country)]
+        return {url: (h, d) for url, h, d in bp.bake_lists(atlas, {a["icao"]: a for a in atlas}, None, BUILT)}
+    evil, plain = lists(EVIL), lists("ZZ")
+    assert set(evil) == set(plain) and len(evil) == 7
+    seen = 0
+    for url, (h, d) in evil.items():
+        assert_name_is_text(h, plain[url][0])
+        rows = d.get("airports") or []
+        if rows:
+            seen += 1
+            assert f"<td>{EVIL_H}</td>" in h, url
+            assert all(r["country"] == EVIL for r in rows), url   # data.json keeps the raw code
+    assert seen >= 4, seen   # the rankings, CAT III, CAT II and EFVS pages
+
+    def hub(country):   # one airport in every table the hub has: likely, TAF, NWS, observation; one more in "some chance"
+        nws = {"verdict": "patchy fog", "office": "MTR", "officeName": "San Francisco, CA", "issued": "2026-11-30T09:00Z",
+               "issuedShort": "1 am Mon", "mentions": [{"kind": "patchy fog", "phrase": "Patchy fog before 8am",
+                                                        "period": "Tonight", "periodLabel": "Monday night"}]}
+        e1 = {"icao": "KSFO", "name": "Plain Field", "country": country, "place": "Plain Town",
+              "fc": {"public": True, "peakPct": 60, "peakAtLocal": "2026-12-01T06:00:00-08:00",
+                     "taf": {"verdict": "dense fog", "issued": "2026-11-30T06:00Z"}, "nws": nws},
+              "obs": {"fog": True, "visibilityMi": 0.25, "time": "2026-11-30T11:00Z"}}
+        e2 = {"icao": "KOAK", "name": "Plain Field", "country": country, "place": None,
+              "fc": {"public": True, "peakPct": 30, "peakAtLocal": "2026-12-01T07:00:00-08:00"}, "obs": None}
+        return bp.forecast_hub([e1, e2], BUILT)
+    (h, d), (ph, _) = hub(EVIL), hub("ZZ")
+    assert_name_is_text(h, ph, EVIL)
+    assert h.count(f"<td>{EVIL_H}</td>") == 5, h.count(f"<td>{EVIL_H}</td>")
+    for key in ("likely", "someChance", "tafDenseFog", "nwsForecastFog", "fogAtLatestObservation"):
+        assert d[key][0]["country"] == EVIL, key
+
+
+EVIL_LOWER_H = bp.esc(EVIL.lower())   # cause_text() names an unlabelled cause code in lower case
+
+
+def test_runway_ends_causes_and_capability_tags_stay_text():
+    def bake_with(word, ends_word):
+        a = airport("KSFO", causes={word: 60.0, "FG": 30.0}, catConfidence=word, catIls=word, ils="yes", lpv="no")
+        ends = [{"e": ends_word, "als": ends_word, "ils": ends_word, "lpv": 0, "len": 11870, "rvr": "Y"},
+                {"e": "10R", "als": None, "ils": None, "lpv": 1, "len": 10602, "rvr": None}]
+        return bp.page(a, ends, False, {}, None, _ATLAS["window"], {}, BUILT)
+    (html, data), (plain_html, _) = bake_with(EVIL, EVIL), bake_with("QQ", "28R")
+    assert_name_is_text(html, plain_html, EVIL)
+    # the runway table, as main.ts's chaseRowBadges writes the same three words
+    assert f"<tr><td><b>{EVIL_H}</b></td><td>{EVIL_H}</td><td>CAT {EVIL_H}</td><td>11,870 ft</td><td>RVR</td></tr>" in html
+    assert "<tr><td><b>10R</b></td><td>—</td><td>LPV</td><td>10,602 ft</td><td>—</td></tr>" in html
+    # the unlabelled cause, in the facts box and in the "when it fogs in" line
+    assert f'<dd data-fact="causes">{EVIL_LOWER_H} 60%, fog 30%</dd>' in html
+    assert f"— {EVIL_LOWER_H} 60%, fog 30%. The strip above" in html
+    # the unlabelled source tag in the facts box, and tag and category in the capability sentence
+    assert f'<dd data-fact="capability">CAT I ILS · {EVIL_H}</dd>' in html
+    assert f'<div class="blk">{bp.esc(airport("KSFO")["name"])} has {EVIL_H} ILS approaches ({EVIL_H}); without' in html
+    # data.json and the JSON-LD keep the raw text
+    assert data["capability"]["source"] == data["capability"]["ilsCategory"] == EVIL
+    assert EVIL in data["climatology"]["causes"]
+    assert data["capability"]["summary"].endswith(f"has {EVIL} ILS approaches ({EVIL}); without CAT II/III, every sub-CAT-I "
+                                                  "hour is a diversion for a conventionally equipped aircraft."), data["capability"]["summary"]
+    faq = json.loads(LD.findall(html)[0])["@graph"][2]["mainEntity"]
+    assert any(q["acceptedAnswer"]["text"] == data["capability"]["summary"] for q in faq)
+
+
+def test_every_runway_end_cause_and_source_tag_on_file_renders_byte_identically():
+    """With esc() swapped for the identity, every chase.json airport bakes the
+    same bytes with its own runway ends, causes and capability record; and no
+    value in chase.json or the atlas has one of & < > " for esc() to touch.
+    The name is held plain: a few real names carry '&' or '"' ("Bill & Hillary
+    Clinton National Airport/Adams Field") and are escaped on purpose."""
+    doc = bp.read_json(bp.APP_DATA / "chase.json")["airports"]
+
+    def bake_all():
+        return [bp.page(airport(icao, name="Plain Field"), ends, False, {}, None, _ATLAS["window"], {}, BUILT)[0]
+                for icao, ends in doc.items()]
+    with temp_constant("esc", str):
+        unescaped = bake_all()
+    assert bake_all() == unescaped
+    words = {str(e.get(k)) for ends in doc.values() for e in ends for k in ("e", "als", "ils") if e.get(k)}
+    words |= {bp.ALS_LABEL.get(e["als"], e["als"]) for ends in doc.values() for e in ends if e.get("als")}
+    airports = _ATLAS["by"].values()
+    words |= {k.lower() for a in airports for k in (a.get("causes") or {})}
+    words |= {str(a[k]) for a in airports for k in ("catConfidence", "catIls", "country") if a.get(k)}
+    assert len(words) > 20, sorted(words)
+    assert [w for w in words if bp.esc(w) != w] == [], "values esc() changes"
+
+
+# ------------------ D: the live script's visibility is a number (sweep 2026-12-01)
+# _fog.js writes AWC's visib (through /api/metar) into innerHTML. Only a
+# finite number may pass; the wording for real values is what it was.
+
+# The page's data reaches _fog.js as the text of its fog-data JSON block
+# (since 2026-12-01; window.__FOG before): the stub document hands the script
+# that text, as a browser's textContent would. data null: the page has no
+# fog-data block (getElementById answers null, as a browser does), and
+# legacy, when given, is the window.__FOG an older page set.
+FOG_JS_RUN = r"""
+const fs = require("fs");
+const [src, cases, data, legacy] = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
+(async () => {
+  const out = [];
+  for (const ob of cases) {
+    const urls = [];
+    const el = data === null ? {} : { "fog-data": { textContent: data } };
+    const get = (id) => (id === "fog-data" ? el[id] || null : (el[id] = el[id] || { hidden: true, innerHTML: "", textContent: "" }));
+    globalThis.window = legacy ? { __FOG: legacy } : {};
+    globalThis.document = { getElementById: get };
+    globalThis.fetch = async (url) => {
+      urls.push(String(url));
+      return { json: async () => (String(url).startsWith("/api/metar") ? [ob] : {}) };
+    };
+    (0, eval)(src);
+    for (let i = 0; i < 3; i++) await new Promise((r) => setTimeout(r, 0));
+    out.push({ verdict: get("verdict").innerHTML, strip: get("strip").innerHTML, ctx: get("ctx").textContent, urls });
+  }
+  process.stdout.write(JSON.stringify(out));
+})();
+"""
+
+STUB_FOG_DATA = json.dumps({"icao": "KSFO", "clim": [[0] * 24 for _ in range(12)], "climLabel": "vis < 1 mile",
+                            "covered": False, "tz": "UTC"})
+
+
+def run_node(runner, payload):
+    """Run a stub-DOM runner under node on a JSON payload (None: no node here)."""
+    node = shutil.which("node")
+    if not node:
+        return None
+    with tempfile.TemporaryDirectory() as tmp:
+        (Path(tmp) / "in.json").write_text(json.dumps(payload))
+        (Path(tmp) / "run.cjs").write_text(runner)
+        r = subprocess.run([node, str(Path(tmp) / "run.cjs"), str(Path(tmp) / "in.json")],
+                           capture_output=True, text=True, timeout=60)
+    assert r.returncode == 0, r.stderr
+    return json.loads(r.stdout)
+
+
+def run_fog_js(src, observations, data=STUB_FOG_DATA, full=False, legacy=None):
+    """The verdict line _fog.js writes for each /api/metar record (None: no node
+    here); full=True: what it wrote to #verdict, #strip and #ctx and what it fetched."""
+    got = run_node(FOG_JS_RUN, [src, observations, data, legacy])
+    if got is None or full:
+        return got
+    return [o["verdict"] for o in got]
+
+
+def test_live_visibility_is_a_number_or_unknown():
+    assert "Number.isFinite(v)" in bp.FOG_JS, "the guard is in the template _fog.js is written from"
+    raw = "METAR KSFO 301156Z 00000KT"
+    no_fog = '<span class="ok">No fog right now</span> — visibility {} at KSFO (301156Z).'
+    cases = [  # (visib, the line) — the first seven read as they did before 2026-12-01
+        (10, no_fog.format("10 mi")), ("10+", no_fog.format("10 mi")), ("6+", no_fog.format("6 mi")),
+        (1, no_fog.format("1 mi")), (0.25, "<b>Fog now</b> — visibility 0.25 miles at KSFO (301156Z)."),
+        (None, no_fog.format("unknown")), ("<img src=x onerror=alert(1)>", no_fog.format("10 mi")),
+        (["<img src=x onerror=alert(1)>"], no_fog.format("unknown")),   # was "<img src=x onerror=alert(1)> mi"
+        ({"a": "<b>x</b>"}, no_fog.format("unknown")), (True, no_fog.format("unknown")),
+        ("Infinity", no_fog.format("unknown")),
+    ]
+    got = run_fog_js(bp.FOG_JS, [{"visib": v, "rawOb": raw} for v, _ in cases] + [{"rawOb": raw}])
+    if got is None:
+        print("     (node not found: the template check ran, the script did not)")
+        return
+    for (v, want), line in zip(cases, got):
+        assert line == want, (v, line)
+        assert "<img" not in line and "object" not in line, (v, line)
+    assert got[-1] == no_fog.format("unknown"), "no visib field at all"
+
+
+# --------------------- E: no inline script but the hashed redirect (CSP, 2026-12-01)
+# The Content-Security-Policy(-Report-Only) in app/public/_headers dropped
+# 'unsafe-inline' from script-src. What ran inline before: the pages.dev
+# redirect line (every page, now allowed by its sha256), window.__FOG on each
+# airport page (now a fog-data JSON block read by /fog/_fog.js), the
+# scorecard's refresh (now /fog/_scorecard.js) and the 404 page's alias hop
+# (now a fog-404 JSON block read by /fog/_404.js). Data blocks never execute,
+# so script-src does not govern them.
+
+HEADERS = bp.APP_PUB / "_headers"
+APP_INDEX = bp.HERE.parent / "app" / "index.html"
+DATA_TYPES = {"application/json", "application/ld+json"}
+BEACON_HOST = "https://static.cloudflareinsights.com"
+# everything in the policy but script-src, as it was before the restructure
+POLICY_REST = {
+    "default-src": ["'self'"],
+    "style-src": ["'self'", "'unsafe-inline'"],
+    "img-src": ["'self'", "data:", "blob:", "https://basemaps.cartocdn.com", "https://*.basemaps.cartocdn.com"],
+    "font-src": ["'self'", "data:"],
+    "connect-src": ["'self'", "https://basemaps.cartocdn.com", "https://*.basemaps.cartocdn.com",
+                    "https://cloudflareinsights.com", "https://static.cloudflareinsights.com"],
+    "worker-src": ["'self'", "blob:"], "child-src": ["'self'", "blob:"],
+    "frame-ancestors": ["'self'"], "base-uri": ["'self'"], "form-action": ["'self'"], "object-src": ["'none'"],
+}
+
+
+def csp():
+    """The CSP line under /* in app/public/_headers: (header name, {directive: [sources]})."""
+    lines = HEADERS.read_text().split("\n")
+    start = next(i for i, ln in enumerate(lines) if ln.strip() == "/*")
+    found = [ln.strip() for ln in lines[start + 1:] if re.match(r"\s+Content-Security-Policy(-Report-Only)?\s*:", ln, re.I)]
+    assert len(found) == 1, f"one CSP header under /*, found {found}"
+    name, _, value = found[0].partition(":")
+    pol = {}
+    for part in value.split(";"):
+        toks = part.split()
+        if toks:
+            assert toks[0].lower() not in pol, f"{toks[0]} twice"
+            pol[toks[0].lower()] = toks[1:]
+    return name.strip(), pol
+
+
+def sha256_source(text):
+    """The CSP hash source for an inline script: sha256 of its exact UTF-8 text."""
+    return "'sha256-" + base64.b64encode(hashlib.sha256(text.encode("utf-8")).digest()).decode() + "'"
+
+
+def redirect_text():
+    m = re.fullmatch(r"<script>(.*)</script>", bp.REDIRECT, re.S)
+    assert m, bp.REDIRECT
+    return m.group(1)
+
+
+class Scripts(HTMLParser):
+    """Each <script> element of a page as (attributes, text); the text is the
+    raw content between the tags, which is what a browser hashes."""
+
+    def __init__(self, page):
+        super().__init__(convert_charrefs=False)
+        self.found, self._cur = [], None
+        self.feed(page)
+        self.close()
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "script":
+            self._cur = (dict(attrs), [])
+
+    def handle_endtag(self, tag):
+        if tag == "script" and self._cur is not None:
+            self.found.append((self._cur[0], "".join(self._cur[1])))
+            self._cur = None
+
+    def handle_data(self, data):
+        if self._cur is not None:
+            self._cur[1].append(data)
+
+
+def data_block(page, block_id):
+    """The text of the page's <script type="application/json" id=block_id>."""
+    hits = [t for a, t in Scripts(page).found if a.get("id") == block_id]
+    assert len(hits) == 1, f"{len(hits)} #{block_id} blocks"
+    attrs = next(a for a, _ in Scripts(page).found if a.get("id") == block_id)
+    assert attrs.get("type") == "application/json" and "src" not in attrs, attrs
+    return hits[0]
+
+
+def blocked(page, script_src):
+    """What script-src would block on this page: each <script> with a src
+    outside 'self' and the listed hosts, and each inline script that is not a
+    data block and whose sha256 is not listed. Any type but the two JSON ones
+    counts as script, the cautious reading."""
+    out = []
+    for attrs, text in Scripts(page).found:
+        src = attrs.get("src")
+        if src is not None:
+            same_origin = src.startswith("/") and not src.startswith("//")
+            host = re.match(r"(https://[^/]+)/", src)
+            if not ((same_origin and "'self'" in script_src) or (host and host.group(1) in script_src)):
+                out.append(("file", src))
+        elif (attrs.get("type") or "").strip().lower() not in DATA_TYPES:
+            if sha256_source(text) not in script_src:
+                out.append(("inline", text.strip()[:70]))
+    return out
+
+
+def every_page_kind():
+    """One of each page the bake writes, plus app/index.html: {label: html}."""
+    pages = {}
+    a = airport("KSFO")
+    pages["airport (climatology only)"] = bp.page(a, None, False, {}, None, _ATLAS["window"], {}, BUILT)[0]
+    r10 = {"KSFO": {(m, h): 0.05 for m in range(1, 13) for h in range(24)}}
+    pages["airport (in verification)"] = bp.page({**a, "_covered": True}, None, True, r10, None, _ATLAS["window"], {}, BUILT,
+                                                 iata="SFO", taf=morning_fog())[0]
+    pages["city"] = bp.city_page(("San Francisco", "US-CA", "US", "san-francisco-ca"), [a], a, None, _ATLAS["window"], {}, {}, BUILT)[0]
+    pages["hub /fog/forecast/"] = bp.forecast_hub([{"icao": "KSFO", "name": a["name"], "country": "US", "place": "San Francisco",
+                                                    "fc": {"taf": {"verdict": "dense fog", "issued": "2026-11-30T06:00Z"}},
+                                                    "obs": {"fog": True, "visibilityMi": 0.25, "time": "2026-11-30T11:00Z"}}], BUILT)[0]
+    atlas = [airport("KFAT"), airport("KBFL"), airport("KSMF", catIls="CATII"), airport("VIDP")]
+    for url, h, _ in bp.bake_lists(atlas, {x["icao"]: x for x in atlas}, None, BUILT):
+        pages[f"list {url[len(bp.SITE):]}"] = h
+    pages["index /fog/ (shell)"] = bp.shell(f"{bp.SITE}/fog/", "Airport fog forecasts", "d", [("Fog Atlas", f"{bp.SITE}/"), ("Airports", None)],
+                                            "<h1>Airport fog forecasts</h1>", now_utc=BUILT)
+    readme = bp.HERE.parent / "README.md"
+    if readme.exists():
+        pages["about (doc page)"] = bp.doc_page("about", "About Fog Atlas — t", readme, "d", BUILT)
+    report = bp.HERE / "out" / "shadow_report.json"
+    if report.exists():
+        pages["scorecard"] = bp.scorecard_page(json.loads(report.read_text()), {"meta": {"publicAirports": ["KSFO"]}}, BUILT)
+    pages["scorecard (none at build)"] = bp.scorecard_page(None, None, BUILT)
+    pages["404"] = _redirects({"KSFO": "SFO", "KPBI": "PBI"}, {"KSFO"}, {"KSFO", "KPBI"})[1]
+    pages["app/index.html"] = APP_INDEX.read_text()
+    return pages
+
+
+def test_the_csp_lists_no_unsafe_inline_and_the_redirect_hash():
+    name, pol = csp()
+    # report-only until the lead has seen the live console clean; this is the policy enforcing would apply
+    assert name == "Content-Security-Policy-Report-Only", name
+    src = pol["script-src"]
+    for bad in ("'unsafe-inline'", "'unsafe-eval'", "'unsafe-hashes'", "'wasm-unsafe-eval'", "*", "https:", "data:", "blob:"):
+        assert bad not in src, f"script-src lists {bad}: {src}"
+    hashes = [s for s in src if s.startswith("'sha")]
+    assert set(src) - set(hashes) == {"'self'", BEACON_HOST}, src
+    assert hashes == [sha256_source(redirect_text())], (hashes, sha256_source(redirect_text()))
+    # nothing narrower overrides script-src for elements or attributes
+    assert "script-src-elem" not in pol and "script-src-attr" not in pol, sorted(pol)
+    rest = {k: v for k, v in pol.items() if k != "script-src"}
+    assert rest == POLICY_REST, "the rest of the policy is as it was"
+
+
+def test_the_redirect_line_is_the_same_bytes_in_the_bake_and_the_app():
+    """A one-character edit to either copy, or to the hash, fails here."""
+    inline = [t for a, t in Scripts(APP_INDEX.read_text()).found
+              if "src" not in a and (a.get("type") or "").lower() not in DATA_TYPES]
+    assert inline == [redirect_text()], inline
+    assert APP_INDEX.read_text().count(bp.REDIRECT) == 1
+    assert sha256_source(redirect_text()) in csp()[1]["script-src"]
+    # and the hash really is of those bytes: one character off is another hash
+    assert sha256_source(redirect_text().replace("fogatlas.org", "fogatlas.orq")) not in csp()[1]["script-src"]
+
+
+def test_no_page_runs_a_script_the_policy_would_block():
+    src = csp()[1]["script-src"]
+    pages = every_page_kind()
+    assert len(pages) >= 14, sorted(pages)
+    for label, html in pages.items():
+        assert blocked(html, src) == [], (label, blocked(html, src))
+        if label != "404":   # 404.html is noindex and served at the address asked for; it never carried the hop
+            assert html.count(bp.REDIRECT) == 1, label
+            assert re.search(r"<head>\s*(<!--.*?-->\s*)?" + re.escape(bp.REDIRECT), html, re.S), \
+                f"{label}: the redirect is the first thing in <head>, before anything paints"
+    # every executable script element is the redirect line or a file; the rest is data
+    for label, html in pages.items():
+        for attrs, text in Scripts(html).found:
+            kind = (attrs.get("type") or "").lower()
+            assert "src" in attrs or kind in DATA_TYPES or text == redirect_text(), (label, attrs, text[:60])
+            assert not ("src" in attrs and text.strip()), (label, attrs)
+
+
+def test_every_script_file_a_page_loads_is_one_the_bake_writes():
+    # the path, without the ?v= fingerprint (that has its own test below)
+    loaded = {a["src"].split("?")[0] for html in every_page_kind().values() for a, _ in Scripts(html).found
+              if a.get("src", "").startswith("/fog/")}
+    assert loaded == {"/fog/_fog.js", "/fog/_scorecard.js", "/fog/_404.js"}, loaded
+    with tempfile.TemporaryDirectory() as tmp, temp_constant("FOG", Path(tmp) / "fog"):
+        bp.write_scripts()
+        written = {f"/fog/{p.name}": p.read_text(encoding="utf-8") for p in (Path(tmp) / "fog").iterdir()}
+    assert set(written) == loaded, sorted(written)
+    assert written["/fog/_fog.js"] == bp.FOG_JS and written["/fog/_404.js"] == bp.NOT_FOUND_JS
+    assert "write_scripts()" in inspect.getsource(bp.main), "main() writes them on every bake"
+    # none of them may lean on a page global the inline scripts used to set,
+    # but _fog.js, which reads window.__FOG only on a page with no fog-data
+    # block: a page baked before 2026-12-01 still asks for this file
+    for path, js in written.items():
+        if path == "/fog/_fog.js":
+            assert js.count("window.__FOG") == 1 and 'el ? JSON.parse(el.textContent) : window.__FOG' in js, path
+        else:
+            assert "window.__FOG" not in js, path
+
+
+def test_every_json_data_block_goes_through_ld_json():
+    """A data block is still a script element: '</script' or '<!--' in a value
+    would end it early. Every one the templates write is escaped by ld_json."""
+    src = Path(bp.__file__).read_text()
+    sinks = re.findall(r'<script type="application/json"[^>]*>\{(.*?)\}</script>', src)
+    assert len(sinks) == 2, sinks   # an airport page's fog-data, the 404 page's fog-404
+    assert all(s.startswith("ld_json(") for s in sinks), sinks
+
+
+def test_an_iata_code_with_markup_cannot_end_the_404_data_block():
+    """IATA codes are OurAirports text; they are the keys of the 404 page's map."""
+    evil = "</script><script>x()</script><!--"
+    _, page = _redirects({"KSFO": evil, "KOAK": "OAK"}, set(), {"KSFO", "KOAK"})
+    _, plain = _redirects({"KSFO": "SFO", "KOAK": "OAK"}, set(), {"KSFO", "KOAK"})
+    assert Parsed(page).tags == Parsed(plain).tags
+    assert len(Scripts(page).found) == len(Scripts(plain).found)
+    assert json.loads(data_block(page, "fog-404"))["airports"][evil.lower()] == "ksfo"
+
+
+def test_fog_js_draws_the_page_from_its_data_block():
+    """The data block a baked page carries is what /fog/_fog.js reads: the
+    climatology strip, the month line and the live fetches all come from it."""
+    a = airport("KSFO")
+    r10 = {"KSFO": {(m, h): (0.12 if h == 6 else 0.0) for m in range(1, 13) for h in range(24)}}
+    for covered, r, label in ((False, {}, "below CAT I (~½ mi / 200 ft)"), (True, r10, "vis < 1 mile")):
+        html, _ = bp.page({**a, "_covered": covered}, None, covered, r, None, _ATLAS["window"], {}, BUILT)
+        block = data_block(html, "fog-data")
+        data = json.loads(block)
+        assert data == {"icao": "KSFO", "clim": data["clim"], "climLabel": label, "covered": covered, "tz": a["tz"]}, data
+        assert len(data["clim"]) == 12 and all(len(row) == 24 for row in data["clim"])
+        if covered:
+            assert data["clim"][0][6] == 12.0 and data["clim"][0][5] == 0.0
+        got = run_fog_js(bp.FOG_JS, [{"visib": 10, "rawOb": "METAR KSFO 301156Z"}], data=block, full=True)
+        if got is None:
+            print("     (node not found: the data block was checked, the script did not run)")
+            return
+        (o,) = got
+        assert o["strip"].count("<rect ") == 24, o["strip"][:200]
+        assert f"typical hours with {label} (local time)" in o["strip"], o["strip"][-200:]
+        assert o["ctx"].endswith(f"of {label} conditions here."), o["ctx"]
+        assert o["urls"][0] == "/api/metar?ids=KSFO&hours=3", o["urls"]
+        assert ("/api/forecast" in o["urls"]) is covered, o["urls"]
+        assert o["verdict"] == '<span class="ok">No fog right now</span> — visibility 10 mi at KSFO (301156Z).', o["verdict"]
+
+
+# ---- F: a page asks for its scripts by their content (2026-12-01)
+# The page contract changed (window.__FOG -> the fog-data block) while
+# /fog/_fog.js kept its address. A browser keeps the script for hours and
+# revalidates the HTML, so a returning visitor ran the old _fog.js against
+# the new page and it threw. Each page now names each script by a fingerprint
+# of its text, and _fog.js still reads a page baked before the change.
+
+FINGERPRINT = re.compile(r"/fog/(_[a-z0-9]+\.js)\?v=([0-9a-f]{10})")
+
+
+def test_each_script_is_loaded_by_an_address_that_changes_with_its_text():
+    with tempfile.TemporaryDirectory() as tmp:
+        bp.write_scripts(Path(tmp))
+        written = {p.name: p.read_bytes() for p in Path(tmp).iterdir()}
+    srcs = {a["src"] for html in every_page_kind().values() for a, _ in Scripts(html).found
+            if a.get("src", "").startswith("/fog/")}
+    assert {s.split("?")[0] for s in srcs} == {"/fog/_fog.js", "/fog/_scorecard.js", "/fog/_404.js"}, srcs
+    assert len(srcs) == 3, f"every page asks for a script by the same address: {sorted(srcs)}"
+    for src in srcs:
+        m = FINGERPRINT.fullmatch(src)
+        assert m, f"{src}: no ?v= fingerprint"
+        # the first ten hex digits of the sha256 of the bytes the bake writes
+        assert m.group(2) == hashlib.sha256(written[m.group(1)]).hexdigest()[:10], (src, m.group(1))
+
+    # one character of _fog.js moves every airport page to a new address
+    a = airport("KSFO")
+
+    def fog_src():
+        html = bp.page(a, None, False, {}, None, _ATLAS["window"], {}, BUILT)[0]
+        (src,) = [at["src"] for at, _ in Scripts(html).found if at.get("src", "").startswith("/fog/_fog.js")]
+        return src
+    before = fog_src()
+    edited = bp.FOG_JS.replace("11 pm", "11 pn", 1)
+    assert len(edited) == len(bp.FOG_JS) and sum(x != y for x, y in zip(edited, bp.FOG_JS)) == 1
+    with temp_constant("SCRIPTS", {**bp.SCRIPTS, "_fog.js": edited}):
+        after = fog_src()
+        with tempfile.TemporaryDirectory() as tmp:
+            bp.write_scripts(Path(tmp))
+            new_bytes = (Path(tmp) / "_fog.js").read_bytes()
+    assert after != before, after
+    assert after == "/fog/_fog.js?v=" + hashlib.sha256(new_bytes).hexdigest()[:10], after
+    assert fog_src() == before, "the same text, the same address: a bake that changes nothing moves no cache"
+
+
+def test_fog_js_still_draws_a_page_baked_before_the_data_block():
+    """A page baked before 2026-12-01 sets window.__FOG inline, has no fog-data
+    block, and asks for /fog/_fog.js at its fixed address, which now serves
+    this file: the strip and the live line come out as from the data block."""
+    legacy = json.loads(STUB_FOG_DATA)
+    legacy.update(climLabel="vis < 1 mile", clim=[[12.0 if h == 6 else 0.0 for h in range(24)] for _ in range(12)])
+    ob = [{"visib": 10, "rawOb": "METAR KSFO 301156Z"}]
+    got = run_fog_js(bp.FOG_JS, ob, data=None, full=True, legacy=legacy)
+    if got is None:
+        print("     (node not found: the old-page fallback did not run)")
+        return
+    (old,) = got
+    (new,) = run_fog_js(bp.FOG_JS, ob, data=json.dumps(legacy), full=True)
+    assert old == new, (old, new)
+    assert old["strip"].count("<rect ") == 24 and old["ctx"].endswith("of vis < 1 mile conditions here."), old
+    assert old["urls"] == ["/api/metar?ids=KSFO&hours=3"], old["urls"]
+    assert old["verdict"] == '<span class="ok">No fog right now</span> — visibility 10 mi at KSFO (301156Z).', old
+    # a page with neither: nothing drawn, nothing fetched, and no error (run_node fails on one)
+    (none,) = run_fog_js(bp.FOG_JS, ob, data=None, full=True)
+    assert none == {"verdict": "", "strip": "", "ctx": "", "urls": []}, none
+
+
+NOT_FOUND_RUN = r"""
+const fs = require("fs");
+const [src, data, paths] = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
+const out = [];
+for (const href of paths) {
+  const u = new URL(href, "https://fogatlas.org");
+  let went = null;
+  globalThis.location = { pathname: u.pathname, search: u.search, hash: u.hash, replace: (to) => { went = to; } };
+  globalThis.document = { getElementById: (id) => (id === "fog-404" ? { textContent: data } : null) };
+  (0, eval)(src);
+  out.push(went);
+}
+process.stdout.write(JSON.stringify(out));
+"""
+
+
+def test_the_404_script_sends_each_alias_where_the_inline_one_did():
+    _, page = _redirects({"KSFO": "SFO", "KPBI": "PBI", "EGLL": "LHR"}, {"KSFO"}, {"KSFO", "KPBI", "EGLL"})
+    cases = [
+        ("/fog/KSFO/", "/fog/ksfo/"), ("/fog/Ksfo/?x=1#h", "/fog/ksfo/?x=1#h"),   # case first, as before
+        ("/fog/sfo", "/fog/ksfo/"), ("/fog/sfo/", "/fog/ksfo/"), ("/fog/lhr/", "/fog/egll/"),
+        ("/fog/djt/", "/fog/kpbi/"), ("/fog/kdjt", "/fog/kpbi/"),
+        ("/fog/city/delhi/", "/fog/city/new-delhi/"), ("/fog/city/bombay", "/fog/city/mumbai/"),
+        ("/fog/zzz/", None), ("/fog/city/nowhere/", None), ("/elsewhere/", None), ("/fog/ksfo/extra/", None),
+        # an inherited key is not an alias: this one used to "redirect" to a function's source text
+        ("/fog/city/constructor/", None), ("/fog/city/constructor", None),
+    ]
+    got = run_node(NOT_FOUND_RUN, [bp.NOT_FOUND_JS, data_block(page, "fog-404"), [p for p, _ in cases]])
+    if got is None:
+        print("     (node not found: the 404 script did not run)")
+        return
+    for (path, want), went in zip(cases, got):
+        assert went == want, (path, went, want)
+
+
+SCORECARD_RUN = r"""
+const fs = require("fs");
+const [src, cases] = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
+(async () => {
+  const out = [];
+  for (const [built, live] of cases) {
+    const box = { dataset: built === null ? {} : { built }, innerHTML: "baked" };
+    globalThis.document = { getElementById: (id) => (id === "sc-status" ? box : null) };
+    globalThis.fetch = async () => { if (live === "down") throw new Error("offline"); return { json: async () => live }; };
+    (0, eval)(src);
+    for (let i = 0; i < 3; i++) await new Promise((r) => setTimeout(r, 0));
+    out.push(box.innerHTML);
+  }
+  process.stdout.write(JSON.stringify(out));
+})();
+"""
+
+
+def test_the_scorecard_script_reads_the_bake_date_from_the_page():
+    report = {"generated": "2026-11-01T17:57:06+00:00", "runs": 9000,
+              "bar": {"pass": [{"icao": "KSFO", "n": 4000, "events_v10": 30, "skill_v10": 12.5, "skill_sub": 4.0}],
+                      "fail": [], "insufficient_n": 7},
+              "thresholds": {"v10": {"n": 4000, "brier_model": 0.01, "brier_clim": 0.02, "skill_pct": 50.0}}}
+    html = bp.scorecard_page(report, {"meta": {"publicAirports": ["KSFO"]}}, BUILT)
+    status = next(at for t, at in Parsed(html).attrs if t == "div" and at.get("id") == "sc-status")
+    assert status["data-built"] == "2026-11-01", status
+    none = next(at for t, at in Parsed(bp.scorecard_page(None, None, BUILT)).attrs if t == "div" and at.get("id") == "sc-status")
+    assert none["data-built"] == "", none
+    newer = dict(report, generated="2026-12-01T00:00:00+00:00", runs=9500)
+    cases = [("2026-11-01", newer), ("2026-11-01", report), ("2026-12-01", newer), ("", report),
+             ("2026-11-01", dict(newer, bar={"pass": []})), ("2026-11-01", "down")]
+    got = run_node(SCORECARD_RUN, [bp.SCORECARD_JS, cases])
+    if got is None:
+        print("     (node not found: the scorecard script did not run)")
+        return
+    live = "<b>Scored through {}</b> (live) · {} hourly issuances · <b>1 airports</b> pass the bar."
+    assert got == [live.format("2026-12-01", 9500), "baked", "baked", live.format("2026-11-01", 9000), "baked", "baked"], got
 
 
 # ------------------------------------------------------------------ runner

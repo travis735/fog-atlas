@@ -562,8 +562,9 @@ function mapPaint() {
       const g = JSON.parse(JSON.stringify(f.properties.g));
       const arr = typeof g === "string" ? JSON.parse(g) : g;
       const pct = windowAvg(arr);
+      // the id and the name are data (escHtml: sweep finding, 2026-12-01)
       tip.setLngLat(e.lngLat)
-        .setHTML(`<b>${f.properties.icao}</b> ${f.properties.name}<br>${windowLabel()} ${String(state.hr).padStart(2, "0")}:00 local — <b>${pct}%</b> sub-CAT-I`)
+        .setHTML(`<b>${escHtml(f.properties.icao)}</b> ${escHtml(f.properties.name)}<br>${windowLabel()} ${String(state.hr).padStart(2, "0")}:00 local — <b>${pct}%</b> sub-CAT-I`)
         .addTo(map);
     });
     map.on("mouseleave", layer, () => { map.getCanvas().style.cursor = ""; tip.remove(); });
@@ -1047,10 +1048,11 @@ function runSearch() {
     })
     .slice(0, 12);
   searchSel = 0;
+  // ids, names and countries are data (escHtml: sweep finding, 2026-12-01)
   searchResults.innerHTML = hits.map((a, i) => `
-    <div class="search-row${i === 0 ? " active" : ""}" data-icao="${a.icao}">
-      <b>${aliasLabel(a, own(a))}</b><span>${a.name}</span>
-      <em>${countryName(a.country)} · ${Math.round(a.efvsHoursPerYear + a.belowHoursPerYear)} h/yr</em>
+    <div class="search-row${i === 0 ? " active" : ""}" data-icao="${escHtml(a.icao)}">
+      <b>${escHtml(aliasLabel(a, own(a)))}</b><span>${escHtml(a.name)}</span>
+      <em>${escHtml(countryName(a.country))} · ${Math.round(a.efvsHoursPerYear + a.belowHoursPerYear)} h/yr</em>
     </div>`).join("");
   searchResults.hidden = hits.length === 0;
 }
@@ -1108,6 +1110,7 @@ function openRankings() {
     .filter((a) => !rankCatIOnly || (a.catIls !== "CATIII" && a.catIls !== "CATII"))
     .sort((a, b) => oppOf(b) - oppOf(a))
     .slice(0, 50);
+  // a name is cut before it is escaped, so the cut never splits an entity (sweep finding, 2026-12-01)
   panelContent.innerHTML = `
     <h2>Where EFVS buys the most</h2>
     <p class="sub">Hours below the floor YOUR equipage can achieve at each airport, within EFVS range · ${state.airports.length} airports analyzed</p>
@@ -1129,9 +1132,9 @@ function openRankings() {
       <thead><tr><th>#</th><th>airport</th><th class="num">opp h/yr</th><th class="num">floor</th><th>ILS</th></tr></thead>
       <tbody>
         ${rows.map((a, i) => `
-          <tr data-icao="${a.icao}">
+          <tr data-icao="${escHtml(a.icao)}">
             <td class="num">${i + 1}</td>
-            <td><b>${a.icao}</b> ${a.name.length > 26 ? a.name.slice(0, 25) + "…" : a.name} <em style="color:var(--ink-dim)" title="${countryName(a.country)}">${a.country}</em></td>
+            <td><b>${escHtml(a.icao)}</b> ${escHtml(a.name.length > 26 ? a.name.slice(0, 25) + "…" : a.name)} <em style="color:var(--ink-dim)" title="${escHtml(countryName(a.country))}">${escHtml(a.country)}</em></td>
             <td class="num efvs">${Math.round(oppOf(a))}</td>
             <td class="num">${floorOf(a)}m</td>
             <td>${a.catIls === "NONE" ? "—" : a.catIls === "CATIII" || a.catIls === "CATII" ? a.catIls.replace("CAT", "") : "I"}</td>
@@ -1199,7 +1202,7 @@ function openMethodology() {
   fetch("/data/bts_validation.json").then((r) => r.json()).then((v) => {
     const el = panelContent.querySelector("#bts-note");
     if (!el) return;
-    el.innerHTML = `Yes — joined against US DOT/BTS on-time data (${v.window}, ` +
+    el.innerHTML = `Yes — joined against US DOT/BTS on-time data (${escHtml(v.window)}, ` +
       `${(Object.values(v.bands) as any[]).reduce((s, b) => s + b.flights, 0).toLocaleString()} departures): ` +
       `flights scheduled during EFVS-recoverable hours at their origin were weather-cancelled at ` +
       `<b style="color:var(--accent)">${v.multiplier_efvs}× the baseline rate</b> ` +
@@ -1436,9 +1439,10 @@ async function openAirport(icao: string) {
     .sort((x, y) => y[1] - x[1]);
   const causeLabel: Record<string, string> = { FG: "fog / mist", "HZ/FU": "haze / smoke", SN: "snow", CEIL: "low ceiling (stratus)" };
 
+  // the id, name, country, zone and any word the page does not know are data (escHtml: sweep finding, 2026-12-01)
   panelContent.innerHTML = `
-    <h2>${a.icao}</h2>
-    <p class="sub">${a.name} · ${countryName(a.country)}</p>
+    <h2>${escHtml(a.icao)}</h2>
+    <p class="sub">${escHtml(a.name)} · ${escHtml(countryName(a.country))}</p>
     <div>
       <span class="badge ${cat3 ? "cat3" : "cat1"}" title="${noIls
         ? "Verified: no ILS at this airport — RNAV/non-precision approaches only, so real minima sit ABOVE CAT I and these bands understate blocked hours"
@@ -1463,7 +1467,7 @@ async function openAirport(icao: string) {
         verify: "capability curated",
         assumed: a.country === "US" ? "no ILS on record — RNAV only" : "assumed — not on FAA CAT II/III list",
         unknown: "capability unknown",
-      }[a.catConfidence] ?? a.catConfidence}</span>
+      }[a.catConfidence] ?? escHtml(a.catConfidence)}</span>
       ${!cat3 ? `<span class="badge cat1">high EFVS value — no CAT II/III fallback</span>` : ""}
     </div>
     ${(a.reliability ?? "ok") !== "ok" ? `
@@ -1496,7 +1500,7 @@ async function openAirport(icao: string) {
     <div id="persist"></div>
     <h3>Cause of low visibility</h3>
     <div id="causes"></div>
-    <p class="note">Sub-CAT-I = prevailing visibility below ~800 m or ceiling below 200 ft. Visibility is a climatological proxy for RVR — read as relative risk, not operating minima. Hours are local (${a.tz}). ${winSpan()} routine METARs, archive coverage ${detail.coveragePct}%. <a href="https://github.com/travis735/fog-atlas/blob/main/METHODOLOGY.md" target="_blank" rel="noopener">Full methodology</a>.</p>
+    <p class="note">Sub-CAT-I = prevailing visibility below ~800 m or ceiling below 200 ft. Visibility is a climatological proxy for RVR — read as relative risk, not operating minima. Hours are local (${escHtml(a.tz)}). ${winSpan()} routine METARs, archive coverage ${detail.coveragePct}%. <a href="https://github.com/travis735/fog-atlas/blob/main/METHODOLOGY.md" target="_blank" rel="noopener">Full methodology</a>.</p>
   `;
 
   const cells: { hr: number; mon: string; pct: number }[] = [];
@@ -1711,13 +1715,13 @@ async function openAirport(icao: string) {
       <h3>Next 48 h — ${pub ? "P(vis &lt; 1 mi), calibrated" : "NBM guidance P(LIFR vis) · calibrated model in verification"}</h3>
       <div style="display:flex;gap:1px;height:32px;margin:8px 0 2px">${bars}</div>
       <div style="display:flex;justify-content:space-between;color:var(--ink-dim);font-size:9.5px">
-        <span>+${f.fhrs[0]} h</span><span>peak ${Math.max(...vals)}% · cycle ${fc.meta.cycle.slice(5, 13)}z</span><span>+${f.fhrs[f.fhrs.length - 1]} h</span></div>
-      <p class="note" style="margin-top:5px"><a href="/fog/${icao.toLowerCase()}/" target="_blank" rel="noopener">shareable forecast page</a> · <a href="/fog/scorecard/" target="_blank" rel="noopener">verification</a></p>`;
+        <span>+${f.fhrs[0]} h</span><span>peak ${Math.max(...vals)}% · cycle ${escHtml(fc.meta.cycle.slice(5, 13))}z</span><span>+${f.fhrs[f.fhrs.length - 1]} h</span></div>
+      <p class="note" style="margin-top:5px"><a href="/fog/${escHtml(icao.toLowerCase())}/" target="_blank" rel="noopener">shareable forecast page</a> · <a href="/fog/scorecard/" target="_blank" rel="noopener">verification</a></p>`;
   });
 
   $("#causes").innerHTML = causes.map(([k, v]) => `
     <div style="display:flex;align-items:center;gap:10px;margin:5px 0;font-size:11px">
-      <span style="width:74px;color:var(--ink-dim)">${causeLabel[k] ?? k}</span>
+      <span style="width:74px;color:var(--ink-dim)">${escHtml(causeLabel[k] ?? k)}</span>
       <div style="flex:1;height:6px;background:#141b23;border-radius:3px;overflow:hidden">
         <div style="width:${v}%;height:100%;background:linear-gradient(90deg,#3e6b8a,#9fd8ff)"></div>
       </div>
@@ -1796,13 +1800,16 @@ function flash(text: string, ms = 9000) {
   flashTimer = setTimeout(() => { el!.hidden = true; }, ms);
 }
 
-// "Arcata, CA" — city/state for reading an identifier as a place
+// "Arcata, CA" — city/state for reading an identifier as a place. Plain text:
+// it goes into HTML through escHtml (the municipality is OurAirports data).
 const placeTxt = (a?: Airport | null) =>
   a?.muni ? `${a.muni}${a.st ? ", " + a.st : ""}` : "";
+// HTML: the id and the place are escaped here, and its callers put it in as it
+// is (sweep finding, 2026-12-01: they went in raw)
 const icaoPlace = (icao: string) => {
   const a = state.airports.find((x) => x.icao === icao);
   const p = placeTxt(a);
-  return p ? `<b>${icao}</b> <span class="chase-badges">(${p})</span>` : `<b>${icao}</b>`;
+  return p ? `<b>${escHtml(icao)}</b> <span class="chase-badges">(${escHtml(p)})</span>` : `<b>${escHtml(icao)}</b>`;
 };
 
 // stale-base guard: a forgotten saved base silently skews both boards (every
@@ -2310,8 +2317,16 @@ function chaseBoardModel(cands: ChaseCand[], now: number): ChaseBoard {
   return { view, fog, quiet, oldFog, unknown, sig };
 }
 
+// Every string that comes from data goes into HTML through this: airport names
+// and places (OurAirports, which anyone can edit), ids, the FAA's remark text,
+// the files the site builds. Sweep finding, 2026-12-01: names and ids were put
+// into innerHTML and the map's tooltip as they came, so a name such as
+// "<img src=x onerror=...>" would have run as markup. ' is escaped as well, so
+// the output is safe in an attribute whichever quote it sits in. String(): a
+// field missing from a file reads "undefined", as it did before it was escaped,
+// instead of throwing and taking the panel down with it.
 const escHtml = (s: string) =>
-  s.replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]!);
+  String(s).replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]!);
 
 // the line under IN FOG NOW: real values where "obs ≤3 min old feed" used to be a constant
 function chaseFeedLine(view: FeedView, now: number): string {
@@ -2577,12 +2592,13 @@ function closeChaseMap() {
 function chaseRowBadges(end: ChaseEnd, icao: string): string {
   // LED approach lights: the tag sits on the light system of the end shown
   const led = ledRowBits(icao, end);
+  // the runway end's words are chase.json data (escHtml: sweep finding, 2026-12-01)
   const parts = [
-    `<b>${end.e}</b>`,
-    `${ALS_LABEL[end.als ?? ""] ?? end.als}${led.pill ? ` ${led.pill}` : ""}`,
-    end.ils ? `CAT ${end.ils}` : end.lpv ? "LPV" : null,
+    `<b>${escHtml(end.e)}</b>`,
+    `${escHtml(ALS_LABEL[end.als ?? ""] ?? String(end.als))}${led.pill ? ` ${led.pill}` : ""}`,
+    end.ils ? `CAT ${escHtml(end.ils)}` : end.lpv ? "LPV" : null,
     `${end.len.toLocaleString()} ft`,
-    end.rvr ? (end.rvr === "Y" ? "RVR" : `RVR ${end.rvr}`) : null,
+    end.rvr ? (end.rvr === "Y" ? "RVR" : `RVR ${escHtml(end.rvr)}`) : null,
     // a curated end has no LED source: it is unknown, and the row must not read as "no LED"
     end.cur ? `<span title="Canadian runway end, curated: approach lights, RVR and approach type researched by AI agents, mainly from the Canada Flight Supplement and NAV CANADA's LPV map and ILS list (high- and medium-confidence ends only; where an end shows LPV, that is mostly inferred, not read from the approach chart), runway length from OurAirports — not authoritative data. There is no LED data for Canadian fields: whether these approach lights are LED is unknown.">curated</span>` : null,
     led.other || null,
@@ -2673,11 +2689,11 @@ function renderChase() {
 
     <div class="chase-setup">
       ${base
-        ? `<span class="base-chip" title="${base.name}">BASE ${base.icao}<button id="chase-base-clear" title="change base">×</button></span>${(() => {
+        ? `<span class="base-chip" title="${escHtml(base.name)}">BASE ${escHtml(base.icao)}<button id="chase-base-clear" title="change base">×</button></span>${(() => {
             const age = baseAge();
             if (!age) return "";
             return age.stale
-              ? `<span class="chase-badges" style="align-self:center;color:#ffb347" title="every ETE and deploy-by time on both boards is computed from this base">⚠ ${age.label} — still current?</span><button class="equip-chip" id="chase-base-ok" title="yes, ${base.icao} is still my base — reset the reminder">✓ still ${base.icao}</button>`
+              ? `<span class="chase-badges" style="align-self:center;color:#ffb347" title="every ETE and deploy-by time on both boards is computed from this base">⚠ ${age.label} — still current?</span><button class="equip-chip" id="chase-base-ok" title="yes, ${escHtml(base.icao)} is still my base — reset the reminder">✓ still ${escHtml(base.icao)}</button>`
               : `<span class="chase-badges" style="align-self:center" title="every ETE and deploy-by time on both boards is computed from this base">${age.label}</span>`;
           })()}`
         : `<span class="chase-base"><input id="chase-base-input" type="text" placeholder="set base airport…" autocomplete="off" spellcheck="false"/><div id="chase-base-results" hidden></div></span>`}
@@ -2773,8 +2789,9 @@ function renderChase() {
       .filter((a) => own(a) || aliasHit(a, q))
       .sort((a, b) => (aliasExact(a, q) ? 0 : 1) - (aliasExact(b, q) ? 0 : 1))
       .slice(0, 8);
+    // ids and names are data, as in the search box (escHtml: sweep finding, 2026-12-01)
     baseResults.innerHTML = hits.map((a) => `
-      <div class="search-row" data-icao="${a.icao}"><b>${aliasLabel(a, own(a))}</b><span>${a.name}</span></div>`).join("");
+      <div class="search-row" data-icao="${escHtml(a.icao)}"><b>${escHtml(aliasLabel(a, own(a)))}</b><span>${escHtml(a.name)}</span></div>`).join("");
     baseResults.hidden = hits.length === 0;
     baseResults.querySelectorAll(".search-row").forEach((r) =>
       r.addEventListener("click", () => {
@@ -2846,11 +2863,12 @@ function renderChaseBoard() {
   const ok = view.phase === "ok", down = view.phase === "down";
   const range = `within ${eteStr(chasePrefs.maxEteH)} at ${chasePrefs.speed} kt (${Math.round(chasePrefs.speed * chasePrefs.maxEteH)} nm still-air)`;
 
+  // the id and the name (cut, then escaped) are data: sweep finding, 2026-12-01
   const rowHtml = (c: ChaseCand, withLive: boolean, extra = "") => `
-    <tr data-icao="${c.a.icao}">
+    <tr data-icao="${escHtml(c.a.icao)}">
       <td class="num" style="white-space:nowrap"><b>${eteStr(c.ete)}</b></td>
       <td class="num">${Math.round(c.nm)}</td>
-      <td><b>${c.a.icao}</b> ${c.a.name.length > 20 ? c.a.name.slice(0, 19) + "…" : c.a.name}<br>
+      <td><b>${escHtml(c.a.icao)}</b> ${escHtml(c.a.name.length > 20 ? c.a.name.slice(0, 19) + "…" : c.a.name)}<br>
         <span class="chase-badges">${chaseRowBadges(c.end, c.a.icao)}</span>${withLive ? `<br>${liveLine(chaseLive?.get(c.a.icao))}` : ""}${extra}</td>
       <td class="num" title="climatological hours below CAT I in ${MONTHS[mon]}">${monthClimH(c.a, mon)}h</td>
     </tr>`;
@@ -3106,7 +3124,8 @@ function deployLedNote(icao: string, withIcao: boolean): string {
   const { pill, other } = ledRowBits(icao, end);
   if (!pill && !other) return "";
   // the field, its runway and the tag stay on one line: a tag wrapped away from its runway reads as the next field's
-  return `<span style="white-space:nowrap">${withIcao ? `${icao} ` : ""}${end ? `RWY <b>${end.e}</b>` : ""}${pill ? ` ${pill}` : ""}</span>${other ? `${end ? ", " : ""}${other}` : ""}`;
+  // (the id and the runway end are data: escHtml, sweep finding 2026-12-01; pill and other come escaped)
+  return `<span style="white-space:nowrap">${withIcao ? `${escHtml(icao)} ` : ""}${end ? `RWY <b>${escHtml(end.e)}</b>` : ""}${pill ? ` ${pill}` : ""}</span>${other ? `${end ? ", " : ""}${other}` : ""}`;
 }
 
 interface DeployBase { b: Airport; s: number; contrib: { a: Airport; eh: number; nm: number }[] }
@@ -3120,6 +3139,15 @@ function deployRank(): { targets: { a: Airport; eh: number }[]; top: DeployBase[
     .filter((t) => t.eh > 0.05);
   const scores: DeployBase[] = [];
   for (const b of state.airports) {
+    // A base is held to the rule its targets are (qual: the saved CHASE
+    // filters, approach-light chips included, and the LED choice). Until
+    // 2026-12-01 every atlas airport was ranked as a base, so KDLS (The Dalles:
+    // four runway ends, no approach lights) stood at #1 of BEST BASES, as an
+    // orange dot and in "Best field in reach of KDLS". The owner, that day: it
+    // "shouldn't be offered as possible deploy or chase options as it's not a
+    // test point for EFVS". The CHASE base the pilot saved is not held to it:
+    // it is where they are, and only the rows' departure lines read it.
+    if (!qual.has(b.icao)) continue;
     let s = 0;
     const contrib: DeployBase["contrib"] = [];
     for (const t of targets) {
@@ -3515,7 +3543,8 @@ function deployBarTag(icao: string, lead: string): string {
     mb?.scored ? `Scorecard of ${mb.scored}${mb.runs ? ` (${mb.runs.toLocaleString("en-US")} forecast runs)` : ""}.` : "",
     "This is about the hourly forecast there (peak hour, expected hours), not the day-level chance.",
   ].filter(Boolean).join(" ");
-  return `<span class="dtip" data-bar="${bar}" data-tip="${escHtml(tip)}" title="${escHtml(tip)}">${lead}${words}</span>`;
+  // `lead` is plain text with the field's id in it (sweep finding, 2026-12-01: it went in raw)
+  return `<span class="dtip" data-bar="${bar}" data-tip="${escHtml(tip)}" title="${escHtml(tip)}">${escHtml(lead)}${words}</span>`;
 }
 // a tap opens the same text a hover shows: a phone has no hover
 function wireDeployTips(root: ParentNode) {
@@ -4246,18 +4275,19 @@ function renderDeploy(ringBase?: Airport, keep = false) {
       : home.icao === c.b.icao ? `<span class="chase-badges">you're here</span>`
       : (() => {
         const x = deployDep(home, c, undefined, now);   // filled in by fillDeployLaunch once the hourly forecast is read
-        return `<span class="chase-badges deploy-dep" data-base="${c.b.icao}" title="${escHtml(x.title)}">${escHtml(x.text)}</span>`;
+        return `<span class="chase-badges deploy-dep" data-base="${escHtml(c.b.icao)}" title="${escHtml(x.title)}">${escHtml(x.text)}</span>`;
       })();
     // how the hourly forecast has verified at the fields this row names
     const named = [...new Set([...(fl ? [fl.icao] : []), ...c.contrib.slice(0, 3).map((x) => x.a.icao)])];
     const bars = named.map((icao) => deployBarTag(icao, `${icao} `)).filter(Boolean);
     // LED approach lights at the same fields (only those that have any)
     const leds = named.map((icao) => deployLedNote(icao, true)).filter(Boolean);
+    // ids, names and places are data (escHtml: sweep finding, 2026-12-01)
     return `
-    <tr data-icao="${c.b.icao}"${ringBase?.icao === c.b.icao ? ' style="background:#16202b"' : ""}>
+    <tr data-icao="${escHtml(c.b.icao)}"${ringBase?.icao === c.b.icao ? ' style="background:#16202b"' : ""}>
       <td class="num">${i + 1}</td>
-      <td><b>${c.b.icao}</b> ${c.b.name.length > 18 ? c.b.name.slice(0, 17) + "…" : c.b.name}${placeTxt(c.b) ? ` <span class="chase-badges">· ${placeTxt(c.b)}</span>` : ""}<br>
-        <span class="chase-badges" title="destination fields with flight time from ${c.b.icao} (still-air at ${chasePrefs.speed} kt)">go to: ${c.contrib.slice(0, 3).map((x) => `${x.a.icao} in ${eteStr(x.nm / chasePrefs.speed)}`).join(" · ")}</span>
+      <td><b>${escHtml(c.b.icao)}</b> ${escHtml(c.b.name.length > 18 ? c.b.name.slice(0, 17) + "…" : c.b.name)}${placeTxt(c.b) ? ` <span class="chase-badges">· ${escHtml(placeTxt(c.b))}</span>` : ""}<br>
+        <span class="chase-badges" title="destination fields with flight time from ${escHtml(c.b.icao)} (still-air at ${chasePrefs.speed} kt)">go to: ${c.contrib.slice(0, 3).map((x) => `${escHtml(x.a.icao)} in ${eteStr(x.nm / chasePrefs.speed)}`).join(" · ")}</span>
         ${expired ? "" : `<br><span class="chase-badges deploy-fl" title="${escHtml(flTitle)}">${escHtml(flText)}</span>`}
         ${bars.length ? `<br><span class="chase-badges deploy-bars">hourly forecast check: ${bars.join(" · ")}</span>` : ""}
         ${leds.length ? `<br><span class="chase-badges deploy-led">${leds.join(" · ")}</span>` : ""}</td>
@@ -4316,7 +4346,7 @@ function renderDeploy(ringBase?: Airport, keep = false) {
         if (!bits.length) return "";
         const w = deployDayWords(0, icao, now);
         const title = `From the hourly forecast: ${pk != null ? "the highest chance in any single hour, and " : ""}the hourly chances added up${w?.part ? `, over the hours ${w.part} only` : " over the day"}.`;
-        return `<div class="deploy-facts" style="margin-top:6px;font-size:11.5px;color:var(--ink)" title="${escHtml(title)}">Below CAT I at ${icao}${w ? `, ${w.short}${w.part ? ` ${w.part}` : ""}` : ""}: ${bits.join(" · ")}${tail}</div>`;
+        return `<div class="deploy-facts" style="margin-top:6px;font-size:11.5px;color:var(--ink)" title="${escHtml(title)}">Below CAT I at ${escHtml(icao)}${w ? `, ${w.short}${w.part ? ` ${w.part}` : ""}` : ""}: ${bits.join(" · ")}${tail}</div>`;
       };
       const barLine = (icao: string) => {
         const tag = deployBarTag(icao, `Hourly forecast at ${icao} against the public bar: `);
@@ -4617,7 +4647,7 @@ function renderDeploy(ringBase?: Airport, keep = false) {
       const age = baseAge();
       if (expired) return ""; // an expired plan shows no departure times to speak of
       if (!home) return `<p class="note" style="margin-top:6px;color:#ffb347">no CHASE base set — deploy-by departure times need one. <a href="#chase" id="deploy-basechange">set base</a></p>`;
-      return `<p class="note" style="margin-top:6px" title="every deploy-by time in the table is the latest departure from this base, in this base's time zone">deploy-by times from your base <b>${home.icao}</b> · <span${age?.stale ? ' style="color:#ffb347"' : ""}>${age?.label ?? ""}${age?.stale ? " — still current?" : ""}</span> <a href="#chase" id="deploy-basechange">change</a>${age?.stale ? ` · <a href="#" id="deploy-baseok">✓ still ${home.icao}</a>` : ""}</p>`;
+      return `<p class="note" style="margin-top:6px" title="every deploy-by time in the table is the latest departure from this base, in this base's time zone">deploy-by times from your base <b>${escHtml(home.icao)}</b> · <span${age?.stale ? ' style="color:#ffb347"' : ""}>${age?.label ?? ""}${age?.stale ? " — still current?" : ""}</span> <a href="#chase" id="deploy-basechange">change</a>${age?.stale ? ` · <a href="#" id="deploy-baseok">✓ still ${escHtml(home.icao)}</a>` : ""}</p>`;
     })()}
     ${ledChoiceNote("deploy-led-note", "deploy-led-ok", "that meet your CHASE filters", chaseQualifying("all"), chaseQualifying(ledChoice()))}
     <div class="stratum-h"><b style="color:#e8b96a">BEST BASES</b><span class="n">${top.length}</span><span>ranked by expected chaseable hours within reach</span><span class="qtip" title="Click a base row (or its orange dot on the map) to ring its reach and expand the launch plan; click a blue dot for that airport's deep-dive. Dot size = expected chaseable hours. The plan is rebuilt every hour, and every build logs its numbers so each tier can be scored against what happened.">?</span></div>
@@ -4736,7 +4766,7 @@ async function fillDeployLaunch() {
     // that pointed at it
     const msg = "Hourly forecast unavailable. No wheels-up time can be computed.";
     if (noteEl) { noteEl.textContent = msg; noteEl.style.color = "#ffb347"; }
-    el.innerHTML = `<div class="stratum-h"><b style="color:#9fd8ff">NEXT 48 H FROM ${sel.b.icao}</b><span></span><span>hourly forecast at the top fields in reach</span></div>
+    el.innerHTML = `<div class="stratum-h"><b style="color:#9fd8ff">NEXT 48 H FROM ${escHtml(sel.b.icao)}</b><span></span><span>hourly forecast at the top fields in reach</span></div>
       <p class="note" style="color:#ffb347">${msg} This page tries again within 15 minutes.</p>`;
     release();
     return;
@@ -4769,14 +4799,14 @@ async function fillDeployLaunch() {
       <b style="color:#e8b96a;letter-spacing:.05em">${late ? "WHEELS UP NOW" : `WHEELS UP ~${zoneClock(best.wheelsMs, tz)} (${zClock(best.wheelsMs)})`}</b>
       <span style="color:var(--ink)"> → ${icaoPlace(best.icao)} (${eteStr(best.ete)} out) · fog (&lt;1 mi) ${escHtml(launchChanceWords(best.fog, best.openMs, tz))}</span>
       <div class="note" style="margin-top:4px">${late
-        ? `The planned wheels-up time, ${zoneClock(best.wheelsMs, tz)}, has passed. The first hour of ${best.icao}'s fog window that can still be reached is ${zoneClock(best.openMs, tz)} (${zClock(best.openMs)}): leaving now still makes it, without the 15 min buffer.`
-        : `The time is ${sel.b.icao}'s, the base you launch from. It gets you to ${best.icao} for the first hour of its fog window that can still be reached, ${zoneClock(best.openMs, tz)} (${zClock(best.openMs)}), with a 15 min buffer.`} Recheck CHASE before engine start.</div>
+        ? `The planned wheels-up time, ${zoneClock(best.wheelsMs, tz)}, has passed. The first hour of ${escHtml(best.icao)}'s fog window that can still be reached is ${zoneClock(best.openMs, tz)} (${zClock(best.openMs)}): leaving now still makes it, without the 15 min buffer.`
+        : `The time is ${escHtml(sel.b.icao)}'s, the base you launch from. It gets you to ${escHtml(best.icao)} for the first hour of its fog window that can still be reached, ${zoneClock(best.openMs, tz)} (${zClock(best.openMs)}), with a 15 min buffer.`} Recheck CHASE before engine start.</div>
       ${fcLine}
     </div>`;
   } else {
     launch = `<p class="note" id="deploy-nolaunch">${fcDead
-      ? `No launch time from ${sel.b.icao}: the hourly forecast on hand is too old to plan a departure from.`
-      : `No launch window in the next 30 h from ${sel.b.icao}: no reachable field's <b>hourly</b> chance of fog under 1 mile clears 40% at an hour that can still be reached. The verdict above is for the day as a whole.`}</p>${fcLine}`;
+      ? `No launch time from ${escHtml(sel.b.icao)}: the hourly forecast on hand is too old to plan a departure from.`
+      : `No launch window in the next 30 h from ${escHtml(sel.b.icao)}: no reachable field's <b>hourly</b> chance of fog under 1 mile clears 40% at an hour that can still be reached. The verdict above is for the day as a whole.`}</p>${fcLine}`;
   }
   // The verdict box says which of the two the pilot will find below.
   // A day-level GO at KVIS sat over "no launch window" at every base
@@ -4818,12 +4848,14 @@ async function fillDeployLaunch() {
     const ch = fogCharacter(x.a, fc, now);   // the clock WHEELS UP and the base rows above were worked out on
     const bar = deployBarTag(x.a.icao, "hourly forecast check: ");
     const led = deployLedNote(x.a.icao, false); // LED approach lights at this field, if it has any
-    return ch ? `<tr data-icao="${x.a.icao}" class="fpeek"><td><b>${x.a.icao}</b> <span class="chase-badges">${eteStr(x.nm / chasePrefs.speed)} out</span><br><span class="chase-badges">${x.a.name.length > 16 ? x.a.name.slice(0, 15) + "…" : x.a.name}${placeTxt(x.a) ? ` · ${placeTxt(x.a)}` : ""}</span>${bar ? `<br><span class="chase-badges">${bar}</span>` : ""}${led ? `<br><span class="chase-badges deploy-led">${led}</span>` : ""}</td><td>${ch}</td></tr>
-      <tr class="fdetail" data-for="${x.a.icao}"${deployPeeks.has(x.a.icao) ? "" : " hidden"}><td colspan="2">${miniStrip(x.a, fc)}
-        <p class="note" style="margin-top:4px"><a href="/fog/${x.a.icao.toLowerCase()}/" target="_blank" rel="noopener">forecast page ↗</a> · <a href="#" class="fdive" data-icao="${x.a.icao}">full 10-yr analysis</a></p></td></tr>` : "";
+    // ids, names and places are data (escHtml: sweep finding, 2026-12-01)
+    const id = escHtml(x.a.icao);
+    return ch ? `<tr data-icao="${id}" class="fpeek"><td><b>${id}</b> <span class="chase-badges">${eteStr(x.nm / chasePrefs.speed)} out</span><br><span class="chase-badges">${escHtml(x.a.name.length > 16 ? x.a.name.slice(0, 15) + "…" : x.a.name)}${placeTxt(x.a) ? ` · ${escHtml(placeTxt(x.a))}` : ""}</span>${bar ? `<br><span class="chase-badges">${bar}</span>` : ""}${led ? `<br><span class="chase-badges deploy-led">${led}</span>` : ""}</td><td>${ch}</td></tr>
+      <tr class="fdetail" data-for="${id}"${deployPeeks.has(x.a.icao) ? "" : " hidden"}><td colspan="2">${miniStrip(x.a, fc)}
+        <p class="note" style="margin-top:4px"><a href="/fog/${escHtml(x.a.icao.toLowerCase())}/" target="_blank" rel="noopener">forecast page ↗</a> · <a href="#" class="fdive" data-icao="${id}">full 10-yr analysis</a></p></td></tr>` : "";
   }).filter(Boolean).join("");
   el.innerHTML = `
-    <div class="stratum-h"><b style="color:#9fd8ff">NEXT 48 H FROM ${sel.b.icao}</b><span></span><span>hourly forecast at the top fields in reach</span></div>
+    <div class="stratum-h"><b style="color:#9fd8ff">NEXT 48 H FROM ${escHtml(sel.b.icao)}</b><span></span><span>hourly forecast at the top fields in reach</span></div>
     ${launch}
     ${lines ? `<table class="rank-table"><tbody>${lines}</tbody></table>` : `<p class="note">no live forecast coverage at this base's top fields.</p>`}
     <p class="note">Each line is the first fog window still ahead at that field: the day and hours it falls on, and the highest chance of visibility under 1 mile inside it. A window is a run of hours at 40% or more of the field's highest chance still ahead, and never under 15%. “later” is the strongest window after it, with its own day and its own chance. The pill is for the first window only. Times in these lines are each field's local time.${v.beyond48 ? ` Beyond 48 h in this plan: ${escHtml(v.beyond48)}` : ""}</p>`;
