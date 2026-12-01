@@ -1,18 +1,18 @@
 # Roadmap / TODO
 
-## ★ Chase readiness for 2026-12-08 — the five-item plan (status 2026-12-01 17:20Z)
+## ★ Chase readiness for 2026-12-08 — the five-item plan (status 2026-12-01 19:40Z)
 From the readiness review of 2026-11-24 (notes/chase-readiness-2026-11-24.md).
 
 **Resume here:** nothing is in flight; everything approved is live (see
-"Released 2026-12-01" below: Palm Beach, filed by the FAA and NOAA as KDJT,
-6f011e33, went out last; before it where the Canadian runway data comes
+"Released 2026-12-01 (afternoon)" below: the security sweep fixes, DEPLOY
+bases that must be EFVS test points and the CSP restructure, 0891fbcc, then
+the CSP enforced, 10a9020e; before them Palm Beach's 2026 history,
+dd2c50e8, and Palm Beach filed as KDJT, 6f011e33; before them where the Canadian runway data comes
 from, 74f246ac; the CHASE footnote, 5c8a3f85, and
 DEPLOY's own retry of the chase airport list and the phone layout,
 74f3ab74). Next is the owner's pick from "Owner decisions open". One pass
 on the real phone is still owed before 12-08 (see "Not yet seen on the
-real phone" under "Still open"). **Queued by Travis 2026-12-01: another
-sweep for known vulnerabilities** (see "Security sweep" under the
-2026-11-24 audit section below).
+real phone" under "Still open").
 
 1. **DEPLOY day-level chance recalibrated — LIVE (ae4df0b4, reworked in
    a081c75f).** Day-level chance goes through hindcast-fitted maps
@@ -81,6 +81,41 @@ compared 18,495 values on the DEPLOY screens with the API responses and found
 no mismatch; the hourly rebuilds and the watchdog (22 ok lines) ran green.
 Not yet seen live: the 10:00Z day flip and a carried chance.
 
+**Released 2026-12-01 (afternoon) — security sweep, DEPLOY bases, CSP**
+(owner's go: "go ahead with the backfill now. then the sweep", "fix the
+code items from the sweep", "go ahead with the CSP restructure too",
+"enforce the CSP once the console is clean", and the KDLS report):
+- Palm Beach history backfill, dd2c50e8 (deployed run 46718375234): IEM DJT
+  2026-01-01..2026-11-15 16:53 (7,625 hourly reports, cut at the window's
+  own end so nothing else moved); KPBI coverage 91.9% -> 99.9%, causes FG
+  77%. Every other airport byte-identical. classified.parquet re-uploaded
+  to R2 (283,116,545 bytes, size verified by the CF API listing).
+- The sweep (7 read-only auditors, each finding refuted or confirmed): no
+  advisory against anything shipped or installed in CI (npm audit + OSV 0
+  for app/ 115 packages and wrangler 4.167.0's 133; CI pip pins 0); no
+  credential anywhere in the public history (33,301 blobs). Confirmed and
+  fixed in code, 0891fbcc: data text escaped at every HTML sink (app and
+  bake); _fog.js visibility guard; /api/metar hours 1..6 and sorted ids;
+  wrangler from a hash-checked lockfile (ci/) with a --version proof in the
+  install step; workflow input/secret via env; HSTS includeSubDomains;
+  .gitignore for the private exports. Local venv: pip 26.3, Pillow 13.0.0,
+  pypdf 7.2.0.
+- DEPLOY bases (owner: KDLS has no approach lights and was the #1 base): a
+  base must pass the same saved CHASE filters as its fields. Live check:
+  8 bases on the 1-day window, none without approach lights or off
+  chase.json; KDLS nowhere. The pilot's own CHASE base is unchanged.
+- CSP: no inline script but the hashed pages.dev redirect line; airport
+  data in a JSON block; scorecard and 404 scripts in /fog/_scorecard.js and
+  /fog/_404.js; script URLs fingerprinted (?v=). Ran report-only live after
+  0891fbcc: no violation on the map app (DEPLOY, CHASE, NOW, a panel), an
+  airport page, a city page, /fog/, the hub, lists, efvs, scorecard, about,
+  methodology, 404s (a deliberate inline script WAS reported, so the console
+  shows them). Enforced, 10a9020e.
+- Checks: every new test fails on the old code; 24 test files + tsc pass;
+  an adversarial release review (4 distinct findings confirmed: script
+  cache-busting, the install-step binary proof, two escaping gaps; all
+  fixed before release). First hourly run on the locked wrangler: green.
+
 **Released 2026-12-01 — Palm Beach: the FAA and NOAA now file it as KDJT**
 (owner's go 2026-12-01, "go ahead with the Palm Beach fix"; 6f011e33,
 deployed by run 46696823128 at 17:07Z):
@@ -116,11 +151,8 @@ deployed by run 46696823128 at 17:07Z):
   airport panel reads "KPBI · RIGHT NOW · … normal ops"; the live feed read
   by the deployed feed.ts has KPBI (913 of 938 chase airports with a
   report); the run's R2 truth log has KPBI (16:39Z), the 15:25 one had not.
-- Still short: KPBI's fog history file ends 2025-12-31 while its page says
-  "Data through 2026-11-15" (the atlas-wide date). `fetch_iem.py` now asks
-  IEM for DJT, so the next quarterly refresh (2027-02-15) fills 2026 in, or
-  run it sooner (owner decision below). Its verification record starts
-  from zero on 2026-12-01.
+- KPBI's 2026 history: backfilled the same afternoon (dd2c50e8, see the
+  block above). Its verification record starts from zero on 2026-12-01.
 
 **Released 2026-11-30 — where the Canadian runway data comes from**
 (owner's go 2026-11-30, "go ahead with the three wording fixes too"):
@@ -583,9 +615,7 @@ Owner decisions open:
   and METAR are quoted as filed" and the search label "KPBI (KDJT)": keep or
   reword. The display name stays "Palm Beach International Airport"
   (OurAirports); the FAA's name is a search synonym only. The JSON-LD still
-  says icaoCode KPBI. KPBI's 2026 history: backfill now (fetch DJT,
-  rebuild, re-upload the parquet to R2) or let the 2027-02-15 quarterly
-  refresh do it.
+  says icaoCode KPBI.
 - Palm Beach 28R has a CAT I LOC/GS ILS the board does not credit (the
   ILS_FULL_CODES rule, now 70 ends): the board shows 28R as LPV only.
 - 74f246ac's words: the site now says on its pages that **AI agents**
@@ -704,14 +734,29 @@ with `cd cron && npx wrangler@4.167.0 secret put GH_PAT`.
   rate-limiting rule on `/api/*` (Functions share the Free plan's 100k
   requests/day), confirm the CI API token has no near expiry.
 - **Travis, GitHub:** enable Dependabot alerts (Settings → Code security).
-- **Security sweep — queued by Travis 2026-12-01:** another sweep for known
-  vulnerabilities on the site: `npm audit` in app/ and cron/ (npm cache
-  redirected under the sandbox, or it lies), the pinned pip versions in
-  `.github/pip-constraints.txt` against current advisories, the Actions and
-  wrangler pins, the Pages Functions (`/api/*`) for input handling, the
-  `_headers` (CSP still report-only), and the Cloudflare/GitHub items just
-  above. Not started.
-- CSP is report-only; promote it once the console is clean on map + pages.
+- **Security sweep 2026-12-01: DONE** (see "Released 2026-12-01
+  (afternoon)"). Still open, owner-only (dashboard/account), all low:
+  - the Cloudflare items just above (TLS 1.0 still accepted on www, no
+    DNSSEC, no SPF/DMARC so the domain is spoofable, no /api/* rate rule);
+  - the rate rule would not cover fog-atlas.pages.dev, which serves the
+    same Functions on the same 100k/day quota: an account-level Bulk
+    Redirect pages.dev -> fogatlas.org closes it (old <hash>.fog-atlas.
+    pages.dev deployments stay reachable; deleting them is optional);
+  - GitHub: Dependabot alerts + security updates and CodeQL default setup
+    (covers Actions) are all off;
+  - the business email is in the author line of 145 public commits:
+    GitHub Settings -> Emails -> keep private + block pushes that expose it,
+    then a noreply user.email in this repo (do not rewrite history);
+  - zone HSTS then preload, once includeSubDomains has run cleanly.
+- CSP: ENFORCED 10a9020e. After any change to scripts, map styles or a
+  third-party host, check the console: a violation now BLOCKS.
+- The CSP still reports nowhere (no report-to): violations are seen only in
+  a visitor's console. A reporting endpoint would need a Pages Function.
+- analyze_pilot.py picks "the last report in the hour" with no tie-break,
+  and the raw archive has same-time duplicates (KPRX 6,035): every full
+  re-analysis re-rolls ~120 of 259.7M hourly rows at ~18 stations. Add a
+  tie-break (e.g. ORDER BY ts_utc DESC, vsby, ...) before the 2027-02-15
+  quarterly refresh; that refresh will move those rows once.
 - Actions still on Node-20-era majors (checkout@v4, setup-python@v5,
   cache@v4): a deprecation warning today, forced onto Node 24 and working.
 - Pages deploy uploads 17,087 files; the Free plan cap is 20,000.
