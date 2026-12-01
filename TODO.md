@@ -1,14 +1,15 @@
 # Roadmap / TODO
 
-## ★ Chase readiness for 2026-12-08 — the five-item plan (status 2026-11-29 21:35Z)
+## ★ Chase readiness for 2026-12-08 — the five-item plan (status 2026-11-30 19:35Z)
 From the readiness review of 2026-11-24 (notes/chase-readiness-2026-11-24.md).
 
 **Resume here:** nothing is in flight; everything approved is live (see
-"Released 2026-11-29, later" below: the CHASE footnote went out last,
-5c8a3f85; before it DEPLOY's own retry of the chase airport list and the
-phone layout, 74f3ab74). Next is the owner's pick
-from "Owner decisions open". One pass on the real phone is still owed
-before 12-08 (see "Not yet seen on the real phone" under "Still open").
+"Released 2026-11-30" below: where the Canadian runway data comes from,
+74f246ac, went out last; before it the CHASE footnote, 5c8a3f85, and
+DEPLOY's own retry of the chase airport list and the phone layout,
+74f3ab74). Next is the owner's pick from "Owner decisions open". One pass
+on the real phone is still owed before 12-08 (see "Not yet seen on the
+real phone" under "Still open").
 
 1. **DEPLOY day-level chance recalibrated — LIVE (ae4df0b4, reworked in
    a081c75f).** Day-level chance goes through hindcast-fitted maps
@@ -77,6 +78,72 @@ compared 18,495 values on the DEPLOY screens with the API responses and found
 no mismatch; the hourly rebuilds and the watchdog (22 ok lines) ran green.
 Not yet seen live: the 10:00Z day flip and a carried chance.
 
+**Released 2026-11-30 — where the Canadian runway data comes from**
+(owner's go 2026-11-30, "go ahead with the three wording fixes too"):
+**LIVE (74f246ac, deployed 19:22:41Z by run 46493028096; checked on the
+live site).**
+- Before: every airport page with a runway table said "From FAA NASR /
+  curated AIP Canada research", US or Canadian; chase.json `meta.source`
+  said "Canada curated from AIP Canada/CFS"; the About page (README.md)
+  said the chase filters come "from FAA NASR" and never named the Canadian
+  fields.
+- Three checker rounds then found the Canadian wording itself overclaimed,
+  including the words released the day before (5c8a3f85: "hand-picked",
+  "from CFS/CAP chart research") and two of my own drafts ("curated by
+  hand", "checked by verifier agents"). What the record shows (July 2026
+  session defb2cf2, research run wf_29c531b5-f09, 0a447d68, c44a4dbd;
+  each point re-read from the primary record):
+  - Chosen by a rule, not one by one: Travis asked for "along the border
+    including nova scotia and … high-ish fog"; the 40 foggiest Canadian
+    atlas fields with a reliable record south of 50°N, east of 67°W or at
+    150+ fog h/yr were taken (July atlas); CYUX, CYPX, CYQK dropped with
+    every end low. CYSP, CYLT, CYOA are out for low coverage.
+  - Researched by AI agents, mainly from CFS pages (FltPlan mirror), NAV
+    CANADA's LPV map (`approaches-with-lpv-minima.pdf`) and ILS
+    flight-inspection list; no Canada Air Pilot approach chart was read
+    (login-gated), so which end has LPV is mostly inferred: 70 ends carry
+    LPV, 54 of them with LPV setting the 250 ft tier; end-specific evidence
+    for at most 4.
+  - Verifiers checked every CAT II/III, ALSF and RVR claim (40 ends, all
+    with a verdict) and a few airports in full; 17 of the 37 airports have
+    no verdict at all (CYAZ CYBK CYBX CYEN CYGQ CYGV CYNA CYPD CYPQ CYQA
+    CYQI CYQZ CYRT CYRV CYXR CYXZ CYZS). Five ends researched "low" were
+    kept as "med" after a verifier corrected them (CYQY 06/18/24/36, CYSB
+    22).
+  - All 111 lengths are OurAirports' (`ca_chase_runways.json`).
+- Now, one set of facts on every surface: US airport pages "From FAA NASR
+  (approach lights, length, RVR, ILS category) and FAA CIFP (LPV)"; the 37
+  Canadian pages: chosen by fog hours, researched by AI agents mainly from
+  the CFS and NAV CANADA's LPV map and ILS list, LPV end mostly inferred,
+  lengths from OurAirports, low-confidence ends left out ("may not list
+  every runway end"), not authoritative (no checking claim: most had
+  none). `build_chase.SOURCE` = chase.json `meta.source` (the committed
+  file's one string set by hand to it; the 12-03 refresh writes the same).
+  README/About (selection rule stated; verifier scope stated), METHODOLOGY
+  (full rule, verifier scope, the 17), the board note, the methodology
+  panel and the curated badge's tooltip.
+- Checks before release: every test file (build_pages 39/39 incl. the note
+  on all 937 chase airports; build_chase incl. "the builder writes SOURCE";
+  test_start's note case); each new test fails on its mutant (old wording,
+  US/CA note swapped, "by hand" back, "every runway", a literal in meta,
+  the old board note and methodology text); tsc; regenerating chase.json
+  from the local 10-29 cycle gave the hand-set file byte for byte; scratch
+  build in Chromium and Firefox at 1280 and 375 px: the note, the
+  missing-list note, the methodology paragraph and 9 of 9 curated badges
+  near CYHZ exact, self-recovery at 60 s, 0 page errors, no overflow.
+- Live check (19:23–19:33Z): script `index-DIdCdwuD.js`, css and map
+  worker byte-identical to a scratch build of 74f246ac; the live
+  chase.json byte-identical to the commit (and to a fresh build from the
+  10-29 cycle). Chromium and Firefox at 1280x800 and 375x812: loaded note
+  and missing-list note exact in all four, none of the old words in the
+  panel; self-recovery at 60 s; methodology paragraph exact in all four;
+  10 of 10 curated badges on a CYHZ board carry the new tooltip; the
+  /methodology/ and /about/ bullets, the CYHZ and KSFO runway notes and
+  chase.json `meta.source` new; 0 page errors in 13 loads; no overflow at
+  375 px. curl sweep: all 37 Canadian airport pages carry the Canadian
+  note and 60 of 60 sampled US pages the US note, none with an old phrase.
+  The 19:25Z hourly tick (run 46494983680) ran green on 74f246ac.
+
 **Released 2026-11-29, later — the CHASE footnote** (owner's go
 2026-11-29, "go ahead with the CHASE footnote fix"): **LIVE (5c8a3f85,
 deployed 21:20:58Z by run 46310919672; checked on the live site).**
@@ -99,7 +166,9 @@ deployed 21:20:58Z by run 46310919672; checked on the live site).**
   charts, and the set is hand-picked: 37 of the atlas's 178 Canadian
   airports (border belt, Maritimes, the foggiest; CYYZ, CYVR, CYUL are not
   on it). The note, the methodology panel, the "curated" badge's tooltip
-  and METHODOLOGY.md now say so.
+  and METHODOLOGY.md now say so. (Corrected 2026-11-30, see above: not
+  hand-picked but chosen by a fog-hours rule; no CAP approach chart was
+  read; AI agents did the research.)
 - Checks before release: 31 test cases (the new one fails on e72d5f9c;
   five mutants each fail it, including the two that had passed the first
   version of the case: the date gap and a methodology line reworded to
@@ -281,13 +350,9 @@ watchdog and the 23:25Z tick ran green on a2b93a73.
 Still open, known:
 - Left as low by the CHASE footnote checkers (2026-11-29; all older than
   that fix, none built):
-  - Every airport page says "From FAA NASR / curated AIP Canada research"
-    under its runway list (`forecast/build_pages.py` ~895), US or Canadian,
-    and a Canadian field's runway lengths are OurAirports'. Public-page
-    wording: owner's go.
-  - README.md (the public /about/ page) says the chase filters are "from
-    FAA NASR" and does not mention the curated Canadian fields (an
-    omission, not a false line).
+  - (Fixed 2026-11-30 in 74f246ac: the airport pages' "From FAA NASR /
+    curated AIP Canada research", README's "from FAA NASR", and
+    chase.json `meta.source`.)
   - With a panel open, the "methodology & caveats" link sits under it
     (z-index 5 under 10): close the panel first.
   - A failed chase.json load is asked for twice ~340 ms apart (the LED
@@ -295,15 +360,34 @@ Still open, known:
   - chase.json carries no confidence per Canadian end; the badge cannot
     show high or medium (the words say "high- and medium-confidence ends
     only", which is what the build keeps).
-  - The public chase.json still says `meta.source` "FAA NASR + CIFP via
-    APRA; Canada curated from AIP Canada/CFS" (`build_chase.py` ~1091),
-    without OurAirports for the Canadian lengths. The app does not show
-    it; data files are read by AI readers. A string change would reach
-    the live file only at the next reference run.
   - Firefox (headless) at 375 px: the full-screen panel looks
     see-through (top bar and timeline show behind its text; Chromium is
     opaque; maybe headless rendering of backdrop-filter), and the cruise
     speed box's spinner covers its last digit ("25" of 250).
+- Found by the 2026-11-30 source-wording checkers (older than that fix,
+  none built; public-page wording is the owner's go):
+  - Every airport page's footer ends "Sources: … · FAA NASR."
+    (`build_pages.py` ~997), the 37 Canadian pages too (where FAA NASR
+    supplies nothing and NAV CANADA research and OurAirports go unnamed)
+    and every non-US page.
+  - US pages credit LPV to "FAA NASR" in the Approaches fact and the
+    capability sentence ("… LPV · FAA NASR"; 546 chase pages); LPV comes
+    from CIFP (`data/us_lpv.csv`), and the new runway note says so. The
+    label belongs after the ILS category only.
+  - README/About: "3,394 airports" (3,497), "https://fog-atlas.pages.dev"
+    (fogatlas.org), "(2016–2025)"; "CAT II/III capability: FAA CIFP for US
+    airports" (it is the NASR ILS table); the "METHODOLOGY.md" link is
+    relative and 404s on /about/ (should go to /methodology/).
+  - **KPBI is not on the board**: NASR now files Palm Beach as DJT (site
+    03555., "PRESIDENT DONALD J TRUMP INTL"); the join keys on the atlas's
+    KPBI. An alias in `build_chase.py` before the US filter would bring
+    it back.
+  - 19 curated Canadian pages say "Approaches: CAT I ILS · assumed" while
+    their runway table lists no ILS on any end.
+  - The 17 Canadian airports with no verifier verdict, and the LPV ends
+    whose end is inferred (54 ends where LPV sets the 250 ft tier), are
+    shown like any other curated end; a verify pass, or showing an
+    inferred LPV as airport-level, would make the board say less.
 - Left as low by the 74f3ab74 checkers:
   - When the list of chase airports arrives late, the planner draws its
     bases but does not move the map to them (on a phone, × then shows the
@@ -453,6 +537,11 @@ Still open, known:
 - `refresh_cat_nasr` must move to the FAA CSV tables before 2027-03-03.
 
 Owner decisions open:
+- 74f246ac's words: the site now says on its pages that **AI agents**
+  researched the Canadian runway data (METHODOLOGY already said
+  "agent-researched" for the international CAT I floors), that the LPV end
+  is mostly inferred, and (METHODOLOGY) that 17 of the 37 airports had
+  nothing re-checked. Keep, or reword.
 - 74f3ab74's choices, each to accept or change: the planner's line "This
   page keeps trying by itself" (no interval named); when the list arrives
   late the planner does not move the map to its bases (one line to frame
