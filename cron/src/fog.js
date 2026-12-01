@@ -51,6 +51,15 @@ export const TEST_KEY = "alerts:test";   // written by the owner to ask for one 
 export const MAX_BOARD_IDS = 160;
 const ICAO = /^[A-Z0-9]{4}$/;
 const AWC = "https://aviationweather.gov/api/data/metar";
+// Palm Beach: the board (make_board.mjs writes atlas ids), the state and every
+// alert say KPBI; AWC answers for the field only as KDJT, the FAA's new id,
+// and asked for KPBI returns nothing (checked 2026-12-01). A copy of
+// app/src/renamed_ids.json (atlas id -> the id AWC files it under);
+// test_alerts.mjs holds it to that file. Used only on the wire, in
+// fetchReports: asked for by the AWC id, filed under the board's id at once.
+export const AWC_ID = Object.freeze({ KPBI: "KDJT" });
+const ASK_AS = new Map(Object.entries(AWC_ID));
+const BOARD_ID_OF = new Map(Object.entries(AWC_ID).map(([board, awc]) => [awc, board]));
 // aviationweather.gov/data/api: "Set a custom user agent to prevent automated
 // filtering inadvertently blocking valid traffic."
 const UA = "fogatlas-cron (Cloudflare Worker; https://fogatlas.org)";
@@ -194,7 +203,9 @@ async function fetchReports(ids) {
   const byId = new Map();
   const want = new Set(ids);
   let badRows = 0, rows = 0;
-  for (const chunk of chunkIds(ids, METAR_CHUNK)) {
+  // Palm Beach is asked for as KDJT (AWC_ID above)
+  const ask = [...new Set(ids.map((id) => ASK_AS.get(id) ?? id))];
+  for (const chunk of chunkIds(ask, METAR_CHUNK)) {
     let res;
     try {
       res = await fetch(`${AWC}?ids=${chunk.join(",")}&format=json`, {
@@ -223,9 +234,14 @@ async function fetchReports(ids) {
     for (const o of arr) {
       if (!o || typeof o.icaoId !== "string" || typeof o.obsTime !== "number") { badRows++; continue; }
       rows++;
-      if (!want.has(o.icaoId)) continue;
-      const have = byId.get(o.icaoId);
-      if (!have || o.obsTime > have.obsTime) byId.set(o.icaoId, o);
+      // ... and its KDJT report is filed under KPBI at once (AWC_ID above). A
+      // hand-written board that lists KDJT itself keeps the id it was given;
+      // one that lists both files the report under each.
+      for (const id of [o.icaoId, BOARD_ID_OF.get(o.icaoId)]) {
+        if (!id || !want.has(id)) continue;
+        const have = byId.get(id);
+        if (!have || o.obsTime > have.obsTime) byId.set(id, o);
+      }
     }
   }
   // the "renamed field" case: reading such rows by guesswork would be a guess

@@ -23,6 +23,8 @@
 // Pure module: no DOM, no fetch, no clock of its own (callers pass `now`), and
 // only erasable TypeScript, so `node app/test/test_feed.mjs` imports it as is.
 
+import { atlasIdOf } from "./renamed.ts";
+
 export interface LiveOb {
   obsMs: number; vis: number | null; ceil: number | null;
   rvr: string | null; rvrFt: number | null; wx: string | null;
@@ -224,6 +226,7 @@ export function readFeed(status: number, text: string, expectIds: readonly strin
   const cols = res.cols;
 
   const obs = new Map<string, LiveOb>();
+  const seen = new Set<string>(); // station ids as the file names them
   let rows = 0, badRows = 0, badWidth = 0, anyTime = false;
   for (let k = first + 1; k < lines.length; k++) {
     let line = lines[k];
@@ -231,10 +234,18 @@ export function readFeed(status: number, text: string, expectIds: readonly strin
     if (line.trim() === "") continue;
     const f = splitCsvLine(line);
     if (f.length !== cols.width) { badRows++; badWidth ||= f.length; continue; }
-    const icao = f[cols.id].trim();
-    if (!icao) { badRows++; continue; }
+    const station = f[cols.id].trim();
+    if (!station) { badRows++; continue; }
     rows++;
-    if (obs.has(icao)) continue; // the cache lists the newest report first per station
+    if (seen.has(station)) continue; // the cache lists the newest report first per station
+    seen.add(station);
+    // Palm Beach (2026-12-01): AWC files the field as KDJT; the atlas, chase.json
+    // and every map key use KPBI. The reports are kept under the atlas id
+    // (app/src/renamed.ts; the table is renamed_ids.json). Until then the NOW
+    // layer found no report for KPBI at all (and KPBI was not on the CHASE
+    // board, which it joined the same day). Should the file ever carry
+    // both ids, the newer report of the two is kept (below).
+    const icao = atlasIdOf(station);
     const visRaw = f[cols.vis];
     const vis0 = visRaw ? (visRaw.includes("+") ? 10 : parseFloat(visRaw)) : null;
     const vis = vis0 != null && !Number.isNaN(vis0) ? vis0 : null;
@@ -256,8 +267,11 @@ export function readFeed(status: number, text: string, expectIds: readonly strin
     // no usable time (obsMs 0), which every reader already treats as not current.
     const stamp = Date.parse(f[cols.time]) || 0;
     if (stamp) anyTime = true;
+    const obsMs = stamp > now + FUTURE_SLACK_MS ? 0 : stamp;
+    // a report already kept under this id came from the airport's other id: the newer one stays
+    if ((obs.get(icao)?.obsMs ?? -1) >= obsMs) continue;
     obs.set(icao, {
-      obsMs: stamp > now + FUTURE_SLACK_MS ? 0 : stamp,
+      obsMs,
       vis, ceil, rvr, rvrFt,
       // upstream text goes into the panel as HTML: keep only what a METAR weather group can contain
       wx: f[cols.wx].replace(/[^A-Za-z0-9+\- ]/g, "").slice(0, 40) || null,

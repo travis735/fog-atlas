@@ -36,6 +36,7 @@ import openpyxl
 import xlrd
 
 from build_chase import apt_layout, parse_apt, parse_lpv
+from renamed import atlas_id
 
 HERE = Path(__file__).parent
 DATA = HERE / "data"
@@ -200,7 +201,14 @@ def refresh_cat_nasr() -> str:
         if line[0:4] != "ILS1":
             continue
         cat = line[172:181].strip()
-        icao = site_icao.get(line[4:15].strip())
+        # NASR's id, mapped to the atlas id BEFORE the membership test, and the
+        # row written under it: build_airport_list.py merges this file by atlas
+        # id. Palm Beach is KDJT in NASR and KPBI in the atlas and the fetch
+        # list, so from the 2026-08-15 refresh until 2026-12-01 its row was
+        # dropped here and KPBI read "CATI, assumed" (ILS "no" in airports.json).
+        # Table: app/src/renamed_ids.json. us_ils_levels.csv and us_lpv.csv
+        # above keep the FAA's ids; export_aggregates.py translates for them.
+        icao = atlas_id(site_icao.get(line[4:15].strip()))
         if not cat or not icao or icao not in us:
             continue
         c = "CATIII" if cat.startswith("III") else "CATII" if cat.startswith("II") else "CATI"

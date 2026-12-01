@@ -770,6 +770,90 @@ def test_every_chase_airport_gets_the_note_its_own_ends_call_for():
     assert n_ca == doc["meta"]["ca"] > 0, (n_ca, doc["meta"])
 
 
+# ------------------------------- Palm Beach: KPBI in the atlas, KDJT outside
+
+# AWC files Palm Beach as KDJT only (the FAA renamed the field in 2026; asked
+# for KPBI it answers nothing), so until 2026-12-01 /fog/kpbi/ had no TAF and
+# no report. The table is app/src/renamed_ids.json. These records are cut-down
+# stand-ins in AWC's shape, served by a stub, never fetched.
+KDJT_METAR = {"icaoId": "KDJT", "obsTime": int(Z(24, 21, 53).timestamp()),
+              "rawOb": "METAR KDJT 242153Z 05008KT 10SM SCT031 BKN110 26/19 A2998 RMK AO2 SLP151 T02560189 $"}
+KSFO_METAR = {"icaoId": "KSFO", "obsTime": int(Z(24, 21, 56).timestamp()),
+              "rawOb": "METAR KSFO 242156Z 07004KT 10SM SCT033 BKN200 14/10 A3009 RMK AO2 SLP188 T01440100"}
+
+
+@contextmanager
+def awc_answers(records):
+    """bp's urlopen answers every request with these records; the URLs asked are collected."""
+    asked = []
+
+    def urlopen(req, timeout=0):
+        asked.append(req.full_url)
+        return io.BytesIO(json.dumps(records).encode())
+    old = bp.urllib.request.urlopen
+    bp.urllib.request.urlopen = urlopen
+    try:
+        with redirect_stdout(io.StringIO()):
+            yield asked
+    finally:
+        bp.urllib.request.urlopen = old
+
+
+def test_awc_is_asked_for_kdjt_and_the_answer_is_filed_under_kpbi():
+    with awc_answers([KDJT_METAR, KSFO_METAR]) as asked:
+        obs = bp.awc_batch("metar", ["KSFO", "KPBI"])
+    assert asked == [f"{bp.AWC}/metar?ids=KDJT,KSFO&format=json"], asked
+    assert sorted(obs) == ["KPBI", "KSFO"], sorted(obs)
+    assert obs["KPBI"] == KDJT_METAR, "the record itself is AWC's, unchanged"
+    # TAFs: the same, and mostRecent still picks between KDJT's records
+    old_taf = dict(taf(Z(19, 4, 40), Z(19, 5), Z(20, 5), [], icao="KDJT"), mostRecent=0)
+    new_taf = dict(taf(Z(19, 10, 40), Z(19, 12), Z(20, 12), [], icao="KDJT"), mostRecent=1)
+    with awc_answers([old_taf, new_taf]) as asked:
+        tafs = bp.awc_batch("taf", ["KPBI"])
+    assert asked == [f"{bp.AWC}/taf?ids=KDJT&format=json"] and list(tafs) == ["KPBI"], (asked, tafs)
+    assert tafs["KPBI"] == new_taf
+
+
+def test_the_last_good_cache_is_keyed_by_the_atlas_id():
+    with tempfile.TemporaryDirectory() as tmp:
+        cache = Path(tmp) / "out" / "awc_cache.json"
+        with awc_answers([KDJT_METAR]):
+            obs = bp.awc_batch("metar", ["KPBI"])
+        with temp_constant("AWC_CACHE", cache), redirect_stdout(io.StringIO()):
+            bp.awc_with_last_good({}, obs, Z(24, 22, 24))
+            assert list(json.loads(cache.read_text())["metar"]) == ["KPBI"]
+            _, again = bp.awc_with_last_good({}, {}, Z(24, 23, 24))   # AWC down an hour later
+        assert list(again) == ["KPBI"], again
+
+
+def _redirects(iata, covered, atlas, by_size=None):
+    """write_404_and_redirects into a temp directory: (_redirects lines, 404.html)."""
+    with tempfile.TemporaryDirectory() as tmp, temp_constant("APP_PUB", Path(tmp)), redirect_stdout(io.StringIO()):
+        bp.write_404_and_redirects(iata, covered, atlas, set(), by_size=by_size)
+        return (Path(tmp) / "_redirects").read_text().splitlines(), (Path(tmp) / "404.html").read_text()
+
+
+RENAMED_LINES = ["/fog/kdjt /fog/kpbi/ 301", "/fog/kdjt/ /fog/kpbi/ 301",
+                 "/fog/djt /fog/kpbi/ 301", "/fog/djt/ /fog/kpbi/ 301"]
+
+
+def test_kdjt_and_djt_redirect_to_the_palm_beach_page_first_in_the_file():
+    lines, page = _redirects({"KPBI": "PBI", "KSFO": "SFO"}, {"KPBI", "KSFO"}, {"KPBI", "KSFO"})
+    assert lines[:4] == RENAMED_LINES, lines
+    assert "/fog/pbi /fog/kpbi/ 301" in lines and "/fog/sfo /fog/ksfo/ 301" in lines
+    M = json.loads(re.search(r"var M = (\{.*?\});", page).group(1))
+    assert M["djt"] == M["kdjt"] == M["pbi"] == "kpbi", M
+    assert "{3,4}" in page, "the 404 page's match must take kdjt's four characters"
+    # a full file is cut at the cap from the END: Palm Beach's lines stay
+    many = {f"K{n:03d}": f"Q{n:02d}" for n in range(1000)}
+    lines, _ = _redirects(dict(many, KPBI="PBI"), set(many) | {"KPBI"}, set(many) | {"KPBI"},
+                          by_size={i: "large" for i in many})
+    assert len(lines) == 1990 and lines[:4] == RENAMED_LINES, (len(lines), lines[:4])
+    # no Palm Beach page, no redirect to one
+    lines, page = _redirects({"KSFO": "SFO"}, {"KSFO"}, {"KSFO"})
+    assert not any("kpbi" in ln for ln in lines) and '"djt"' not in page, lines
+
+
 # ------------------------------------------------------------------ runner
 
 def main() -> int:
@@ -785,6 +869,20 @@ def main() -> int:
             traceback.print_exc()
     print(f"{len(tests) - failed}/{len(tests)} passed")
     return 1 if failed else 0
+
+
+def test_a_renamed_airport_says_what_the_faa_and_noaa_file_it_as():
+    """Palm Beach: KPBI here, KDJT in its TAF and METAR text. The page, its
+    data.json and its /fog/index.json row name both; no other airport changes."""
+    html, data = bp.page(airport("KPBI"), None, False, {}, None, _ATLAS["window"], {}, BUILT)
+    assert '<dt>Filed as</dt><dd data-fact="filedAs">KDJT (FAA identifier DJT): the FAA and NOAA now file this airport ' \
+           'under that identifier, and its TAF and METAR are quoted as filed</dd>' in html, html[:400]
+    assert data["icao"] == "KPBI" and data["filedAs"] == {"icao": "KDJT", "faa": "DJT"}
+    assert bp.filed_as("KPBI") == {"filedAs": {"icao": "KDJT", "faa": "DJT"}}
+    html, data = bp.page(airport("KSFO"), None, False, {}, None, _ATLAS["window"], {}, BUILT)
+    assert "Filed as" not in html and "filedAs" not in data and bp.filed_as("KSFO") == {}
+    src = Path(bp.__file__).read_text()
+    assert src.count("**filed_as(icao)") == 2, "data.json and the /fog/index.json row both carry filedAs"
 
 
 if __name__ == "__main__":

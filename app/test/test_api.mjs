@@ -9,7 +9,9 @@
 import assert from "node:assert/strict";
 import { gzipSync } from "node:zlib";
 import { onRequestGet as now } from "../functions/api/now.ts";
-import { onRequestGet as metar } from "../functions/api/metar.ts";
+// METAR_MODULE=<path> swaps the /api/metar under test: how the Palm Beach
+// cases were shown to FAIL on metar.ts as it was before 2026-12-01
+const { onRequestGet: metar } = await import(process.env.METAR_MODULE ?? "../functions/api/metar.ts");
 
 const realFetch = globalThis.fetch;
 let calls = [];
@@ -99,6 +101,80 @@ const tests = {
     r = await metar(get("/api/metar?ids=KSFO,KOAK"));
     assert.equal(r.status, 502);
     assert.equal(r.headers.get("cache-control"), "no-store");
+  },
+
+  // Palm Beach, 2026-12-01: KPBI on this site, KDJT at AWC, which answers
+  // nothing for KPBI (app/src/renamed_ids.json). Every caller of /api/metar
+  // (the airport panel, the CHASE warm-start, the /fog/ page script, AI
+  // readers) asks for KPBI and filters or keys the answer by icaoId.
+  async "/api/metar: KPBI goes upstream as KDJT and comes back as KPBI, with the report text as AWC wrote it"() {
+    const RAW = "METAR KDJT 242153Z 05008KT 10SM SCT031 BKN110 26/19 A2998 RMK AO2 SLP151 T02560189 $";
+    const reply = [{ icaoId: "KDJT", obsTime: 1795643580, visib: "10+", rawOb: RAW, name: "West Palm Beach/Palm Beach Intl, FL, US" },
+      { icaoId: "KDJT", obsTime: 1795640000, visib: 9, rawOb: RAW.replace("242153Z", "242053Z") }];
+    upstream(() => new Response(JSON.stringify(reply), { status: 200 }));
+    const r = await metar(get("/api/metar?ids=KPBI&hours=3"));
+    assert.equal(calls[0].url, "https://aviationweather.gov/api/data/metar?ids=KDJT&hours=3&format=json");
+    assert.equal(r.status, 200);
+    assert.equal(r.headers.get("cache-control"), "public, max-age=120");
+    assert.equal(r.headers.get("content-type"), "application/json");
+    const got = await r.json();
+    assert.deepEqual(got.map((o) => o.icaoId), ["KPBI", "KPBI"]);
+    assert.equal(got[0].rawOb, RAW, "the report itself is not rewritten");
+    assert.deepEqual(got.map(({ icaoId, ...o }) => o), reply.map(({ icaoId, ...o }) => o), "only icaoId changes");
+    // what main.ts's airport panel keeps: o.icaoId === "KPBI"
+    assert.equal(got.filter((o) => o?.icaoId === "KPBI").length, 2);
+  },
+  async "/api/metar: KPBI in a list with other airports; KPBI and KDJT together are one upstream id"() {
+    upstream(() => new Response(JSON.stringify([{ icaoId: "KSFO", rawOb: "METAR KSFO" }, { icaoId: "KDJT", rawOb: "METAR KDJT" }]), { status: 200 }));
+    const r = await metar(get("/api/metar?ids=KSFO,KPBI&hours=3"));
+    assert.equal(calls[0].url, "https://aviationweather.gov/api/data/metar?ids=KSFO,KDJT&hours=3&format=json");
+    assert.deepEqual(await r.json(), [{ icaoId: "KSFO", rawOb: "METAR KSFO" }, { icaoId: "KPBI", rawOb: "METAR KDJT" }]);
+    upstream(() => new Response(JSON.stringify([{ icaoId: "KDJT", rawOb: "METAR KDJT" }, { icaoId: "KSFO", rawOb: "METAR KSFO" }]), { status: 200 }));
+    const both = await metar(get("/api/metar?ids=KPBI,KDJT,KSFO"));
+    assert.equal(calls[0].url, "https://aviationweather.gov/api/data/metar?ids=KDJT,KSFO&hours=1&format=json");
+    // asked for under both ids, the one report answers each id asked (a caller
+    // filtering by icaoId finds it under KDJT and under KPBI)
+    assert.deepEqual(await both.json(), [{ icaoId: "KDJT", rawOb: "METAR KDJT" }, { icaoId: "KPBI", rawOb: "METAR KDJT" },
+      { icaoId: "KSFO", rawOb: "METAR KSFO" }]);
+    // the cap counts the ids that go upstream: 49 others + KPBI + KDJT is 50 there
+    const others = (n) => Array.from({ length: n }, (_, i) => `K${String(i).padStart(3, "0")}`);
+    upstream(() => new Response("[]", { status: 200 }));
+    assert.equal((await metar(get(`/api/metar?ids=${[...others(49), "KPBI", "KDJT"].join(",")}`))).status, 200);
+    assert.equal(new URL(calls[0].url).searchParams.get("ids").split(",").length, 50);
+    const over = await metar(get(`/api/metar?ids=${[...others(50), "KPBI"].join(",")}`));
+    assert.equal(over.status, 400);
+    assert.equal(await over.text(), "too many ids (max 50)");
+    assert.equal(calls.length, 1, "a refused request must not reach AWC");
+  },
+  async "/api/metar: for KPBI, no report (204), an upstream error and a body that is not JSON pass on as they came"() {
+    upstream(() => new Response(null, { status: 204 }));
+    let r = await metar(get("/api/metar?ids=KPBI&hours=3"));
+    assert.equal(r.status, 204);
+    assert.equal(await r.text(), "");
+    for (const status of [500, 504]) {
+      upstream(() => new Response("upstream timeout", { status }));
+      r = await metar(get("/api/metar?ids=KPBI"));
+      assert.equal(r.status, status);
+      assert.equal(r.headers.get("cache-control"), "no-store");
+      assert.equal(await r.text(), "upstream timeout");
+    }
+    upstream(() => new Response("<html>maintenance</html>", { status: 200 }));
+    r = await metar(get("/api/metar?ids=KPBI"));
+    assert.deepEqual([r.status, await r.text()], [200, "<html>maintenance</html>"]);
+    upstream(new TypeError("fetch failed"));
+    r = await metar(get("/api/metar?ids=KPBI"));
+    assert.deepEqual([r.status, r.headers.get("cache-control")], [502, "no-store"]);
+  },
+  async "/api/metar: a request with no renamed airport in it is passed through byte for byte"() {
+    // KDJT asked for by its own id is not rewritten: the caller asked for KDJT
+    const body = '[ {"icaoId": "KDJT",  "rawOb": "METAR KDJT"} ]\n';
+    upstream(() => new Response(body, { status: 200 }));
+    let r = await metar(get("/api/metar?ids=KDJT"));
+    assert.equal(calls[0].url, "https://aviationweather.gov/api/data/metar?ids=KDJT&hours=1&format=json");
+    assert.equal(await r.text(), body);
+    upstream(() => new Response(body.replaceAll("KDJT", "KSFO"), { status: 200 }));
+    r = await metar(get("/api/metar?ids=KSFO,KOAK"));
+    assert.equal(await r.text(), body.replaceAll("KDJT", "KSFO"));
   },
 };
 

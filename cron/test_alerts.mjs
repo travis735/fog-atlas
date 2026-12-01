@@ -1187,6 +1187,41 @@ const tests = {
     net({ [AWC]: awc(skyOf(["KAAX"]), t + 5 * MIN) });
     assert.equal(await fire(FOG_CRON, env, t + 5 * MIN), "blind");
   },
+  async "fog: Palm Beach is asked for as KDJT, the only id AWC answers for, and stays KPBI on the board, in the state and in the alert"() {
+    // make_board.mjs writes atlas ids (chase.json says KPBI); AWC files the
+    // field only as KDJT (app/src/renamed_ids.json). This sky, like AWC,
+    // answers for KDJT and never for KPBI.
+    const ids = ["KAAX", "KPBI", "KABX"];
+    const kv = fakeKV({ "alerts:board": boardJson(ids, { eteMin: { KPBI: 20 } }) });
+    const env = { ...ENV, ...PUSH, FOGCAST: kv };
+    const sky = (special = {}) => skyOf(["KAAX", "KDJT", "KABX"], special);
+    const asked = (calls) => calls.to(AWC).map((c) => new URL(c.url).searchParams.get("ids"));
+    let calls = net({ [AWC]: awc(sky(), T0) });
+    assert.equal(await fire(FOG_CRON, env, T0), "ok");
+    assert.deepEqual(asked(calls), ["KAAX,KDJT,KABX"]);
+    assert.deepEqual(kv.json("alerts:state").st, { KAAX: "c", KPBI: "c", KABX: "c" });
+    assert.equal(kv.json("alerts:state").cur, 3);
+    const t1 = T0 + 5 * MIN;
+    calls = net({ [AWC]: awc(sky({ KDJT: FOG }), t1), [PO]: [PUSH_OK] });
+    assert.equal(await fire(FOG_CRON, env, t1), "ok");
+    const push = calls.pushes();
+    assert.equal(push.length, 1);
+    assert.equal(push[0].title, "KPBI below CAT I");
+    assert.equal(push[0].message, "KPBI 02:55Z: 0.25 SM, ceiling 100 ft, R29R/1200 FT, FG. ETE 0:20.");
+    assert.deepEqual(kv.json("alerts:state").st, { KAAX: "c", KPBI: "f", KABX: "c" });
+    // a hand-written board that lists KDJT itself is asked for it once and keeps that id
+    const kv2 = fakeKV({ "alerts:board": boardJson(["KAAX", "KDJT"]) });
+    calls = net({ [AWC]: awc(sky(), T0) });
+    assert.equal(await fire(FOG_CRON, { ...ENV, ...PUSH, FOGCAST: kv2 }, T0), "ok");
+    assert.deepEqual(asked(calls), ["KAAX,KDJT"]);
+    assert.deepEqual(kv2.json("alerts:state").st, { KAAX: "c", KDJT: "c" });
+    // one that lists both asks AWC once and files the one report under each id
+    const kv3 = fakeKV({ "alerts:board": boardJson(["KAAX", "KPBI", "KDJT"]) });
+    calls = net({ [AWC]: awc(sky(), T0) });
+    assert.equal(await fire(FOG_CRON, { ...ENV, ...PUSH, FOGCAST: kv3 }, T0), "ok");
+    assert.deepEqual(asked(calls), ["KAAX,KDJT"]);
+    assert.deepEqual(kv3.json("alerts:state").st, { KAAX: "c", KPBI: "c", KDJT: "c" });
+  },
   async "fog: more fields than fit are counted, and the message stays inside Pushover's limit"() {
     const ids = BOARD_IDS(120);
     const kv = fakeKV({ "alerts:board": boardJson(ids) });
@@ -1350,6 +1385,12 @@ const tests = {
     const theirs = repo("app/src/feed.ts").match(/const RVR_RE = (\/.+\/g);/)[1];
     const ours = src.match(/const RVR_RE = (\/.+\/g);/)[1];
     assert.equal(ours, theirs, "RVR_RE in cron/src/fog.js has drifted from app/src/feed.ts");
+  },
+  async "rule: the Worker's copy of the renamed-airport table (Palm Beach, KPBI -> KDJT) is app/src/renamed_ids.json"() {
+    const table = JSON.parse(repo("app/src/renamed_ids.json")).airports;
+    assert.ok(fog.AWC_ID, "fog.js exports AWC_ID");
+    assert.deepEqual({ ...fog.AWC_ID }, Object.fromEntries(Object.entries(table).map(([atlas, r]) => [atlas, r.icao])),
+      "AWC_ID in cron/src/fog.js has drifted from app/src/renamed_ids.json");
   },
 
   // ---------------- configuration ----------------
@@ -1516,7 +1557,10 @@ const tests = {
     // Board sizes the readiness review measured on the live site on 2026-11-24
     // (default filters, 250 kt, 2 h). They belong to that day's airport data:
     // after a NASR refresh they may move, and the comparison is skipped.
-    const measured = [["KSEA", {}, 47], ["KSFO", {}, 52], ["KDEN", {}, 87], ["KORD", {}, 165], ["KORD", { maxEteH: 4 }, 422]];
+    // KORD at 4 h measured 422 that day; it is 423 on the same cycle since
+    // 2026-12-01, when Palm Beach (KPBI, 996 nm from KORD) joined chase.json
+    // through the id alias (the FAA files it as KDJT, app/src/renamed_ids.json).
+    const measured = [["KSEA", {}, 47], ["KSFO", {}, 52], ["KDEN", {}, 87], ["KORD", {}, 165], ["KORD", { maxEteH: 4 }, 423]];
     if (chaseFile.meta?.nasr_file === "28DaySubscription_Effective_2026-10-29.zip") {
       for (const [base, prefs, size] of measured) assert.equal(n(base, prefs), size, base);
     } else {
@@ -1562,6 +1606,21 @@ const tests = {
     assert.ok(!/writeFile|appendFile|createWriteStream/.test(readFileSync(script, "utf8")), "the helper writes no file");
     const ignore = readFileSync(new URL("./.gitignore", import.meta.url), "utf8");
     for (const pattern of ["*board*.json", ".dev.vars"]) assert.ok(ignore.split("\n").includes(pattern), `cron/.gitignore lists ${pattern}`);
+  },
+  async "helper: Palm Beach typed as KDJT or DJT, its FAA and AWC ids, is the atlas's KPBI"() {
+    const script = fileURLToPath(new URL("./make_board.mjs", import.meta.url));
+    const run = (base) => spawnSync(process.execPath, [script, "--base", base], { encoding: "utf8" });
+    const own = run("KPBI");
+    assert.equal(own.status, 0, own.stderr);
+    const want = JSON.parse(own.stdout);
+    assert.ok(want.ids.length > 0 && !want.ids.includes("KPBI"));
+    for (const typed of ["KDJT", "DJT", "kdjt"]) {
+      const r = run(typed);
+      assert.equal(r.status, 0, `${typed}: ${r.stderr}`);
+      const got = JSON.parse(r.stdout);
+      assert.deepEqual([got.ids, got.eteMin], [want.ids, want.eteMin], typed);
+      assert.match(r.stderr, / nm of KPBI at 250 kt /, typed);
+    }
   },
 
   // ---------------- cost ----------------

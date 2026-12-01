@@ -1703,6 +1703,66 @@ const tests = {
     for (const p of [page, own]) assert.deepEqual([p.pageErrors, p.errors], [[], []]);
   },
 
+  // Palm Beach, 2026-12-01: KPBI on this site, and KDJT (FAA id DJT, "PRESIDENT DONALD J TRUMP INTL") in FAA NASR
+  // and CIFP and in the METARs and TAFs a pilot reads today (app/src/renamed_ids.json). Typing KDJT in either search found
+  // nothing, and fogatlas.org/#KDJT opened nothing.
+  async "Palm Beach: KDJT, DJT and the FAA name find KPBI in the search box and the base picker; #KDJT and #DJT open KPBI"() {
+    // KXYZ has more fog hours and "DJT" in its name: an exact match of Palm Beach's other id still comes first
+    const xyz = { ...airport("KXYZ", "Djt Memorial", 27.0, -80.5), efvsHoursPerYear: 900 };
+    const airports = { ...AIRPORTS, airports: [...AIRPORTS.airports, airport("KPBI", "Palm Beach International Airport", 26.68, -80.1), xyz] };
+    const answers = { "/data/detail/KPBI.json": () => json(DETAIL) };
+    const page = await startPage({ list: "ok", airports, answers });
+    const rows = () => [...page.$("#search-results").innerHTML.matchAll(/data-icao="(\w+)">\s*<b>([^<]*)<\/b>/g)].map((m) => [m[1], m[2]]);
+    for (const typed of ["KDJT", "kdjt", "djt", "trump", "president donald"]) {
+      await page.type(typed);
+      assert.equal(page.$("#search-results").hidden, false, typed);
+      assert.deepEqual(rows()[0], ["KPBI", "KPBI (KDJT)"], `${typed}: ${JSON.stringify(rows())}`);
+    }
+    await page.type("djt");
+    assert.deepEqual(rows(), [["KPBI", "KPBI (KDJT)"], ["KXYZ", "KXYZ"]], "an exact match of the other id does not rank like an exact ICAO match");
+    // found by its own id or name: no note
+    for (const typed of ["kpbi", "palm beach"]) {
+      await page.type(typed);
+      assert.deepEqual(rows(), [["KPBI", "KPBI"]], typed);
+    }
+    // a tap on the row opens the atlas airport
+    await page.type("kdjt");
+    page.$("#search-results").fire("click", { target: { closest: () => ({ dataset: { icao: "KPBI" } }) } });
+    await settle();
+    assert.match(page.panel(), /KPBI .*Palm Beach International Airport/);
+    assert.equal(page.location.hash, "#KPBI");
+
+    // the CHASE base picker (no base saved): same rows; the row's data-icao is what is saved
+    const board = await startPage({ base: null, list: "ok", airports, answers });
+    await board.tap("#chase-btn");
+    const content = board.$("#panel-content");
+    const input = content.querySelector("#chase-base-input");
+    assert.ok(input, "no base field on the board");
+    for (const typed of ["KDJT", "djt", "trump"]) {
+      input.value = typed;
+      input.fire("input");
+      await settle();
+      const res = content.querySelector("#chase-base-results");
+      assert.equal(res.hidden, false, typed);
+      assert.match(res.innerHTML, /^\s*<div class="search-row" data-icao="KPBI"><b>KPBI \(KDJT\)<\/b>/, `${typed}: ${res.innerHTML}`);
+    }
+
+    // the address, in any case: the airport opens under its atlas id, and the address says so
+    for (const hash of ["#KDJT", "#djt"]) {
+      const air = await startPage({ hash, list: "ok", airports, answers });
+      assert.match(air.panel(), /KPBI .*Palm Beach International Airport/, hash);
+      assert.equal(air.location.hash, "#KPBI", hash);
+      assert.deepEqual([air.count("/data/detail/KPBI.json"), air.count("/data/detail/KDJT.json"), air.count("/data/detail/DJT.json")], [1, 0, 0], hash);
+      assert.deepEqual([air.pageErrors, air.errors], [[], []], hash);
+    }
+    // before the list is in, the waiting panel already names the atlas id
+    const early = await startPage({ hash: "#KDJT", airports, answers });
+    assert.match(early.panel(), /KPBI .*Loading the airport list…/);
+    await early.answerList(json(airports));
+    assert.match(early.panel(), /KPBI .*Palm Beach International Airport/);
+    for (const p of [page, board, early]) assert.deepEqual([p.pageErrors, p.errors], [[], []]);
+  },
+
   // On a phone the × now stays on screen while the panel scrolls (style.css). A board closed 500 px down left the
   // planner opened after it 500 px down (measured in Chromium at 375x812, 2026-11-28).
   async "the × closes the panel at its top: the next panel opens at its top"() {

@@ -26,6 +26,7 @@ import {
   type ChaseEnd, type LedChoice, type LedBlock, type LedTag,
 } from "./led.ts";
 import { readList, listRetryMs, listWaitWords, firedLate, BASEMAP_WAIT_MS } from "./airports.ts";
+import { searchAliases, atlasIdForTyped, outsideIcao } from "./renamed.ts";
 
 // maplibre 6 finds its worker next to its own module URL, which the bundle
 // rewrites — point it at the copy vite emits instead
@@ -1011,6 +1012,16 @@ const searchInput = $<HTMLInputElement>("#search-input");
 const searchResults = $("#search-results");
 let searchSel = 0;
 
+// Renamed airports (2026-12-01): Palm Beach is KPBI on this site and KDJT (FAA
+// id DJT, "PRESIDENT DONALD J TRUMP INTL") in FAA NASR and CIFP and in the
+// METARs and TAFs a pilot reads today, and searching KDJT found nothing. Any of those now finds
+// it, here and in the CHASE base picker (table: app/src/renamed_ids.json, copy
+// app/src/renamed.ts). The row still opens, and saves as a base, the atlas id;
+// a row found only through the other id says so: "KPBI (KDJT)".
+const aliasHit = (a: Airport, q: string) => searchAliases(a.icao).some((s) => s.includes(q));
+const aliasExact = (a: Airport, q: string) => a.icao.toLowerCase() === q || searchAliases(a.icao).includes(q);
+const aliasLabel = (a: Airport, ownHit: boolean) => (ownHit ? a.icao : `${a.icao} (${outsideIcao(a.icao)})`);
+
 function runSearch() {
   const q = searchInput.value.trim().toLowerCase();
   if (q.length < 2) { searchResults.hidden = true; return; }
@@ -1022,22 +1033,23 @@ function runSearch() {
     searchResults.hidden = false;
     return;
   }
+  const own = (a: Airport) =>
+    a.icao.toLowerCase().includes(q) ||
+    a.name.toLowerCase().includes(q) ||
+    a.country.toLowerCase() === q ||
+    countryName(a.country).toLowerCase().startsWith(q);
   const hits = state.airports
-    .filter((a) =>
-      a.icao.toLowerCase().includes(q) ||
-      a.name.toLowerCase().includes(q) ||
-      a.country.toLowerCase() === q ||
-      countryName(a.country).toLowerCase().startsWith(q))
+    .filter((a) => own(a) || aliasHit(a, q))
     .sort((a, b) => {
-      const ax = a.icao.toLowerCase() === q ? 0 : 1;
-      const bx = b.icao.toLowerCase() === q ? 0 : 1;
+      const ax = aliasExact(a, q) ? 0 : 1;
+      const bx = aliasExact(b, q) ? 0 : 1;
       return ax - bx || (b.efvsHoursPerYear + b.belowHoursPerYear) - (a.efvsHoursPerYear + a.belowHoursPerYear);
     })
     .slice(0, 12);
   searchSel = 0;
   searchResults.innerHTML = hits.map((a, i) => `
     <div class="search-row${i === 0 ? " active" : ""}" data-icao="${a.icao}">
-      <b>${a.icao}</b><span>${a.name}</span>
+      <b>${aliasLabel(a, own(a))}</b><span>${a.name}</span>
       <em>${countryName(a.country)} · ${Math.round(a.efvsHoursPerYear + a.belowHoursPerYear)} h/yr</em>
     </div>`).join("");
   searchResults.hidden = hits.length === 0;
@@ -1374,6 +1386,10 @@ setInterval(airportTick, 30_000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) airportTick(); });
 
 async function openAirport(icao: string) {
+  // Palm Beach (2026-12-01): fogatlas.org/#KDJT and #DJT, its ids in FAA data
+  // and METARs today, open KPBI, its id here, and the address becomes #KPBI
+  // below (table: app/src/renamed_ids.json, copy app/src/renamed.ts).
+  icao = atlasIdForTyped(icao) ?? icao;
   // an airport address opened before the list is in; the waiting panel is only for an address shaped like an airport's
   if (needList(icao, () => openAirport(icao), !/^[A-Z0-9]{3,4}$/.test(icao))) return;
   const a = state.airports.find((x) => x.icao === icao);
@@ -2751,12 +2767,14 @@ function renderChase() {
   baseInput?.addEventListener("input", () => {
     const q = baseInput.value.trim().toLowerCase();
     if (q.length < 2 || !baseResults) { if (baseResults) baseResults.hidden = true; return; }
+    // KDJT, DJT or the FAA name find Palm Beach (KPBI) here too: see aliasHit
+    const own = (a: Airport) => a.icao.toLowerCase().includes(q) || a.name.toLowerCase().includes(q);
     const hits = state.airports
-      .filter((a) => a.icao.toLowerCase().includes(q) || a.name.toLowerCase().includes(q))
-      .sort((a, b) => (a.icao.toLowerCase() === q ? 0 : 1) - (b.icao.toLowerCase() === q ? 0 : 1))
+      .filter((a) => own(a) || aliasHit(a, q))
+      .sort((a, b) => (aliasExact(a, q) ? 0 : 1) - (aliasExact(b, q) ? 0 : 1))
       .slice(0, 8);
     baseResults.innerHTML = hits.map((a) => `
-      <div class="search-row" data-icao="${a.icao}"><b>${a.icao}</b><span>${a.name}</span></div>`).join("");
+      <div class="search-row" data-icao="${a.icao}"><b>${aliasLabel(a, own(a))}</b><span>${a.name}</span></div>`).join("");
     baseResults.hidden = hits.length === 0;
     baseResults.querySelectorAll(".search-row").forEach((r) =>
       r.addEventListener("click", () => {

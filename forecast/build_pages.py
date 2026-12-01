@@ -42,6 +42,9 @@ sys.path.insert(0, str(HERE))
 # the NWS public point forecast layer (api.weather.gov), US airports only —
 # quoted verbatim and attributed, never turned into a Fog Atlas number
 from nws import load_points, nws_batch, nws_with_last_good, nws_summary, phrase_for_prose  # noqa: E402
+# outside ids for renamed atlas airports (Palm Beach: KPBI in the atlas, KDJT at AWC)
+sys.path.insert(0, str(HERE.resolve().parent / "pipeline"))
+from renamed import RENAMED, atlas_id, outside_icao  # noqa: E402
 
 GUIDANCE_SOURCE = "NOAA/NWS National Blend of Models"
 PIPE_OUT = HERE.parent / "pipeline" / "out"
@@ -267,13 +270,18 @@ def awc_batch(kind: str, icaos, per=50, budget_s=360) -> dict:
             print(f"  awc {kind}: time budget hit after {i}/{len(ids)} stations — continuing with what we have")
             break
         chunk = ids[i:i + per]
-        url = f"{AWC}/{kind}?ids={','.join(chunk)}&format=json"
+        # Palm Beach: AWC files KPBI's TAF and METAR as KDJT only (asked for
+        # KPBI it returns nothing), so until 2026-12-01 the page had no TAF or
+        # report. Ask by the outside id and key the answer by the atlas id at
+        # once (app/src/renamed_ids.json via pipeline/renamed.py): the pages
+        # and the last-good cache (awc_cache.json) only ever see KPBI.
+        url = f"{AWC}/{kind}?ids={','.join(outside_icao(c) for c in chunk)}&format=json"
         for attempt in range(2):
             try:
                 req = urllib.request.Request(url, headers={"User-Agent": "fogatlas-build (fogatlas.org)"})
                 with urllib.request.urlopen(req, timeout=15) as r:
                     for rec in json.load(r):
-                        ic = rec.get("icaoId")
+                        ic = atlas_id(rec.get("icaoId"))
                         if ic and (ic not in out or kind == "taf" and rec.get("mostRecent")):
                             out[ic] = rec
                 break
@@ -818,6 +826,23 @@ def nws_faq(nws_s, subject: str, prep: str = "at") -> tuple[str, str]:
             f"Source: {nws_s.get('source') or 'https://api.weather.gov/'}")
 
 
+def filed_as(icao: str) -> dict:
+    """data.json / index.json: the ids the FAA and NOAA now file a renamed
+    airport under (app/src/renamed_ids.json). Palm Beach's TAF and METAR text
+    reads "KDJT" under the atlas id KPBI; without this nothing linked the two."""
+    r = RENAMED.get(icao)
+    return {"filedAs": {"icao": r["icao"], "faa": r["faa"]}} if r else {}
+
+
+def filed_as_row(icao: str) -> str:
+    """The page's line for the same thing (empty for every other airport)."""
+    r = RENAMED.get(icao)
+    if not r:
+        return ""
+    return (f'<dt>Filed as</dt><dd data-fact="filedAs">{r["icao"]} (FAA identifier {r["faa"]}): the FAA and NOAA '
+            f'now file this airport under that identifier, and its TAF and METAR are quoted as filed</dd>')
+
+
 def page(a, ends, covered, r10_by_mh, fc, window, pers, now_utc, city_link=None,
          iata=None, taf=None, obs=None, nearby=(), receipt=None, nws=None, nws_pt=None) -> tuple[str, dict]:
     icao, name = a["icao"], a["name"]
@@ -877,6 +902,7 @@ def page(a, ends, covered, r10_by_mh, fc, window, pers, now_utc, city_link=None,
     <dt>Approaches</dt><dd data-fact="capability">{CAT_LABEL.get(a.get('catIls') or '', 'CAT I')}{' ILS' if (a.get('catIls') or '') != 'NONE' else ''}{' · LPV' if a.get('lpv') == 'yes' else ''}{f" · {CONF_LABEL.get(a.get('catConfidence') or '', a.get('catConfidence') or '')}" if a.get('catConfidence') else ''}</dd>
     {f'<dt>EFVS-recoverable</dt><dd data-fact="efvsOppHoursPerYear">~{efvs:g} h/yr an EFVS-equipped aircraft at CAT I minima could fly</dd>' if efvs is not None else ''}
     {f'<dt>Observation record</dt><dd data-fact="reliability">{rel_txt}</dd>' if rel_txt else ''}
+    {filed_as_row(icao)}
     <dt>Data through</dt><dd data-fact="dataThrough">{window['through']} · <a href="data.json">machine-readable data.json</a></dd>
   </dl>"""
 
@@ -1005,6 +1031,7 @@ def page(a, ends, covered, r10_by_mh, fc, window, pers, now_utc, city_link=None,
         "schemaVersion": SCHEMA_VERSION,
         "icao": icao, "iata": iata, "name": name, "lat": a["lat"], "lon": a["lon"],
         "country": a["country"], "tz": a["tz"],
+        **filed_as(icao),
         "updated": now_utc.strftime("%Y-%m-%dT%H:%MZ"),
         "refreshCadence": "daily",
         "license": LICENSE,
@@ -1446,7 +1473,7 @@ License: CC BY 4.0 — reuse freely, attribution = a link to the airport or city
 
 ## Live APIs (JSON)
 - [Forecast issuance]({SITE}/api/forecast): hourly calibrated issuance for all covered airports — meta.cycle, meta.publicAirports (the verified list), per-airport fhrs + p rows [P(vis<1mi), P(<0.5), P(<0.25), P(below CAT I)] in percent; calibrated values for airports NOT in meta.publicAirports are unverified and must not be quoted as Fog Atlas forecasts
-- [Latest observations]({SITE}/api/metar?ids=KSFO): NOAA AWC passthrough, ids=ICAO[,ICAO]
+- [Latest observations]({SITE}/api/metar?ids=KSFO): NOAA AWC passthrough, ids=ICAO[,ICAO]; an airport the FAA renamed is asked for under its current id and answered under the atlas id (KPBI is sent as KDJT; rawOb as filed)
 - [Verification scorecard]({SITE}/api/scorecard): Brier skill vs climatology, pooled and per airport
 
 ## Optional
@@ -1909,7 +1936,20 @@ def write_404_and_redirects(iata_by_icao: dict, covered: set, atlas_icaos: set, 
     shell with HTTP 200) + IATA/city alias 301s. _redirects is capped at 2,000
     static lines by Cloudflare, so covered airports go there; the full IATA map
     rides inline in 404.html for everything else."""
+    # Palm Beach: the atlas page is /fog/kpbi/, while the FAA, the charts and
+    # AWC now say KDJT / DJT (app/src/renamed_ids.json via pipeline/renamed.py).
+    # Either id lands on the atlas page: first in the file, so the cap below
+    # never cuts them, and in both slash forms (2026-12-01).
+    renamed_to = {}
+    for atlas, r in sorted(RENAMED.items()):
+        if atlas in atlas_icaos:
+            for alias in (r["icao"], r["faa"]):
+                if alias not in atlas_icaos:
+                    renamed_to[alias.lower()] = atlas.lower()
     lines = []
+    for alias, target in renamed_to.items():
+        lines.append(f"/fog/{alias} /fog/{target}/ 301")
+        lines.append(f"/fog/{alias}/ /fog/{target}/ 301")
     for alias, target in CITY_ALIASES.items():  # few, and the ones searchers type — first
         if target in slugs and alias not in slugs:
             lines.append(f"/fog/city/{alias}/ /fog/city/{target}/ 301")
@@ -1931,6 +1971,7 @@ def write_404_and_redirects(iata_by_icao: dict, covered: set, atlas_icaos: set, 
         lines = lines[:1990]
     (APP_PUB / "_redirects").write_text("\n".join(lines) + "\n")
     full = {v.lower(): k.lower() for k, v in iata_by_icao.items() if k in atlas_icaos}
+    full.update(renamed_to)  # kdjt/djt -> kpbi too; the match below takes 4 characters for kdjt
     (APP_PUB / "404.html").write_text(f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Not found — Fog Atlas</title><meta name="robots" content="noindex">
@@ -1941,7 +1982,7 @@ def write_404_and_redirects(iata_by_icao: dict, covered: set, atlas_icaos: set, 
   if (p.indexOf('/fog/') === 0 && p !== p.toLowerCase()) {{ location.replace(p.toLowerCase() + location.search + location.hash); return; }}
   var M = {json.dumps(full, separators=(",", ":"))};
   var C = {json.dumps(CITY_ALIASES, separators=(",", ":"))};
-  if ((m = p.match(/^\\/fog\\/([a-z0-9]{{3}})\\/?$/)) && M[m[1]]) {{ location.replace('/fog/' + M[m[1]] + '/'); return; }}
+  if ((m = p.match(/^\\/fog\\/([a-z0-9]{{3,4}})\\/?$/)) && M[m[1]]) {{ location.replace('/fog/' + M[m[1]] + '/'); return; }}
   if ((m = p.match(/^\\/fog\\/city\\/([a-z0-9-]+)\\/?$/)) && C[m[1]]) {{ location.replace('/fog/city/' + C[m[1]] + '/'); return; }}
 }})();
 </script></head><body><main>
@@ -2077,7 +2118,7 @@ def main() -> None:
         fresh = a["_covered"] or bool(data["forecast"].get("taf")) or bool(data.get("currentObservation"))
         air_lastmod[icao] = today if fresh else month1
         links.append((icao, a["name"], a["country"]))
-        air_index.append({"icao": icao, "iata": iata_by_icao.get(icao), "name": a["name"],
+        air_index.append({"icao": icao, "iata": iata_by_icao.get(icao), "name": a["name"], **filed_as(icao),
                           "city": city_of_icao.get(icao, (None,))[0], "country": a["country"],
                           "lat": a["lat"], "lon": a["lon"], "tz": a["tz"],
                           "subCat1HoursPerYear": round(a["efvsHoursPerYear"] + a["belowHoursPerYear"]),

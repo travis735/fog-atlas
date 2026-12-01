@@ -20,6 +20,8 @@ from pathlib import Path
 
 import duckdb
 
+from renamed import outside_icao
+
 HERE = Path(__file__).parent
 OUT = HERE / "out"
 APP = OUT / "app"
@@ -95,8 +97,15 @@ def main():
         """Achievable visibility floor (m) by equipage:
         cat1 deck / HUD (SA CAT I, EASA LTS CAT I) / cat2 / cat3."""
         icao = m["icao"]
-        if icao in us_levels:
-            lv = us_levels[icao]
+        # us_ils_levels.csv and us_lpv.csv keep the FAA's ids (ILS Master,
+        # CIFP), so they are looked up by the FAA's id; what is written stays
+        # the atlas id. Palm Beach is KDJT there and KPBI here: until
+        # 2026-12-01 KPBI read "LPV no" (since the 2026-08-15 refresh) and a
+        # 1,600 m floor instead of the ILS Master's 732 m (since 2026-11-03).
+        # Table: app/src/renamed_ids.json.
+        faa = outside_icao(icao)
+        if faa in us_levels:
+            lv = us_levels[faa]
             f1 = lv.get("cat1_m", 800.0)
             # SA CAT I: HUD to 150ft DH on a standard CAT I ILS — FAA
             # publishes which runways; RVR 1400 (~427m) where approved
@@ -105,7 +114,7 @@ def main():
             f3 = min(f2, lv.get("cat3_m", f2))
             return {"cat1": f1, "hud": fh, "cat2": f2, "cat3": f3}
         if m["country"] == "US":
-            f = 800.0 if icao in lpv_set else 1600.0
+            f = 800.0 if faa in lpv_set else 1600.0
             return {"cat1": f, "hud": f, "cat2": f, "cat3": f}
         cls = m["cat_ils"]
         f1 = 1600.0 if cls == "NONE" else 800.0
@@ -232,7 +241,8 @@ def main():
             "ils": ("no" if m["cat_ils"] == "NONE"
                     else "yes" if m["cat_ils_confidence"] in ("faa-nasr", "faa-c060", "curated", "verify", "aip")
                     else "no" if m["country"] == "US" else "unknown"),
-            "lpv": ("yes" if icao in lpv_set else "no" if m["country"] == "US"
+            # us_lpv.csv by the FAA's id (Palm Beach: KDJT), as in floors_for
+            "lpv": ("yes" if outside_icao(icao) in lpv_set else "no" if m["country"] == "US"
                     else "yes" if icao in egnos
                     else intl_floors.get(icao, {}).get("lpv", "unknown") or "unknown"),
             "floors": {k: round(v) for k, v in floors.items()},

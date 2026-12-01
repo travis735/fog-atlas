@@ -26,6 +26,9 @@ import duckdb
 
 sys.path.insert(0, str(Path(__file__).parent))
 from parse_nbm import parse_collective  # noqa: E402
+# outside ids for renamed atlas airports (Palm Beach: KPBI in the atlas, KDJT at AWC)
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "pipeline"))
+from renamed import atlas_id  # noqa: E402
 
 HERE = Path(__file__).parent
 OUT = HERE / "out"
@@ -140,6 +143,7 @@ def parse_awc_truth(text: str, stations: set[str]) -> dict:
     i_id, i_time, i_vis = (where[c][0] for c in AWC_TRUTH_COLS[:3])
 
     out, good, bad, bad_width = {}, 0, 0, 0
+    filed_as = {}   # atlas id -> the station id its recorded row came under
     for line in lines[1:]:
         if not line.strip():
             continue
@@ -151,8 +155,16 @@ def parse_awc_truth(text: str, stations: set[str]) -> dict:
             bad_width = bad_width or len(cols)
             continue
         good += 1
-        icao = cols[i_id]
-        if icao not in stations or icao in out:
+        # Palm Beach: AWC files KPBI's reports as KDJT only (the FAA renamed
+        # the field in 2026; the table is app/src/renamed_ids.json, read by
+        # pipeline/renamed.py). Until 2026-12-01 the "in stations" test below
+        # dropped that row, and KPBI's forecasts were logged with no truth. The
+        # row is now recorded under the atlas id. Should one file ever carry
+        # both ids, the newer observation is kept, not whichever came first.
+        icao = atlas_id(cols[i_id])
+        if icao not in stations:
+            continue
+        if icao in out and (filed_as[icao] == cols[i_id] or out[icao]["obs"] >= cols[i_time]):
             continue
         v = cols[i_vis]
         try:
@@ -169,6 +181,7 @@ def parse_awc_truth(text: str, stations: set[str]) -> dict:
                     pass
         if vis is None:
             continue
+        filed_as[icao] = cols[i_id]
         out[icao] = {
             "obs": cols[i_time],
             "v10": int(vis < 1.0), "v05": int(vis < 0.5), "v025": int(vis < 0.25),

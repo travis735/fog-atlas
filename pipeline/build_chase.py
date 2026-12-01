@@ -57,6 +57,9 @@ import sys
 from collections import Counter
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from renamed import atlas_id  # noqa: E402
+
 HERE = Path(__file__).parent
 NASR = HERE / "data" / "nasr"
 OUT = HERE / "out" / "app"
@@ -326,10 +329,11 @@ CSV_NEEDS = {
 # GLIDE SLOPE", all 88 LG systems have an ILS_GS.csv row (87 category I, one
 # II), CIFP publishes ILS approaches for 24 of them (KFLG I21, KGCN I03), and
 # the FAA ILS Master lists CAT I minima for KFLG, KGCN and KFHU. Leaving LG out
-# shows 69 board ends as "no ILS" (49 at Air Force fields) and keeps 13 airports
+# shows 70 board ends as "no ILS" (49 at Air Force fields; since 2026-12-01 also
+# Palm Beach 28R, a CAT I LOC/GS end the board shows as LPV) and keeps 13 airports
 # off the default board (KBAB, KBKF, KCOF, KCVS, KEGI, KHRT, KLSV, KLUF, KMCF,
 # KMGE, KNBG, KNFW, KSKA). Whether to credit them is the owner's decision;
-# adding "LG" here and in parse_ils() changes exactly those 69 ends.
+# adding "LG" here and in parse_ils() changes exactly those 70 ends.
 # test_nasr_csv.py pins today's cut so that it cannot change by accident.
 ILS_FULL_CODES = ("LS", "LD")
 
@@ -683,7 +687,8 @@ def led_census(nasr: dict):
 
     def flag(site, why, text):
         fac = nasr["fac"].get(site) or {}
-        item = {"id": fac.get("icao") or fac.get("lid") or site, "why": why, "text": text[:240]}
+        # the atlas id, as led_block's rows carry (Palm Beach: KPBI, not NASR's KDJT)
+        item = {"id": atlas_id(fac.get("icao")) or fac.get("lid") or site, "why": why, "text": text[:240]}
         if item not in review:
             review.append(item)
 
@@ -776,8 +781,9 @@ def led_block(nasr: dict, found: dict, review: list, airports: dict, atlas_icaos
     used_ir = set()
     for site, f in found.items():
         fac = nasr["fac"].get(site) or {}
-        ident = fac.get("icao") or fac.get("lid") or site
-        icao = nasr["site_icao"].get(site)
+        # rows and board ends carry the atlas id (NASR's KDJT is the atlas's KPBI)
+        ident = atlas_id(fac.get("icao")) or fac.get("lid") or site
+        icao = atlas_id(nasr["site_icao"].get(site))
         board = {e["e"]: e for e in airports.get(icao, []) if not e.get("cur")} if icao else {}
         ends = []
         for e in f["ends"]:
@@ -825,7 +831,8 @@ def led_block(nasr: dict, found: dict, review: list, airports: dict, atlas_icaos
     # the board end carries led_was: the app says so on the row and counts it
     # as LED under "avoid LED ends" — never under "only LED ends", and never on
     # the map, which shows what the FAA says now.
-    by_icao = {(nasr["fac"].get(s) or {}).get("icao") or (nasr["fac"].get(s) or {}).get("lid"): s for s in nasr["ends"]}
+    by_icao = {atlas_id((nasr["fac"].get(s) or {}).get("icao")) or (nasr["fac"].get(s) or {}).get("lid"): s
+               for s in nasr["ends"]}
     unused = []
     for (ident, e), v in sorted(ir_rows.items()):
         if (ident, e) in used_ir:
@@ -1046,7 +1053,13 @@ def build(args) -> None:
     for site in sorted(rwys, key=apt_txt_order):
         ends = rwys[site]
         icao = site_icao.get(site)
-        if not icao or icao not in us_icaos:
+        # The FAA can give an atlas airport a new id: Palm Beach is KDJT in NASR
+        # and CIFP since mid-2026 and KPBI in the atlas, and until 2026-12-01 it
+        # was missing from the board. The atlas id decides membership and the
+        # key; CIFP is still looked up by the FAA's id (by KPBI it finds no LPV,
+        # and three ends would drop to the no-approach tier).
+        key_id = atlas_id(icao)
+        if not key_id or key_id not in us_icaos:
             continue
         out_ends = []
         for e in ends:
@@ -1060,7 +1073,7 @@ def build(args) -> None:
                 "tier": tier_for(cat, has_lpv),
             })
         if out_ends:
-            airports[icao] = out_ends
+            airports[key_id] = out_ends
 
     # Canadian curated tier: 37 airports chosen by fog hours (0a447d68: the 40
     # foggiest Canadian atlas fields south of 50N, east of 67W or over 150 h a

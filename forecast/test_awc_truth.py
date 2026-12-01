@@ -26,13 +26,18 @@ from pathlib import Path
 
 HERE = Path(__file__).parent
 SRC = (HERE / "engine.py").read_text()
+# the renamed-airport table (Palm Beach: KPBI in the atlas, KDJT at AWC);
+# engine.py's own "from renamed import ..." line is lifted below with the functions
+sys.path.insert(0, str(HERE.parent / "pipeline"))
+import renamed  # noqa: E402
 NS = {"csv": csv, "gzip": gzip, "fetch": lambda url, timeout=0: None}
 WANT_FUNCS = ("_awc_refuse", "parse_awc_truth", "_csv_fields", "awc_truth")
 WANT_NAMES = ("AWC", "AWC_TRUTH_COLS", "AWC_TRUTH_MIN_SHARE")
 for node in ast.parse(SRC).body:
     is_const = isinstance(node, ast.Assign) and any(getattr(t, "id", "") in WANT_NAMES for t in node.targets)
     is_func = isinstance(node, ast.FunctionDef) and node.name in WANT_FUNCS
-    if is_const or is_func:
+    is_alias = isinstance(node, ast.ImportFrom) and node.module == "renamed"
+    if is_const or is_func or is_alias:
         exec(compile(ast.Module(body=[node], type_ignores=[]), "engine.py", "exec"), NS)
 parse_awc_truth, awc_truth, AWC_TRUTH_COLS = NS["parse_awc_truth"], NS["awc_truth"], NS["AWC_TRUTH_COLS"]
 
@@ -234,8 +239,60 @@ def test_whole_real_file_matches_the_positional_reader():
     stations = set(json.load(open(HERE / "stations.json")))
     new, said = _run(text, stations)
     assert said == "", said
-    assert new == _old_positional(text, stations)
+    # The positional reader never knew Palm Beach's new id: it is asked for
+    # the ids AWC files under (KDJT for KPBI) and its answer is put back under
+    # the atlas ids, so the two readers are compared on the same stations.
+    old = _old_positional(text, {renamed.outside_icao(s) for s in stations})
+    assert new == {renamed.atlas_id(k): v for k, v in old.items()}
     assert len(new) > 900, len(new)
+    # the fixture's KDJT row (10SM, BKN110) is KPBI's truth, recorded under KPBI
+    assert new["KPBI"] == {"obs": "2026-11-24T21:53:00.000Z", "v10": 0, "v05": 0, "v025": 0, "sub": 0}, new.get("KPBI")
+    assert "KDJT" not in new
+
+
+# Palm Beach's report as AWC files it (from the same 2026-11-24T22:24Z file):
+# KDJT only. The atlas, stations.json and the NBM all call it KPBI.
+KDJT_ROW = ('"METAR KDJT 242153Z 05008KT 10SM SCT031 BKN110 26/19 A2998 RMK AO2 SLP151 T02560189 $",KDJT,'
+            '2026-11-24T21:53:00.000Z,26.6851,-80.0992,25.6,18.9,50,8,,10+,29.98,1015.1,,,TRUE,TRUE,,,,,,'
+            'SCT,3100,BKN,11000,,,,,VFR,,,,,,,,,,,,METAR,4')
+
+
+def _kpbi(row, station, time, vis):
+    """KDJT_ROW re-filed under another id, time and visibility."""
+    f = next(csv.reader([row]))
+    f[1], f[2], f[VIS_AT] = station, time, vis
+    return ",".join([f'"{f[0]}"'] + f[1:])
+
+
+def test_palm_beach_is_recorded_under_the_atlas_id():
+    """AWC files KPBI as KDJT (FAA rename, 2026). Until 2026-12-01 the reader
+    dropped that row ("not a forecast station") and KPBI's forecasts were
+    logged with no truth beside them."""
+    out, said = _run("\n".join([HEADER] + ROWS + [KDJT_ROW]) + "\n", STATIONS | {"KPBI"})
+    assert said == "", said
+    assert out == dict(EXPECT, KPBI={"obs": "2026-11-24T21:53:00.000Z", "v10": 0, "v05": 0, "v025": 0, "sub": 0}), out
+    # the row under the atlas id itself still reads as it always did
+    out, _ = _run("\n".join([HEADER] + ROWS + [_kpbi(KDJT_ROW, "KPBI", "2026-11-24T21:53:00.000Z", "0.25")]) + "\n",
+                  STATIONS | {"KPBI"})
+    assert out["KPBI"]["v025"] == 0 and out["KPBI"]["v05"] == 1, out["KPBI"]
+
+
+def test_both_ids_in_one_file_keep_the_newer_observation_not_the_first_row():
+    st = STATIONS | {"KPBI"}
+    older = _kpbi(KDJT_ROW, "KPBI", "2026-11-24T20:53:00.000Z", "0.25")    # KPBI, an hour older, in fog
+    newer = KDJT_ROW                                                       # KDJT, 21:53Z, clear
+    for order in ([older, newer], [newer, older]):
+        out, said = _run("\n".join([HEADER] + ROWS + order) + "\n", st)
+        assert said == "", said
+        assert out["KPBI"]["obs"] == "2026-11-24T21:53:00.000Z" and out["KPBI"]["v05"] == 0, (order[0][:14], out["KPBI"])
+    # a newer row under the other id that has no visibility does not erase the older one
+    blank = _kpbi(KDJT_ROW, "KDJT", "2026-11-24T22:53:00.000Z", "")
+    out, _ = _run("\n".join([HEADER] + ROWS + [older, blank]) + "\n", st)
+    assert out["KPBI"]["obs"] == "2026-11-24T20:53:00.000Z", out["KPBI"]
+    # two rows under ONE id are still read first-row-first, as the file always was
+    again = _kpbi(KDJT_ROW, "KDJT", "2026-11-24T22:53:00.000Z", "0.25")
+    out, _ = _run("\n".join([HEADER] + ROWS + [KDJT_ROW, again]) + "\n", st)
+    assert out["KPBI"]["obs"] == "2026-11-24T21:53:00.000Z", out["KPBI"]
 
 
 if __name__ == "__main__":

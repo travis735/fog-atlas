@@ -71,6 +71,35 @@ def test_station_filter_and_unknown_text():
     assert _parse(junk, {"KSFO"}) == []                          # an unrecognised header yields nothing
 
 
+def _filed_as(lines, station):
+    """The same block filed under another station id (the numbers are KSFO's)."""
+    return [lines[0].replace(" KSFO ", f" {station} ", 1)] + lines[1:]
+
+
+def test_palm_beach_is_read_under_the_atlas_id_whichever_id_the_nbm_uses():
+    """Palm Beach is KPBI in the atlas and in the NBM bulletins (2026-12-01)
+    and KDJT at the FAA and AWC (app/src/renamed_ids.json). The NBM is never
+    asked for KDJT, but a block filed as KDJT is read as KPBI, so a future NBM
+    rename does not drop Palm Beach from the forecast."""
+    ksfo = _parse(NBH_NEW, {"KSFO"})
+    for station in ("KPBI", "KDJT"):
+        for stations in ({"KPBI"}, None):
+            rows = _parse(_filed_as(NBH_NEW, station), stations)
+            assert len(rows) == 25 and {r["icao"] for r in rows} == {"KPBI"}, (station, stations, len(rows))
+            assert [dict(r, icao="KSFO") for r in rows] == ksfo, (station, stations)
+    assert _parse(_filed_as(NBH_NEW, "KDJT"), {"KDJT"}) == []      # the atlas id decides membership
+
+
+def test_a_bulletin_carrying_both_ids_gives_one_block_per_product():
+    both = _filed_as(NBH_NEW, "KPBI") + _filed_as(NBH_NEW, "KDJT")
+    for stations in ({"KPBI"}, None):
+        rows = _parse(both, stations)
+        assert len(rows) == 25 and {r["icao"] for r in rows} == {"KPBI"}, (stations, len(rows))
+    # one of each product is not a double: NBH from KPBI, NBS from KDJT both stand
+    mixed = _parse(_filed_as(NBH_NEW, "KPBI") + _filed_as(NBS_NEW, "KDJT"), {"KPBI"})
+    assert [(r["icao"], r["product"]) for r in mixed] == [("KPBI", "NBH")] * 25 + [("KPBI", "NBS")] * 23
+
+
 if __name__ == "__main__":
     fails = 0
     for name, fn in sorted(globals().items()):

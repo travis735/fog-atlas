@@ -30,6 +30,8 @@ import urllib.request
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
+import renamed
+
 BASE = "https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py"
 HERE = Path(__file__).parent
 
@@ -58,6 +60,7 @@ FIELDS = (["skyc1", "skyc2", "skyc3", "skyl1", "skyl2", "skyl3"] if SKY
           else ["tmpf", "dwpf", "sknt", "vsby", "wxcodes"])
 MIN_ROWS = 1000        # fewer rows than this over the full window = no feed
 MIN_LAG_DAYS = 2       # local file this fresh -> skip the station entirely
+STALE_DAYS = 30        # 0 new rows while the file ends this far before the window = not "up to date"
 MAX_TRIES = 6
 
 
@@ -140,7 +143,20 @@ def fetch_batch(batch, start_day: date):
                 # ISO 'YYYY-MM-DD HH:MM' strings compare correctly as text
                 fresh = [r for r in rows if r.split(",")[1] > since_ts]
                 if not fresh:
-                    log(f"  {icao}: up to date (0 new)")
+                    # A station IEM no longer files under the id we send
+                    # returns nothing at all, which this line called "up to
+                    # date (0 new)": the 2026-11 fetch said so for Palm Beach,
+                    # whose file ended 2025-12-31 (IEM files it as DJT now;
+                    # PBI returns nothing). Zero new rows from a file that
+                    # ends more than STALE_DAYS before the window's end is
+                    # not up to date. Table: app/src/renamed_ids.json.
+                    gap = (END_DAY - date.fromisoformat(since_ts[:10])).days
+                    if gap > STALE_DAYS:
+                        log(f"  {icao}: WARNING: 0 new rows from IEM station {iem_id}, and the file's last row is "
+                            f"{since_ts}, {gap} days before the window's end. The station may have been renamed "
+                            f"at IEM (see app/src/renamed_ids.json).")
+                    else:
+                        log(f"  {icao}: up to date (0 new)")
                     continue
                 existing_header = out.open().readline().rstrip("\n")
                 if existing_header != header:
@@ -174,6 +190,11 @@ def main():
         icao = a["icao"]
         if icao in missing:
             continue
+        # The station id sent to IEM; the file keeps the atlas id, because
+        # build_truth.py and analyze_* key on the file name. Palm Beach: IEM
+        # files it as DJT now and PBI returns nothing, while the list (from
+        # OurAirports) still says PBI. Table: app/src/renamed_ids.json.
+        iem = renamed.iem_id(icao, a["iem_id"])
         path = RAW / f"{icao}.csv"
         if path.exists() and path.stat().st_size > 100_000:
             ts = last_valid_ts(path)
@@ -182,14 +203,14 @@ def main():
             except ValueError:
                 last_day = None
             if last_day is None:  # unreadable tail — refetch from scratch
-                todo.append((a["iem_id"], icao, None, START_DAY))
+                todo.append((iem, icao, None, START_DAY))
                 continue
             if (date.today() - last_day).days < MIN_LAG_DAYS:
                 fresh += 1
                 continue
-            todo.append((a["iem_id"], icao, ts, last_day))
+            todo.append((iem, icao, ts, last_day))
         else:
-            todo.append((a["iem_id"], icao, None, START_DAY))
+            todo.append((iem, icao, None, START_DAY))
 
     n_full = sum(1 for t in todo if t[2] is None)
     log(f"{len(airports)} listed, {len(todo)} to fetch "

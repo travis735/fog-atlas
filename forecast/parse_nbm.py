@@ -8,7 +8,12 @@ parser handles all three products. Units normalized here, once:
   ifc/ifv  percent probabilities as given
 """
 import re
+import sys
 from pathlib import Path
+
+# outside ids for renamed atlas airports (Palm Beach: KPBI in the atlas and the NBM)
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "pipeline"))
+from renamed import atlas_id  # noqa: E402
 
 HEADER_RE = re.compile(
     # NBM dropped the "V4.x" version token from station headers ~2026-11-03
@@ -20,10 +25,12 @@ ROWS = ("FHR", "UTC", "TMP", "DPT", "WSP", "CIG", "IFC", "VIS", "IFV", "LIC", "L
 
 
 def parse_collective(path: Path, stations: set[str] | None = None):
-    """Yield dicts: {icao, product, cycle_iso, fhr, tmp, dpt, wsp, vis_sm, ceil_ft, ifc, ifv}"""
-    block_icao = None
+    """Yield dicts: {icao, product, cycle_iso, fhr, tmp, dpt, wsp, vis_sm, ceil_ft, ifc, ifv}
+    (icao is the atlas id, also for a block filed under a renamed airport's outside id)"""
+    block_icao = None   # the id the current block is filed under in the bulletin
     rows: dict[str, str] = {}
     meta = None
+    filed_as: dict[tuple[str, str], str] = {}   # (atlas id, product) -> the bulletin id read for it
 
     def flush():
         nonlocal rows, meta
@@ -31,6 +38,11 @@ def parse_collective(path: Path, stations: set[str] | None = None):
             rows = {}; meta = None
             return
         icao, product, mo, dy, yr, hhmm = meta
+        # one block per airport and product: a bulletin that ever carried Palm
+        # Beach as both KPBI and KDJT would otherwise give it every lead twice
+        if filed_as.setdefault((icao, product), block_icao) != block_icao:
+            rows = {}; meta = None
+            return
         # NBE separates days with '|' — blank them uniformly so column spans align
         rows = {k: v[:4] + v[4:].replace("|", " ") for k, v in rows.items()}
         axis = rows.get("FHR") or rows["UTC"]
@@ -89,10 +101,14 @@ def parse_collective(path: Path, stations: set[str] | None = None):
         m = HEADER_RE.match(line)
         if m:
             flush()
-            icao = m.group(1)
+            # Palm Beach: the NBM still files it as KPBI (2026-12-01) while the
+            # FAA and AWC moved to KDJT. Either id is read as the atlas id
+            # (table: app/src/renamed_ids.json via pipeline/renamed.py), so an
+            # NBM rename to KDJT would not drop KPBI from the forecast.
+            icao = atlas_id(m.group(1))
             if stations is None or icao in stations:
-                meta = m.groups()
-                block_icao = icao
+                meta = (icao,) + m.groups()[1:]
+                block_icao = m.group(1)
             else:
                 meta = None
                 block_icao = None

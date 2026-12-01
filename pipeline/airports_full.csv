@@ -1085,7 +1085,7 @@ KOMA,OMA,Eppley Airfield,Omaha,NE,41.3032,-95.8941,America/Chicago,US,CATIII,faa
 KONT,ONT,Ontario International Airport,Ontario,CA,34.056,-117.601,America/Los_Angeles,US,CATIII,faa-nasr,large
 KORD,ORD,Chicago O'Hare International Airport,Chicago,IL,41.9786,-87.9048,America/Chicago,US,CATIII,faa-nasr,large
 KORF,ORF,Norfolk International Airport,Norfolk,VA,36.8953,-76.201,America/New_York,US,CATI,faa-nasr,large
-KPBI,PBI,Palm Beach International Airport,West Palm Beach,FL,26.6832,-80.0956,America/New_York,US,CATI,assumed,large
+KPBI,PBI,Palm Beach International Airport,West Palm Beach,FL,26.6832,-80.0956,America/New_York,US,CATI,faa-nasr,large
 KPDX,PDX,Portland International Airport,Portland,OR,45.5887,-122.598,America/Los_Angeles,US,CATIII,faa-nasr,large
 KPHL,PHL,Philadelphia International Airport,Philadelphia,PA,39.8719,-75.2411,America/New_York,US,CATIII,faa-nasr,large
 KPHX,PHX,Phoenix Sky Harbor International Airport,Phoenix,AZ,33.4353,-112.0059,America/Phoenix,US,CATI,faa-nasr,large

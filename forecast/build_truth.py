@@ -24,6 +24,10 @@ HERE = Path(__file__).parent
 PIPE = HERE.parent / "pipeline"
 OUT = HERE / "out"
 
+# outside ids for renamed atlas airports (Palm Beach: KPBI in the atlas and the NBM)
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "pipeline"))
+from renamed import atlas_id  # noqa: E402
+
 
 def covered_stations(collective: Path) -> list[str]:
     ids = set()
@@ -31,7 +35,9 @@ def covered_stations(collective: Path) -> list[str]:
         # version token is optional: NOAA dropped "V5.0" from the headers on 2026-11-03
         m = re.match(r"^ ([A-Z0-9]{3,5})\s+NBM\s", line)
         if m:
-            ids.add(m.group(1))
+            # Palm Beach: the NBM files it as KPBI today; should it move to
+            # the FAA's KDJT, it is still the atlas's KPBI (app/src/renamed_ids.json)
+            ids.add(atlas_id(m.group(1)))
     atlas = json.load(open(PIPE / "out" / "app" / "airports.json"))["airports"]
     return sorted(a["icao"] for a in atlas if a["icao"] in ids)
 

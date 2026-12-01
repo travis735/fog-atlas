@@ -1,0 +1,12 @@
+{
+  "about": "Airports the atlas keeps under their original id (page address, fog history, climatology, forecast model) while an outside source now files them under another. Keyed by atlas id. icao: the id FAA NASR (ICAO_ID), FAA CIFP, the FAA ILS Master and NOAA AWC METARs and TAFs use. faa: the FAA location id (NASR ARPT_ID). iem: the Iowa Environmental Mesonet ASOS station id. name: the FAA NASR airport name, used only as a search synonym. Sources not listed still use the atlas id: the NBM station bulletins, the BTS 2023-24 flight files, OurAirports (2026-06 snapshot). app/src/renamed.ts, watchdog.yml and cron/src/fog.js carry copies; their tests pin them to this file.",
+  "airports": {
+    "KPBI": {
+      "icao": "KDJT",
+      "faa": "DJT",
+      "iem": "DJT",
+      "name": "PRESIDENT DONALD J TRUMP INTL",
+      "seen": "FAA NASR APT_BASE ARPT_ID DJT / ICAO_ID KDJT from the 2026-07-09 cycle on; FAA CIFP KDJT only by the 2026-08 cycle; FAA ILS Master KDJT from the 2026-11-03 refresh; NOAA AWC METAR and TAF as KDJT only, and IEM station DJT only, checked 2026-12-01"
+    }
+  }
+}

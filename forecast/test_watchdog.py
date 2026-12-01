@@ -8,7 +8,8 @@ YAML step, so nothing imported it and nothing tested it: its 60-odd scenarios
 lived in a scratch folder. It copies three constants out of build_deploy.py
 (the 10:00Z flip, the 24 h carry, the reasons a build gives for publishing no
 day-level chance), one list out of pipeline/build_chase.py (the approach-light
-codes) and reads about twenty payload fields by name; a rename in a builder
+codes), the feed ids of app/src/renamed_ids.json (Palm Beach, KPBI -> KDJT,
+2026-12-01) and reads about twenty payload fields by name; a rename in a builder
 would have shown up only as a live watchdog failure (review, 2026-11-25).
 
 This file takes the script out of the YAML as text and runs it, UNEDITED, in a
@@ -45,6 +46,10 @@ CHASE = json.loads((REPO / "app" / "public" / "data" / "chase.json").read_text()
 # the clock follows the runway data on disk, so a monthly refresh of chase.json does not age this test
 CYCLE = datetime.fromisoformat(CHASE["meta"]["nasr_cycle"]).replace(tzinfo=UTC)
 DAY = CYCLE + timedelta(days=20)
+# Palm Beach is KPBI in the atlas and KDJT in AWC's feed (app/src/renamed_ids.json):
+# atlas id -> the id the live feed files the airport under
+FEED_ID = {atlas: r["icao"] for atlas, r in
+           json.loads((REPO / "app" / "src" / "renamed_ids.json").read_text())["airports"].items()}
 
 
 def probe_source() -> str:
@@ -132,14 +137,17 @@ def planner(build: datetime, cycle_hour: int, **edit) -> dict:
 
 
 def feed(now: datetime, bom: str = "", zone: str = "Z", stale=()) -> str:
-    """The live observation file: every chase airport and 2,600 more stations, reported 4 minutes ago."""
+    """The live observation file: every chase airport and 2,600 more stations, reported 4 minutes ago.
+    Each chase airport under the id AWC files it under, as the real file has it: Palm Beach as KDJT
+    (FEED_ID). `stale` names atlas ids."""
     cols = ["raw_text", "station_id", "observation_time", "latitude", "longitude", "temp_c", "dewpoint_c",
             "wind_dir_degrees", "wind_speed_kt", "visibility_statute_mi", "wx_string", "sky_cover", "cloud_base_ft_agl"]
     t = (now - timedelta(minutes=4)).strftime("%Y-%m-%dT%H:%M:%S") + zone
     rows = [",".join(cols)]
     for i in list(CHASE["airports"]) + [f"Z{n:04d}"[:4] + "" if False else f"X{n:03d}" for n in range(2600)]:
         when = (now - timedelta(hours=3)).strftime("%Y-%m-%dT%H:%M:%S") + zone if i in stale else t
-        rows.append(f"{i} 251450Z 00000KT 10SM CLR 10/05 A3001,{i},{when},40.0,-100.0,10.0,5.0,0,0,10+,,CLR,")
+        sid = FEED_ID.get(i, i)
+        rows.append(f"{sid} 251450Z 00000KT 10SM CLR 10/05 A3001,{sid},{when},40.0,-100.0,10.0,5.0,0,0,10+,,CLR,")
     return bom + "\n".join(rows) + "\n"
 
 
@@ -224,6 +232,10 @@ def test_the_constants_the_watchdog_copies_are_the_builders_own():
     import build_chase as bc
     als = ast.literal_eval(re.search(r"ALS_CODES = (\{.*?\})", SRC, re.S).group(1))
     assert als == set(bc.ALS_CODES), "the watchdog's approach-light codes are not build_chase.ALS_CODES"
+    # its copy of the renamed-airport table (Palm Beach, KPBI -> KDJT)
+    m = re.search(r"^FEED_ID = (\{.*?\})$", SRC, re.M)
+    assert m, "FEED_ID is not assigned in the watchdog script"
+    assert ast.literal_eval(m.group(1)) == FEED_ID, "the watchdog's FEED_ID is not app/src/renamed_ids.json"
 
 
 def test_a_healthy_site_passes_every_check_on_both_sides_of_the_flip():
@@ -318,6 +330,27 @@ def test_the_feed_check_reads_a_marked_file_and_zone_less_times():
     s.put("/api/now", feed(s.now, stale=set(CHASE["airports"])))
     rc, lines = s.run()
     assert rc == 1 and keys(lines) == ["live feed age"], lines
+
+
+def test_palm_beach_counts_as_a_chase_airport_under_the_id_the_feed_uses():
+    """chase.json says KPBI and the feed says KDJT (the only id AWC files the
+    field under). KPBI joined chase.json on 2026-12-01; looked for as KPBI it
+    would be one chase airport short on every tick, whatever the feed held."""
+    n = len(CHASE["airports"])
+    assert "KPBI" in CHASE["airports"] and FEED_ID["KPBI"] == "KDJT"
+    s = site(10)
+    rows = Path(s.routes["/api/now"]["file"]).read_text().splitlines()
+    ids = {r.split(",")[1] for r in rows[1:]}
+    assert "KDJT" in ids and "KPBI" not in ids, "the feed fixture files Palm Beach as KDJT only"
+    rc, lines = s.run()
+    said = next((l for l in lines if l.startswith("ok   live feed:")), lines)
+    assert rc == 0 and f"{n} of {n} chase airports ({n} with a report under 75 min old)" in said, said
+    # the KDJT row's time is the one read for KPBI
+    s = site(10)
+    s.put("/api/now", feed(s.now, stale={"KPBI"}))
+    rc, lines = s.run()
+    said = next((l for l in lines if l.startswith("ok   live feed:")), lines)
+    assert rc == 0 and f"{n} of {n} chase airports ({n - 1} with a report under 75 min old)" in said, said
 
 
 def test_the_metar_proxy_must_answer_for_both_stations_and_gets_one_retry():

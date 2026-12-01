@@ -18,7 +18,7 @@
 // on 2026-11-24.
 //
 // Options (defaults are the CHASE panel's own):
-//   --base KXXX          required; must be an airport of the atlas
+//   --base KXXX          required; must be an airport of the atlas (KDJT or DJT is KPBI)
 //   --speed 250          knots, for the ETE shown in each alert
 //   --max-ete-h 2        hours; with --speed this is the radius (500 nm)
 //   --radius-nm N        instead of --max-ete-h
@@ -37,6 +37,7 @@ import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { MAX_BOARD_IDS, readBoard } from "./src/fog.js";
 import { endShown, ledChoiceOf } from "../app/src/led.ts";
+import { atlasIdForTyped } from "../app/src/renamed.ts";
 
 export const BOARD_DEFAULTS = {
   speed: 250, maxEteH: 2, als: ["ALSF2", "ALSF1", "MALSR"], minLen: 5000, rvrReq: false, maxTier: 250, led: "all",
@@ -95,7 +96,12 @@ function main(argv) {
     return i < 0 ? fallback : argv[i + 1];
   };
   const has = (name) => argv.includes(`--${name}`);
-  const base = (arg("base") ?? "").toUpperCase();
+  // Palm Beach typed as KDJT or DJT, its ids at the FAA and AWC since 2026, is
+  // the atlas's KPBI (app/src/renamed_ids.json): airports.json and chase.json
+  // know it only as KPBI, and until 2026-12-01 this answered "KDJT is not an
+  // airport of the atlas"
+  const typed = (arg("base") ?? "").toUpperCase();
+  const base = atlasIdForTyped(typed) ?? typed;
   if (!base) {
     console.error('usage: node cron/make_board.mjs --base KXXX [options] > "$TMPDIR/fogatlas-board.json"   (options: top of this file)');
     return 2;

@@ -431,6 +431,14 @@ jobs:
           # (the same test compares them). Healthy on 2026-11-24: 896 to 912
           # of 937 chase airports had a report under 75 min old.
           CUR_MAX_MIN, CUR_SHARE = 75, 0.70
+          # Palm Beach: chase.json says KPBI (the atlas id); the feed says KDJT,
+          # the only id AWC files the field under since the FAA renamed it.
+          # KPBI joined chase.json on 2026-12-01 (the FAA join had missed it);
+          # looked for as KPBI it would count as missing on every tick.
+          # The job checks out no repo, so the map is a copy of
+          # app/src/renamed_ids.json (atlas id -> the id the feed uses);
+          # forecast/test_watchdog.py holds it to that file.
+          FEED_ID = {"KPBI": "KDJT"}
           def fields(line):
               try:
                   return next(csv.reader([line.rstrip("\r")]), [])
@@ -494,7 +502,8 @@ jobs:
                   return "stations", f"/api/now has {saw} (floor 3,000 stations)"
               chase, current = None, 0
               try:
-                  chase = list(get("https://fogatlas.org/data/chase.json")["airports"])
+                  # each chase airport under the id the feed files it under (KPBI as KDJT, FEED_ID above)
+                  chase = [FEED_ID.get(i, i) for i in get("https://fogatlas.org/data/chase.json")["airports"]]
                   have = sum(1 for i in chase if i in seen)
                   current = sum(1 for i in chase if i in times and (t_now - times[i]).total_seconds() <= CUR_MAX_MIN * 60)
                   saw += f", {have} of {len(chase)} chase airports ({current} with a report under {CUR_MAX_MIN} min old)"

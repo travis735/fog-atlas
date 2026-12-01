@@ -17,6 +17,7 @@ import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 
 const feed = await import(process.env.FEED_MODULE ?? "../src/feed.ts");
+const { atlasIdOf } = await import("../src/renamed.ts");
 const {
   readFeed, feedThrown, feedTrackInit, feedTrackRead, feedView, feedDownAlertDue, feedBanner, feedDownWords,
   splitCsvLine, jsonCeil, jsonVis, subCat1, chunkIds, ageText,
@@ -101,12 +102,58 @@ const tests = {
     assert.equal(readFeed(200, String.fromCharCode(0xfeff) + CSV, CHASE, NOW).ok, true);
     assert.deepEqual([...readFeed(200, CSV.replaceAll("\n", "\r\n"), CHASE, NOW).obs], [...r.obs]);
     // and it agrees with the old positional reader on every station today
+    // (which kept Palm Beach under the file's KDJT; the reader keeps it as KPBI since 2026-12-01)
     const old = oldParse(CSV);
     assert.equal(old.size, r.obs.size);
     for (const [k, o] of old) {
-      const n = r.obs.get(k);
+      const n = r.obs.get(atlasIdOf(k));
       assert.deepEqual([n.vis, n.ceil, n.sub], [Number.isNaN(o.vis) ? null : o.vis, o.ceil, o.sub], k);
     }
+  },
+
+  "Palm Beach: the file's KDJT report is kept as KPBI, the id of the atlas and the board"() {
+    // 2026-12-01: AWC files Palm Beach as KDJT only (the fixture has a KDJT row
+    // and no KPBI row); the atlas, chase.json and the map know it as KPBI
+    // (app/src/renamed_ids.json). Read by the file's own id, KPBI had no live
+    // report on the board or the NOW layer, and was never counted by the gates.
+    const r = readFeed(200, CSV, CHASE, NOW);
+    assert.equal(r.ok, true, r.detail);
+    assert.ok(CSV.includes(",KDJT,") && !CSV.includes(",KPBI,"), "the fixture no longer shows the rename");
+    assert.equal(r.obs.has("KPBI"), true, "Palm Beach's report is not under the atlas id");
+    assert.equal(r.obs.has("KDJT"), false, "Palm Beach's report is also kept under the outside id");
+    // METAR KDJT 242153Z 05008KT 10SM SCT031 BKN110 26/19
+    assert.deepEqual(r.obs.get("KPBI"), {
+      obsMs: Date.parse("2026-11-24T21:53:00Z"), vis: 10, ceil: 11000, rvr: null, rvrFt: null, wx: null,
+      sub: false, below: false, tempC: 25.6, dewpC: 18.9, wspd: 8,
+    });
+    // the counts pinned above do not move (the fixture's 937 chase ids have no KPBI) ...
+    assert.deepEqual([r.stats.stations, r.stats.expectHave, r.stats.expectCurrent], [5146, 905, 900]);
+    // ... and with KPBI on the list, as in chase.json since 2026-12-01, it is found and current
+    const withPbi = readFeed(200, CSV, [...CHASE, "KPBI"], NOW);
+    assert.deepEqual([withPbi.stats.expectTotal, withPbi.stats.expectHave, withPbi.stats.expectCurrent], [938, 906, 901]);
+    // A file that carries both ids: the newer report of the two is kept, in
+    // either order, and each id's own first (newest) row is still the only one read.
+    const HDR = HEADER.split(",");
+    const ID_AT = HDR.indexOf("station_id"), T_AT = HDR.indexOf("observation_time");
+    const DJT = LINES.find((l) => l.includes(",KDJT,"));
+    const row = (id, time, vis) => {
+      const f = splitCsvLine(DJT);
+      f[ID_AT] = id; f[T_AT] = time; f[VIS_AT] = vis;
+      return [`"${f[0]}"`, ...f.slice(1)].join(",");
+    };
+    const first = (extra) => [HEADER, extra, ...LINES.slice(1)].join("\n");
+    const last = (extra) => CSV.replace(/\n*$/, `\n${extra}\n`);
+    for (const put of [first, last]) {
+      const older = readFeed(200, put(row("KPBI", "2026-11-24T20:53:00.000Z", "0.25")), CHASE, NOW);
+      assert.deepEqual([older.obs.get("KPBI").obsMs, older.obs.get("KPBI").vis], [Date.parse("2026-11-24T21:53:00Z"), 10], put.name);
+      const newer = readFeed(200, put(row("KPBI", "2026-11-24T22:20:00.000Z", "0.25")), CHASE, NOW);
+      assert.deepEqual([newer.obs.get("KPBI").obsMs, newer.obs.get("KPBI").vis, newer.obs.get("KPBI").sub], [Date.parse("2026-11-24T22:20:00Z"), 0.25, true], put.name);
+      assert.equal(newer.obs.has("KDJT"), false);
+      assert.equal(newer.stats.stations, 5146, "two ids of one airport are one station");
+    }
+    // an older KDJT row after the newest one is ignored, as for every station
+    const twice = readFeed(200, last(row("KDJT", "2026-11-24T20:53:00.000Z", "0.25")), CHASE, NOW);
+    assert.equal(twice.obs.get("KPBI").obsMs, Date.parse("2026-11-24T21:53:00Z"));
   },
 
   "a 502 is a failed read, whatever its body says"() {
