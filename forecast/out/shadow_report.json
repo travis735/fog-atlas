@@ -1,100 +1,100 @@
 {
- "generated": "2026-11-01T17:57:06.463469+00:00",
- "runs": 928,
+ "generated": "2026-12-02T10:36:03.868921+00:00",
+ "runs": 1232,
  "thresholds": {
   "v10": {
-   "n": 12987275,
-   "brier_model": 0.007615949481509737,
-   "brier_clim": 0.00799874290272842,
-   "skill_pct": 4.785669771785129,
+   "n": 18526626,
+   "brier_model": 0.008224334355817497,
+   "brier_clim": 0.008691668959231373,
+   "skill_pct": 5.3768108933500365,
    "by_lead": {
     "01-06": {
-     "n": 2677158,
-     "skill_pct": 11.108983313854582
+     "n": 3783351,
+     "skill_pct": 12.426819295343861
     },
     "07-12": {
-     "n": 2424031,
-     "skill_pct": 5.064821142663989
+     "n": 3489358,
+     "skill_pct": 6.272570706506331
     },
     "13-24": {
-     "n": 4716233,
-     "skill_pct": 3.6578574729584923
+     "n": 6753357,
+     "skill_pct": 4.484086775788942
     },
     "25-48": {
-     "n": 3169853,
-     "skill_pct": 1.523392579912597
+     "n": 4500560,
+     "skill_pct": 0.7139044431902053
     }
    }
   },
   "v05": {
-   "n": 12987275,
-   "brier_model": 0.004291018115702002,
-   "brier_clim": 0.004443305574339079,
-   "skill_pct": 3.427346062277703,
+   "n": 18526626,
+   "brier_model": 0.004490303561032858,
+   "brier_clim": 0.00473809962658753,
+   "skill_pct": 5.229861866225449,
    "by_lead": {
     "01-06": {
-     "n": 2677158,
-     "skill_pct": 9.265682455411039
+     "n": 3783351,
+     "skill_pct": 11.68623388424399
     },
     "07-12": {
-     "n": 2424031,
-     "skill_pct": 3.5461966112305565
+     "n": 3489358,
+     "skill_pct": 6.079651565311684
     },
     "13-24": {
-     "n": 4716233,
-     "skill_pct": 2.2242471826008248
+     "n": 6753357,
+     "skill_pct": 4.042068245340113
     },
     "25-48": {
-     "n": 3169853,
-     "skill_pct": 0.7421811435163961
+     "n": 4500560,
+     "skill_pct": 1.5484988823320722
     }
    }
   },
   "v025": {
-   "n": 12987275,
-   "brier_model": 0.0005148925236448322,
-   "brier_clim": 0.0005033558711191738,
-   "skill_pct": -2.2919475439926007,
+   "n": 18526626,
+   "brier_model": 0.0006420201983867557,
+   "brier_clim": 0.0006426481232237384,
+   "skill_pct": 0.097708966118637,
    "by_lead": {
     "01-06": {
-     "n": 2677158,
-     "skill_pct": -2.5359677153807825
+     "n": 3783351,
+     "skill_pct": 0.6268944676252941
     },
     "07-12": {
-     "n": 2424031,
-     "skill_pct": -3.6037680064630706
+     "n": 3489358,
+     "skill_pct": -0.2755938021390625
     },
     "13-24": {
-     "n": 4716233,
-     "skill_pct": -2.089268985576642
+     "n": 6753357,
+     "skill_pct": 0.054717943358384424
     },
     "25-48": {
-     "n": 3169853,
-     "skill_pct": -1.3233042001679962
+     "n": 4500560,
+     "skill_pct": 0.010726124139204263
     }
    }
   },
   "sub": {
-   "n": 12987275,
-   "brier_model": 0.005136978650139014,
-   "brier_clim": 0.005380126845221101,
-   "skill_pct": 4.519376625814376,
+   "n": 18526626,
+   "brier_model": 0.0053762687013637475,
+   "brier_clim": 0.005699888658202256,
+   "skill_pct": 5.6776540077289495,
    "by_lead": {
     "01-06": {
-     "n": 2677158,
-     "skill_pct": 10.444350426178472
+     "n": 3783351,
+     "skill_pct": 12.047153588469273
     },
     "07-12": {
-     "n": 2424031,
-     "skill_pct": 4.889120449196027
+     "n": 3489358,
+     "skill_pct": 6.51608688198988
     },
     "13-24": {
-     "n": 4716233,
-     "skill_pct": 3.496320576458256
+     "n": 6753357,
+     "skill_pct": 4.708929102655624
     },
     "25-48": {
-     "n": 3169853,
-     "skill_pct": 1.4078479375371766
+     "n": 4500560,
+     "skill_pct": 1.8206677248477687
     }
    }
   }
@@ -103,5356 +103,5846 @@
   "rule": "n>=3000 pairs AND >=10 v10 event-hours; skill>0 on v10 AND sub",
   "pass": [
    {
-    "icao": "KBBG",
-    "n": 12770,
-    "events_v10": 11,
-    "skill_v10": 41.4,
-    "skill_sub": 29.5
+    "icao": "KFAT",
+    "n": 18336,
+    "events_v10": 1845,
+    "skill_v10": 41.5,
+    "skill_sub": 32.5
    },
    {
-    "icao": "KROW",
-    "n": 11546,
-    "events_v10": 14,
-    "skill_v10": 36.6,
-    "skill_sub": 53.2
+    "icao": "KHOB",
+    "n": 18240,
+    "events_v10": 10,
+    "skill_v10": 39.6,
+    "skill_sub": 33.7
    },
    {
-    "icao": "KBTR",
-    "n": 12070,
-    "events_v10": 25,
-    "skill_v10": 33.8,
-    "skill_sub": 21.9
-   },
-   {
-    "icao": "KBHB",
-    "n": 11337,
-    "events_v10": 684,
-    "skill_v10": 32.6,
+    "icao": "KNLC",
+    "n": 18298,
+    "events_v10": 1428,
+    "skill_v10": 38.8,
     "skill_sub": 33.4
    },
    {
-    "icao": "CZBF",
-    "n": 13132,
-    "events_v10": 485,
-    "skill_v10": 27.7,
-    "skill_sub": 19.1
+    "icao": "CYPG",
+    "n": 7472,
+    "events_v10": 14,
+    "skill_v10": 38.6,
+    "skill_sub": 28.6
    },
    {
-    "icao": "KBQK",
-    "n": 14192,
-    "events_v10": 86,
-    "skill_v10": 25.1,
-    "skill_sub": 22.1
+    "icao": "KVIS",
+    "n": 18346,
+    "events_v10": 1605,
+    "skill_v10": 37.9,
+    "skill_sub": 37.8
    },
    {
-    "icao": "KGPT",
-    "n": 12841,
-    "events_v10": 23,
-    "skill_v10": 24.7,
-    "skill_sub": 23.2
+    "icao": "KBBG",
+    "n": 17855,
+    "events_v10": 16,
+    "skill_v10": 35.6,
+    "skill_sub": 26.8
    },
    {
-    "icao": "CYQK",
-    "n": 13130,
-    "events_v10": 41,
-    "skill_v10": 23.7,
-    "skill_sub": 23.2
+    "icao": "KMOD",
+    "n": 18101,
+    "events_v10": 1311,
+    "skill_v10": 35.2,
+    "skill_sub": 24.4
    },
    {
-    "icao": "CYZV",
-    "n": 13147,
-    "events_v10": 875,
-    "skill_v10": 23.3,
-    "skill_sub": 13.0
+    "icao": "KLND",
+    "n": 18173,
+    "events_v10": 146,
+    "skill_v10": 34.3,
+    "skill_sub": 16.5
    },
    {
-    "icao": "CYXX",
-    "n": 13291,
-    "events_v10": 43,
-    "skill_v10": 23.1,
-    "skill_sub": 10.3
-   },
-   {
-    "icao": "KALS",
-    "n": 12832,
-    "events_v10": 18,
-    "skill_v10": 23.1,
-    "skill_sub": 16.1
-   },
-   {
-    "icao": "KDUA",
-    "n": 13591,
-    "events_v10": 19,
-    "skill_v10": 22.7,
-    "skill_sub": 19.3
-   },
-   {
-    "icao": "KRDU",
-    "n": 12962,
-    "events_v10": 36,
-    "skill_v10": 22.4,
-    "skill_sub": 19.2
-   },
-   {
-    "icao": "CYQI",
-    "n": 13123,
-    "events_v10": 2282,
-    "skill_v10": 21.9,
-    "skill_sub": 22.0
-   },
-   {
-    "icao": "KSKA",
-    "n": 12249,
-    "events_v10": 21,
-    "skill_v10": 20.9,
-    "skill_sub": 16.3
-   },
-   {
-    "icao": "KRWF",
-    "n": 12536,
-    "events_v10": 19,
-    "skill_v10": 20.6,
-    "skill_sub": 22.2
-   },
-   {
-    "icao": "CYHZ",
-    "n": 13176,
-    "events_v10": 1062,
-    "skill_v10": 20.0,
-    "skill_sub": 15.8
-   },
-   {
-    "icao": "CYXL",
-    "n": 13255,
-    "events_v10": 42,
-    "skill_v10": 19.8,
-    "skill_sub": 8.2
-   },
-   {
-    "icao": "KGRF",
-    "n": 12481,
-    "events_v10": 93,
-    "skill_v10": 19.8,
-    "skill_sub": 17.7
+    "icao": "KMCE",
+    "n": 18244,
+    "events_v10": 1323,
+    "skill_v10": 34.1,
+    "skill_sub": 35.4
    },
    {
     "icao": "KVQQ",
-    "n": 13043,
+    "n": 18093,
     "events_v10": 112,
-    "skill_v10": 19.7,
-    "skill_sub": 9.2
+    "skill_v10": 34.1,
+    "skill_sub": 26.0
    },
    {
-    "icao": "KNCA",
-    "n": 5882,
-    "events_v10": 22,
-    "skill_v10": 19.5,
-    "skill_sub": 27.6
+    "icao": "KSCK",
+    "n": 18342,
+    "events_v10": 822,
+    "skill_v10": 33.6,
+    "skill_sub": 12.5
    },
    {
-    "icao": "KFFO",
-    "n": 12313,
-    "events_v10": 43,
-    "skill_v10": 19.4,
-    "skill_sub": 15.0
+    "icao": "KEGI",
+    "n": 17662,
+    "events_v10": 11,
+    "skill_v10": 33.1,
+    "skill_sub": 5.7
    },
    {
-    "icao": "KINL",
-    "n": 11992,
-    "events_v10": 70,
-    "skill_v10": 19.2,
-    "skill_sub": 20.6
+    "icao": "KSAC",
+    "n": 18256,
+    "events_v10": 828,
+    "skill_v10": 32.8,
+    "skill_sub": 29.1
    },
    {
-    "icao": "KAZO",
-    "n": 12578,
-    "events_v10": 85,
-    "skill_v10": 19.1,
-    "skill_sub": 18.6
+    "icao": "KBHB",
+    "n": 15670,
+    "events_v10": 684,
+    "skill_v10": 31.9,
+    "skill_sub": 32.9
    },
    {
-    "icao": "KMWH",
-    "n": 12675,
-    "events_v10": 17,
-    "skill_v10": 19.1,
-    "skill_sub": 15.1
+    "icao": "KSMF",
+    "n": 18247,
+    "events_v10": 1137,
+    "skill_v10": 31.7,
+    "skill_sub": 26.1
    },
    {
-    "icao": "KCIU",
-    "n": 12858,
-    "events_v10": 129,
-    "skill_v10": 18.5,
-    "skill_sub": 9.9
+    "icao": "KROW",
+    "n": 16932,
+    "events_v10": 14,
+    "skill_v10": 30.5,
+    "skill_sub": 30.7
    },
    {
-    "icao": "KTRK",
-    "n": 13739,
-    "events_v10": 75,
-    "skill_v10": 18.5,
-    "skill_sub": 18.0
+    "icao": "KBPT",
+    "n": 18111,
+    "events_v10": 14,
+    "skill_v10": 29.0,
+    "skill_sub": 33.5
    },
    {
-    "icao": "CYGP",
-    "n": 13363,
-    "events_v10": 559,
-    "skill_v10": 18.3,
-    "skill_sub": 17.4
+    "icao": "KLFK",
+    "n": 18321,
+    "events_v10": 15,
+    "skill_v10": 28.2,
+    "skill_sub": 6.1
    },
    {
-    "icao": "KEUG",
-    "n": 12880,
-    "events_v10": 108,
-    "skill_v10": 18.2,
-    "skill_sub": 17.3
+    "icao": "KDUA",
+    "n": 18945,
+    "events_v10": 19,
+    "skill_v10": 27.3,
+    "skill_sub": 20.9
    },
    {
-    "icao": "KCAR",
-    "n": 12947,
-    "events_v10": 317,
-    "skill_v10": 18.1,
-    "skill_sub": 6.7
+    "icao": "MMML",
+    "n": 15228,
+    "events_v10": 45,
+    "skill_v10": 26.1,
+    "skill_sub": 39.8
+   },
+   {
+    "icao": "CYYL",
+    "n": 18198,
+    "events_v10": 353,
+    "skill_v10": 25.7,
+    "skill_sub": 3.9
+   },
+   {
+    "icao": "CYQK",
+    "n": 18516,
+    "events_v10": 57,
+    "skill_v10": 23.8,
+    "skill_sub": 19.9
+   },
+   {
+    "icao": "KBQK",
+    "n": 19571,
+    "events_v10": 130,
+    "skill_v10": 23.7,
+    "skill_sub": 18.9
+   },
+   {
+    "icao": "KRWF",
+    "n": 17898,
+    "events_v10": 19,
+    "skill_v10": 22.9,
+    "skill_sub": 19.0
    },
    {
     "icao": "KBIL",
-    "n": 12947,
-    "events_v10": 19,
-    "skill_v10": 18.0,
-    "skill_sub": 11.5
-   },
-   {
-    "icao": "KTCM",
-    "n": 12421,
-    "events_v10": 122,
-    "skill_v10": 17.8,
-    "skill_sub": 14.2
-   },
-   {
-    "icao": "KMPV",
-    "n": 13048,
-    "events_v10": 1087,
-    "skill_v10": 17.5,
-    "skill_sub": 19.5
-   },
-   {
-    "icao": "CYHD",
-    "n": 13257,
-    "events_v10": 205,
-    "skill_v10": 17.2,
-    "skill_sub": 32.6
-   },
-   {
-    "icao": "KABR",
-    "n": 12870,
-    "events_v10": 111,
-    "skill_v10": 17.2,
-    "skill_sub": 17.7
-   },
-   {
-    "icao": "KCTB",
-    "n": 12889,
-    "events_v10": 202,
-    "skill_v10": 17.2,
-    "skill_sub": 14.4
-   },
-   {
-    "icao": "KDEN",
-    "n": 12722,
-    "events_v10": 64,
-    "skill_v10": 17.2,
-    "skill_sub": 10.7
-   },
-   {
-    "icao": "KLBB",
-    "n": 12899,
-    "events_v10": 15,
-    "skill_v10": 17.2,
-    "skill_sub": 10.3
-   },
-   {
-    "icao": "KLAA",
-    "n": 12924,
-    "events_v10": 10,
-    "skill_v10": 17.0,
-    "skill_sub": 5.8
-   },
-   {
-    "icao": "KCOS",
-    "n": 12717,
-    "events_v10": 27,
-    "skill_v10": 16.8,
-    "skill_sub": 12.3
-   },
-   {
-    "icao": "KCGI",
-    "n": 12591,
-    "events_v10": 326,
-    "skill_v10": 16.5,
-    "skill_sub": 11.3
-   },
-   {
-    "icao": "KDUJ",
-    "n": 13044,
-    "events_v10": 766,
-    "skill_v10": 16.5,
-    "skill_sub": 14.4
-   },
-   {
-    "icao": "KGEG",
-    "n": 12911,
-    "events_v10": 21,
-    "skill_v10": 16.5,
-    "skill_sub": 16.2
-   },
-   {
-    "icao": "KENW",
-    "n": 12746,
-    "events_v10": 230,
-    "skill_v10": 16.1,
-    "skill_sub": 10.7
-   },
-   {
-    "icao": "KGTF",
-    "n": 12837,
-    "events_v10": 119,
-    "skill_v10": 16.1,
-    "skill_sub": 8.7
-   },
-   {
-    "icao": "CYBC",
-    "n": 13210,
-    "events_v10": 428,
-    "skill_v10": 16.0,
-    "skill_sub": 9.3
-   },
-   {
-    "icao": "KPAE",
-    "n": 12867,
-    "events_v10": 334,
-    "skill_v10": 16.0,
-    "skill_sub": 11.9
-   },
-   {
-    "icao": "KGRB",
-    "n": 12952,
-    "events_v10": 73,
-    "skill_v10": 15.9,
-    "skill_sub": 17.7
-   },
-   {
-    "icao": "KORS",
-    "n": 13597,
-    "events_v10": 66,
-    "skill_v10": 15.9,
-    "skill_sub": 8.7
-   },
-   {
-    "icao": "CYSC",
-    "n": 12919,
-    "events_v10": 365,
-    "skill_v10": 15.7,
-    "skill_sub": 11.4
-   },
-   {
-    "icao": "KPLN",
-    "n": 11778,
-    "events_v10": 181,
-    "skill_v10": 15.7,
+    "n": 18333,
+    "events_v10": 24,
+    "skill_v10": 22.1,
     "skill_sub": 15.1
    },
    {
-    "icao": "KRKD",
-    "n": 12666,
-    "events_v10": 789,
-    "skill_v10": 15.7,
-    "skill_sub": 3.2
+    "icao": "KALS",
+    "n": 18161,
+    "events_v10": 18,
+    "skill_v10": 21.9,
+    "skill_sub": 14.0
    },
    {
-    "icao": "CYSJ",
-    "n": 12909,
-    "events_v10": 1171,
-    "skill_v10": 15.6,
-    "skill_sub": 15.4
+    "icao": "KSUU",
+    "n": 18066,
+    "events_v10": 922,
+    "skill_v10": 21.8,
+    "skill_sub": 13.4
    },
    {
-    "icao": "CYTS",
-    "n": 13111,
-    "events_v10": 138,
-    "skill_v10": 15.5,
-    "skill_sub": 11.8
+    "icao": "KGPT",
+    "n": 18227,
+    "events_v10": 45,
+    "skill_v10": 21.5,
+    "skill_sub": 18.5
    },
    {
-    "icao": "CYPR",
-    "n": 12486,
-    "events_v10": 1022,
-    "skill_v10": 15.1,
-    "skill_sub": 17.1
+    "icao": "KINL",
+    "n": 17374,
+    "events_v10": 70,
+    "skill_v10": 21.5,
+    "skill_sub": 20.8
    },
    {
-    "icao": "CYYN",
-    "n": 13186,
-    "events_v10": 62,
-    "skill_v10": 15.1,
-    "skill_sub": 8.5
+    "icao": "KMER",
+    "n": 6750,
+    "events_v10": 301,
+    "skill_v10": 21.5,
+    "skill_sub": 32.5
    },
    {
-    "icao": "KGLD",
-    "n": 12837,
-    "events_v10": 146,
-    "skill_v10": 14.9,
-    "skill_sub": 11.1
+    "icao": "KLBB",
+    "n": 18285,
+    "events_v10": 15,
+    "skill_v10": 21.3,
+    "skill_sub": 11.9
    },
    {
-    "icao": "CYLJ",
-    "n": 8225,
-    "events_v10": 166,
-    "skill_v10": 14.8,
+    "icao": "KBBD",
+    "n": 19598,
+    "events_v10": 10,
+    "skill_v10": 21.2,
+    "skill_sub": 13.9
+   },
+   {
+    "icao": "KRDM",
+    "n": 18282,
+    "events_v10": 845,
+    "skill_v10": 21.1,
+    "skill_sub": 9.0
+   },
+   {
+    "icao": "KCOS",
+    "n": 18103,
+    "events_v10": 27,
+    "skill_v10": 20.8,
+    "skill_sub": 13.4
+   },
+   {
+    "icao": "CYQI",
+    "n": 18507,
+    "events_v10": 2380,
+    "skill_v10": 20.6,
+    "skill_sub": 21.6
+   },
+   {
+    "icao": "CYHZ",
+    "n": 18560,
+    "events_v10": 1359,
+    "skill_v10": 20.2,
+    "skill_sub": 16.7
+   },
+   {
+    "icao": "CYXX",
+    "n": 18675,
+    "events_v10": 43,
+    "skill_v10": 20.0,
+    "skill_sub": 8.7
+   },
+   {
+    "icao": "KNCA",
+    "n": 6727,
+    "events_v10": 22,
+    "skill_v10": 20.0,
+    "skill_sub": 27.6
+   },
+   {
+    "icao": "CZBF",
+    "n": 18516,
+    "events_v10": 485,
+    "skill_v10": 19.4,
+    "skill_sub": 17.4
+   },
+   {
+    "icao": "KCDR",
+    "n": 17443,
+    "events_v10": 95,
+    "skill_v10": 19.4,
+    "skill_sub": 2.9
+   },
+   {
+    "icao": "KXWA",
+    "n": 18301,
+    "events_v10": 65,
+    "skill_v10": 19.3,
     "skill_sub": 10.4
    },
    {
     "icao": "KORH",
-    "n": 12872,
-    "events_v10": 458,
-    "skill_v10": 14.7,
-    "skill_sub": 15.3
-   },
-   {
-    "icao": "KSGH",
-    "n": 12629,
-    "events_v10": 197,
-    "skill_v10": 14.7,
-    "skill_sub": 11.0
-   },
-   {
-    "icao": "CYLD",
-    "n": 9501,
-    "events_v10": 69,
-    "skill_v10": 14.6,
-    "skill_sub": 4.3
-   },
-   {
-    "icao": "KEGI",
-    "n": 12296,
-    "events_v10": 11,
-    "skill_v10": 14.6,
-    "skill_sub": 5.1
-   },
-   {
-    "icao": "CYZH",
-    "n": 13093,
-    "events_v10": 13,
-    "skill_v10": 14.5,
-    "skill_sub": 11.8
-   },
-   {
-    "icao": "KDLH",
-    "n": 12734,
-    "events_v10": 209,
-    "skill_v10": 14.5,
-    "skill_sub": 11.3
-   },
-   {
-    "icao": "KBFF",
-    "n": 12892,
-    "events_v10": 24,
-    "skill_v10": 14.4,
-    "skill_sub": 9.0
-   },
-   {
-    "icao": "CYEN",
-    "n": 13274,
-    "events_v10": 63,
-    "skill_v10": 14.3,
-    "skill_sub": 13.5
-   },
-   {
-    "icao": "KBTV",
-    "n": 12963,
-    "events_v10": 156,
-    "skill_v10": 14.1,
-    "skill_sub": 10.5
-   },
-   {
-    "icao": "KMKE",
-    "n": 12940,
-    "events_v10": 133,
-    "skill_v10": 14.0,
-    "skill_sub": 10.8
-   },
-   {
-    "icao": "CYGV",
-    "n": 13285,
-    "events_v10": 845,
-    "skill_v10": 13.9,
-    "skill_sub": 14.0
-   },
-   {
-    "icao": "KNUW",
-    "n": 12361,
-    "events_v10": 830,
-    "skill_v10": 13.9,
-    "skill_sub": 9.5
-   },
-   {
-    "icao": "CYZP",
-    "n": 12848,
-    "events_v10": 340,
-    "skill_v10": 13.8,
-    "skill_sub": 1.7
-   },
-   {
-    "icao": "KBBD",
-    "n": 14219,
-    "events_v10": 10,
-    "skill_v10": 13.7,
-    "skill_sub": 10.6
-   },
-   {
-    "icao": "KDBQ",
-    "n": 12958,
-    "events_v10": 378,
-    "skill_v10": 13.7,
-    "skill_sub": 9.6
-   },
-   {
-    "icao": "KESC",
-    "n": 12991,
-    "events_v10": 226,
-    "skill_v10": 13.7,
-    "skill_sub": 12.0
-   },
-   {
-    "icao": "KZZV",
-    "n": 12949,
-    "events_v10": 432,
-    "skill_v10": 13.6,
-    "skill_sub": 14.9
-   },
-   {
-    "icao": "KBZN",
-    "n": 12747,
-    "events_v10": 39,
-    "skill_v10": 13.5,
-    "skill_sub": 6.1
-   },
-   {
-    "icao": "KJHW",
-    "n": 13032,
-    "events_v10": 564,
-    "skill_v10": 13.5,
-    "skill_sub": 8.9
-   },
-   {
-    "icao": "PAGM",
-    "n": 7279,
-    "events_v10": 215,
-    "skill_v10": 13.5,
-    "skill_sub": 5.4
-   },
-   {
-    "icao": "KSZL",
-    "n": 12358,
-    "events_v10": 39,
-    "skill_v10": 13.4,
-    "skill_sub": 12.2
-   },
-   {
-    "icao": "CYFC",
-    "n": 12966,
-    "events_v10": 253,
-    "skill_v10": 13.3,
-    "skill_sub": 11.1
-   },
-   {
-    "icao": "CYQT",
-    "n": 13325,
-    "events_v10": 102,
-    "skill_v10": 13.3,
-    "skill_sub": 9.3
-   },
-   {
-    "icao": "KDAY",
-    "n": 13001,
-    "events_v10": 73,
-    "skill_v10": 13.3,
-    "skill_sub": 9.8
-   },
-   {
-    "icao": "KELM",
-    "n": 12862,
-    "events_v10": 754,
-    "skill_v10": 13.3,
-    "skill_sub": 8.9
-   },
-   {
-    "icao": "KSTP",
-    "n": 12864,
-    "events_v10": 23,
-    "skill_v10": 13.2,
-    "skill_sub": 6.6
-   },
-   {
-    "icao": "KBFD",
-    "n": 13031,
-    "events_v10": 541,
-    "skill_v10": 13.1,
-    "skill_sub": 18.8
-   },
-   {
-    "icao": "KDTW",
-    "n": 12861,
-    "events_v10": 34,
-    "skill_v10": 12.9,
-    "skill_sub": 18.1
-   },
-   {
-    "icao": "KLAN",
-    "n": 12811,
-    "events_v10": 135,
-    "skill_v10": 12.9,
-    "skill_sub": 14.4
-   },
-   {
-    "icao": "KSTJ",
-    "n": 12994,
-    "events_v10": 483,
-    "skill_v10": 12.9,
-    "skill_sub": 13.2
-   },
-   {
-    "icao": "CYTR",
-    "n": 13286,
-    "events_v10": 72,
-    "skill_v10": 12.8,
-    "skill_sub": 4.3
-   },
-   {
-    "icao": "KITH",
-    "n": 12575,
-    "events_v10": 329,
-    "skill_v10": 12.8,
-    "skill_sub": 14.3
-   },
-   {
-    "icao": "KGFL",
-    "n": 9436,
-    "events_v10": 581,
-    "skill_v10": 12.7,
-    "skill_sub": 11.6
-   },
-   {
-    "icao": "KLCK",
-    "n": 12681,
-    "events_v10": 109,
-    "skill_v10": 12.7,
-    "skill_sub": 9.4
-   },
-   {
-    "icao": "CYWG",
-    "n": 13280,
-    "events_v10": 23,
-    "skill_v10": 12.6,
-    "skill_sub": 11.0
-   },
-   {
-    "icao": "CYKY",
-    "n": 12702,
-    "events_v10": 48,
-    "skill_v10": 12.5,
+    "n": 18258,
+    "events_v10": 704,
+    "skill_v10": 19.2,
     "skill_sub": 16.2
    },
    {
-    "icao": "CYQU",
-    "n": 13391,
-    "events_v10": 198,
-    "skill_v10": 12.3,
-    "skill_sub": 11.9
-   },
-   {
-    "icao": "CYVO",
-    "n": 13169,
-    "events_v10": 24,
-    "skill_v10": 12.3,
-    "skill_sub": 29.0
-   },
-   {
-    "icao": "KCID",
-    "n": 12774,
-    "events_v10": 273,
-    "skill_v10": 12.3,
-    "skill_sub": 7.2
-   },
-   {
-    "icao": "KJMS",
-    "n": 12903,
-    "events_v10": 97,
-    "skill_v10": 12.2,
-    "skill_sub": 9.6
-   },
-   {
-    "icao": "CYOO",
-    "n": 13099,
-    "events_v10": 59,
-    "skill_v10": 12.1,
-    "skill_sub": 7.7
-   },
-   {
-    "icao": "KBTL",
-    "n": 12484,
-    "events_v10": 78,
-    "skill_v10": 12.0,
-    "skill_sub": 12.9
-   },
-   {
-    "icao": "KATW",
-    "n": 13343,
-    "events_v10": 128,
-    "skill_v10": 11.9,
-    "skill_sub": 10.4
-   },
-   {
-    "icao": "KDAN",
-    "n": 12665,
-    "events_v10": 62,
-    "skill_v10": 11.8,
-    "skill_sub": 6.0
-   },
-   {
-    "icao": "KTYS",
-    "n": 12935,
-    "events_v10": 132,
-    "skill_v10": 11.8,
-    "skill_sub": 10.0
-   },
-   {
-    "icao": "KAGC",
-    "n": 12921,
-    "events_v10": 326,
-    "skill_v10": 11.6,
-    "skill_sub": 9.6
-   },
-   {
-    "icao": "KRST",
-    "n": 12919,
-    "events_v10": 161,
-    "skill_v10": 11.6,
-    "skill_sub": 8.9
-   },
-   {
-    "icao": "KMMV",
-    "n": 12837,
-    "events_v10": 38,
-    "skill_v10": 11.4,
-    "skill_sub": 25.6
-   },
-   {
-    "icao": "KBPI",
-    "n": 12725,
-    "events_v10": 28,
-    "skill_v10": 11.3,
-    "skill_sub": 3.9
-   },
-   {
-    "icao": "KCCY",
-    "n": 13797,
-    "events_v10": 198,
-    "skill_v10": 11.2,
-    "skill_sub": 11.6
-   },
-   {
-    "icao": "KJXN",
-    "n": 12924,
-    "events_v10": 158,
-    "skill_v10": 11.2,
-    "skill_sub": 6.4
-   },
-   {
-    "icao": "CYEG",
-    "n": 13333,
-    "events_v10": 242,
-    "skill_v10": 11.1,
-    "skill_sub": 8.6
-   },
-   {
-    "icao": "KBIS",
-    "n": 12907,
-    "events_v10": 30,
-    "skill_v10": 10.7,
-    "skill_sub": 7.9
-   },
-   {
-    "icao": "KXWA",
-    "n": 12915,
-    "events_v10": 60,
-    "skill_v10": 10.7,
-    "skill_sub": 8.5
-   },
-   {
-    "icao": "CYOD",
-    "n": 13349,
-    "events_v10": 265,
-    "skill_v10": 10.6,
-    "skill_sub": 12.7
-   },
-   {
-    "icao": "CYQW",
-    "n": 13200,
-    "events_v10": 355,
-    "skill_v10": 10.6,
-    "skill_sub": 9.1
-   },
-   {
-    "icao": "KBFI",
-    "n": 12801,
-    "events_v10": 19,
-    "skill_v10": 10.6,
-    "skill_sub": 6.3
-   },
-   {
-    "icao": "KOLM",
-    "n": 12955,
-    "events_v10": 278,
-    "skill_v10": 10.6,
-    "skill_sub": 10.3
-   },
-   {
-    "icao": "PATQ",
-    "n": 7396,
-    "events_v10": 87,
-    "skill_v10": 10.6,
-    "skill_sub": 11.3
-   },
-   {
-    "icao": "KSHR",
-    "n": 12655,
-    "events_v10": 31,
-    "skill_v10": 10.5,
-    "skill_sub": 9.6
-   },
-   {
-    "icao": "KBLI",
-    "n": 12908,
-    "events_v10": 290,
-    "skill_v10": 10.4,
-    "skill_sub": 8.2
-   },
-   {
-    "icao": "KMOT",
-    "n": 12952,
-    "events_v10": 13,
-    "skill_v10": 10.4,
-    "skill_sub": 17.6
-   },
-   {
-    "icao": "KSRR",
-    "n": 13944,
-    "events_v10": 68,
-    "skill_v10": 10.4,
-    "skill_sub": 8.7
-   },
-   {
-    "icao": "CYKF",
-    "n": 13067,
-    "events_v10": 196,
-    "skill_v10": 10.2,
-    "skill_sub": 11.9
-   },
-   {
-    "icao": "KCRQ",
-    "n": 12808,
-    "events_v10": 89,
-    "skill_v10": 10.2,
-    "skill_sub": 8.4
-   },
-   {
-    "icao": "CYYW",
-    "n": 13225,
-    "events_v10": 130,
-    "skill_v10": 10.1,
-    "skill_sub": 9.1
-   },
-   {
-    "icao": "KEEN",
-    "n": 13096,
-    "events_v10": 976,
-    "skill_v10": 10.1,
-    "skill_sub": 3.2
-   },
-   {
-    "icao": "KHUL",
-    "n": 12293,
-    "events_v10": 155,
-    "skill_v10": 10.1,
-    "skill_sub": 13.6
-   },
-   {
-    "icao": "KMFD",
-    "n": 12935,
-    "events_v10": 79,
-    "skill_v10": 10.1,
-    "skill_sub": 7.2
-   },
-   {
-    "icao": "KIRK",
-    "n": 13034,
-    "events_v10": 390,
-    "skill_v10": 10.0,
-    "skill_sub": 11.1
-   },
-   {
-    "icao": "KSLK",
-    "n": 12956,
-    "events_v10": 919,
-    "skill_v10": 10.0,
-    "skill_sub": 8.1
-   },
-   {
-    "icao": "CYND",
-    "n": 8954,
+    "icao": "KRDU",
+    "n": 18348,
     "events_v10": 36,
-    "skill_v10": 9.9,
-    "skill_sub": 6.2
+    "skill_v10": 19.2,
+    "skill_sub": 18.6
    },
    {
-    "icao": "KPTK",
-    "n": 12889,
-    "events_v10": 118,
-    "skill_v10": 9.9,
-    "skill_sub": 7.6
+    "icao": "KEWN",
+    "n": 14780,
+    "events_v10": 30,
+    "skill_v10": 18.6,
+    "skill_sub": 11.9
    },
    {
-    "icao": "KAOO",
-    "n": 12590,
-    "events_v10": 413,
-    "skill_v10": 9.8,
-    "skill_sub": 10.5
+    "icao": "CYQM",
+    "n": 18540,
+    "events_v10": 484,
+    "skill_v10": 18.5,
+    "skill_sub": 6.1
    },
    {
-    "icao": "KVCT",
-    "n": 13010,
-    "events_v10": 149,
-    "skill_v10": 9.8,
-    "skill_sub": 8.7
+    "icao": "CYBK",
+    "n": 18381,
+    "events_v10": 42,
+    "skill_v10": 18.5,
+    "skill_sub": 14.3
    },
    {
-    "icao": "KGRI",
-    "n": 12950,
-    "events_v10": 366,
-    "skill_v10": 9.7,
-    "skill_sub": 6.7
+    "icao": "CYEN",
+    "n": 18658,
+    "events_v10": 68,
+    "skill_v10": 18.3,
+    "skill_sub": 13.9
    },
    {
-    "icao": "CYXZ",
-    "n": 8501,
-    "events_v10": 358,
-    "skill_v10": 9.6,
-    "skill_sub": 8.1
+    "icao": "KATL",
+    "n": 18245,
+    "events_v10": 15,
+    "skill_v10": 18.3,
+    "skill_sub": 16.4
    },
    {
-    "icao": "KACK",
-    "n": 12802,
-    "events_v10": 458,
-    "skill_v10": 9.6,
-    "skill_sub": 0.4
+    "icao": "KAUS",
+    "n": 18264,
+    "events_v10": 10,
+    "skill_v10": 17.9,
+    "skill_sub": 8.3
    },
    {
-    "icao": "KCMH",
-    "n": 13192,
-    "events_v10": 55,
-    "skill_v10": 9.5,
-    "skill_sub": 6.8
-   },
-   {
-    "icao": "KRNH",
-    "n": 13491,
-    "events_v10": 201,
-    "skill_v10": 9.5,
-    "skill_sub": 11.7
-   },
-   {
-    "icao": "KTBN",
-    "n": 12188,
-    "events_v10": 121,
-    "skill_v10": 9.5,
-    "skill_sub": 10.6
-   },
-   {
-    "icao": "KGRR",
-    "n": 12913,
-    "events_v10": 86,
-    "skill_v10": 9.4,
-    "skill_sub": 0.4
-   },
-   {
-    "icao": "MMIO",
-    "n": 8937,
-    "events_v10": 45,
-    "skill_v10": 9.4,
-    "skill_sub": 0.3
-   },
-   {
-    "icao": "KOLU",
-    "n": 12955,
-    "events_v10": 357,
-    "skill_v10": 9.2,
-    "skill_sub": 8.6
-   },
-   {
-    "icao": "KBRD",
-    "n": 12827,
-    "events_v10": 214,
-    "skill_v10": 9.1,
-    "skill_sub": 3.4
-   },
-   {
-    "icao": "KJST",
-    "n": 12910,
-    "events_v10": 604,
-    "skill_v10": 9.1,
-    "skill_sub": 6.7
-   },
-   {
-    "icao": "KRHI",
-    "n": 12919,
-    "events_v10": 517,
-    "skill_v10": 9.1,
-    "skill_sub": 18.3
-   },
-   {
-    "icao": "KCLM",
-    "n": 12912,
-    "events_v10": 382,
-    "skill_v10": 9.0,
-    "skill_sub": 9.7
-   },
-   {
-    "icao": "KVPZ",
-    "n": 11758,
-    "events_v10": 392,
-    "skill_v10": 9.0,
-    "skill_sub": 10.1
-   },
-   {
-    "icao": "PABR",
-    "n": 7243,
-    "events_v10": 211,
-    "skill_v10": 9.0,
-    "skill_sub": 3.4
-   },
-   {
-    "icao": "CYSB",
-    "n": 12962,
-    "events_v10": 184,
-    "skill_v10": 8.9,
-    "skill_sub": 7.3
-   },
-   {
-    "icao": "KIKK",
-    "n": 13807,
-    "events_v10": 168,
-    "skill_v10": 8.9,
+    "icao": "KAND",
+    "n": 18258,
+    "events_v10": 10,
+    "skill_v10": 17.3,
     "skill_sub": 5.6
    },
    {
-    "icao": "CYAM",
-    "n": 13193,
-    "events_v10": 98,
-    "skill_v10": 8.8,
-    "skill_sub": 3.5
+    "icao": "CYYN",
+    "n": 18570,
+    "events_v10": 225,
+    "skill_v10": 17.1,
+    "skill_sub": 7.2
    },
    {
-    "icao": "KLWB",
-    "n": 13660,
-    "events_v10": 1595,
-    "skill_v10": 8.8,
-    "skill_sub": 6.7
+    "icao": "CYZV",
+    "n": 18531,
+    "events_v10": 923,
+    "skill_v10": 17.1,
+    "skill_sub": 11.1
    },
    {
-    "icao": "CYYZ",
-    "n": 13277,
-    "events_v10": 12,
-    "skill_v10": 8.7,
-    "skill_sub": 5.8
+    "icao": "KBPK",
+    "n": 13581,
+    "events_v10": 13,
+    "skill_v10": 17.1,
+    "skill_sub": 0.3
    },
    {
-    "icao": "KCWA",
-    "n": 13029,
-    "events_v10": 97,
-    "skill_v10": 8.7,
-    "skill_sub": 0.6
+    "icao": "KMFR",
+    "n": 18251,
+    "events_v10": 773,
+    "skill_v10": 17.0,
+    "skill_sub": 10.9
    },
    {
-    "icao": "KISO",
-    "n": 12924,
-    "events_v10": 177,
-    "skill_v10": 8.7,
-    "skill_sub": 6.9
-   },
-   {
-    "icao": "KMMT",
-    "n": 11803,
-    "events_v10": 142,
-    "skill_v10": 8.7,
-    "skill_sub": 5.7
-   },
-   {
-    "icao": "PASA",
-    "n": 7495,
-    "events_v10": 316,
-    "skill_v10": 8.7,
-    "skill_sub": 4.9
-   },
-   {
-    "icao": "CYTH",
-    "n": 13176,
-    "events_v10": 131,
-    "skill_v10": 8.6,
-    "skill_sub": 7.0
-   },
-   {
-    "icao": "KILN",
-    "n": 12596,
-    "events_v10": 140,
-    "skill_v10": 8.6,
-    "skill_sub": 6.7
-   },
-   {
-    "icao": "KSAW",
-    "n": 13333,
-    "events_v10": 400,
-    "skill_v10": 8.6,
-    "skill_sub": 4.9
-   },
-   {
-    "icao": "KTOP",
-    "n": 12869,
-    "events_v10": 104,
-    "skill_v10": 8.6,
-    "skill_sub": 2.1
-   },
-   {
-    "icao": "CYBR",
-    "n": 13203,
-    "events_v10": 101,
-    "skill_v10": 8.5,
-    "skill_sub": 9.1
-   },
-   {
-    "icao": "KDVL",
-    "n": 12967,
-    "events_v10": 94,
-    "skill_v10": 8.5,
-    "skill_sub": 6.7
-   },
-   {
-    "icao": "KUKI",
-    "n": 12776,
-    "events_v10": 11,
-    "skill_v10": 8.5,
+    "icao": "CYXL",
+    "n": 18636,
+    "events_v10": 47,
+    "skill_v10": 16.8,
     "skill_sub": 7.8
    },
    {
-    "icao": "KEAU",
-    "n": 12969,
-    "events_v10": 67,
-    "skill_v10": 8.4,
-    "skill_sub": 15.6
-   },
-   {
-    "icao": "KHRO",
-    "n": 12863,
-    "events_v10": 36,
-    "skill_v10": 8.4,
-    "skill_sub": 21.5
-   },
-   {
-    "icao": "KLBL",
-    "n": 12980,
-    "events_v10": 18,
-    "skill_v10": 8.3,
-    "skill_sub": 1.5
-   },
-   {
-    "icao": "KDET",
-    "n": 12834,
-    "events_v10": 34,
-    "skill_v10": 8.2,
-    "skill_sub": 7.1
-   },
-   {
-    "icao": "KWYS",
-    "n": 13965,
-    "events_v10": 480,
-    "skill_v10": 8.2,
+    "icao": "KVCT",
+    "n": 18396,
+    "events_v10": 267,
+    "skill_v10": 16.7,
     "skill_sub": 10.0
    },
    {
-    "icao": "KFKL",
-    "n": 12958,
-    "events_v10": 423,
-    "skill_v10": 8.1,
-    "skill_sub": 2.3
-   },
-   {
-    "icao": "KMHK",
-    "n": 12906,
-    "events_v10": 53,
-    "skill_v10": 8.1,
-    "skill_sub": 5.4
-   },
-   {
-    "icao": "KMRB",
-    "n": 12759,
-    "events_v10": 116,
-    "skill_v10": 8.1,
-    "skill_sub": 3.8
-   },
-   {
-    "icao": "KPKB",
-    "n": 12926,
-    "events_v10": 546,
-    "skill_v10": 8.1,
-    "skill_sub": 6.1
-   },
-   {
-    "icao": "KTRI",
-    "n": 12939,
-    "events_v10": 485,
-    "skill_v10": 8.1,
-    "skill_sub": 4.2
-   },
-   {
-    "icao": "CYYL",
-    "n": 12813,
-    "events_v10": 134,
-    "skill_v10": 8.0,
-    "skill_sub": 12.9
-   },
-   {
-    "icao": "KCOU",
-    "n": 13017,
+    "icao": "KGTF",
+    "n": 18223,
     "events_v10": 119,
-    "skill_v10": 8.0,
-    "skill_sub": 3.1
+    "skill_v10": 16.6,
+    "skill_sub": 8.6
    },
    {
-    "icao": "KLBE",
-    "n": 12827,
-    "events_v10": 376,
-    "skill_v10": 8.0,
-    "skill_sub": 9.1
+    "icao": "CYHD",
+    "n": 17982,
+    "events_v10": 210,
+    "skill_v10": 16.5,
+    "skill_sub": 31.7
    },
    {
-    "icao": "KOGB",
-    "n": 11490,
-    "events_v10": 70,
-    "skill_v10": 8.0,
-    "skill_sub": 4.7
+    "icao": "KABR",
+    "n": 18256,
+    "events_v10": 111,
+    "skill_v10": 16.5,
+    "skill_sub": 16.6
    },
    {
-    "icao": "PAKW",
-    "n": 7284,
-    "events_v10": 106,
-    "skill_v10": 8.0,
-    "skill_sub": 3.4
+    "icao": "KBAB",
+    "n": 17850,
+    "events_v10": 440,
+    "skill_v10": 16.2,
+    "skill_sub": 14.4
    },
    {
-    "icao": "KCDR",
-    "n": 12060,
-    "events_v10": 22,
-    "skill_v10": 7.9,
-    "skill_sub": 2.9
+    "icao": "CYGP",
+    "n": 18747,
+    "events_v10": 925,
+    "skill_v10": 16.1,
+    "skill_sub": 13.6
    },
    {
-    "icao": "KCON",
-    "n": 12981,
-    "events_v10": 248,
-    "skill_v10": 7.9,
-    "skill_sub": 10.7
-   },
-   {
-    "icao": "CYXU",
-    "n": 13048,
-    "events_v10": 218,
-    "skill_v10": 7.8,
-    "skill_sub": 7.1
-   },
-   {
-    "icao": "KLVS",
-    "n": 12593,
-    "events_v10": 48,
-    "skill_v10": 7.8,
-    "skill_sub": 6.9
+    "icao": "KGRB",
+    "n": 18338,
+    "events_v10": 73,
+    "skill_v10": 16.1,
+    "skill_sub": 17.4
    },
    {
     "icao": "KPIR",
-    "n": 12947,
-    "events_v10": 69,
-    "skill_v10": 7.8,
-    "skill_sub": 6.1
+    "n": 18333,
+    "events_v10": 415,
+    "skill_v10": 16.0,
+    "skill_sub": 11.6
    },
    {
-    "icao": "KESF",
-    "n": 13050,
-    "events_v10": 275,
-    "skill_v10": 7.7,
+    "icao": "KALW",
+    "n": 18184,
+    "events_v10": 566,
+    "skill_v10": 15.9,
+    "skill_sub": 12.0
+   },
+   {
+    "icao": "KFFO",
+    "n": 17652,
+    "events_v10": 43,
+    "skill_v10": 15.8,
+    "skill_sub": 13.2
+   },
+   {
+    "icao": "KENW",
+    "n": 18128,
+    "events_v10": 230,
+    "skill_v10": 15.7,
+    "skill_sub": 10.1
+   },
+   {
+    "icao": "KMOT",
+    "n": 18338,
+    "events_v10": 13,
+    "skill_v10": 15.6,
+    "skill_sub": 17.1
+   },
+   {
+    "icao": "CYTS",
+    "n": 18495,
+    "events_v10": 138,
+    "skill_v10": 15.3,
+    "skill_sub": 11.0
+   },
+   {
+    "icao": "KGLD",
+    "n": 18219,
+    "events_v10": 146,
+    "skill_v10": 15.0,
+    "skill_sub": 11.1
+   },
+   {
+    "icao": "KRKD",
+    "n": 18052,
+    "events_v10": 789,
+    "skill_v10": 15.0,
+    "skill_sub": 2.9
+   },
+   {
+    "icao": "KDUJ",
+    "n": 18430,
+    "events_v10": 766,
+    "skill_v10": 14.7,
+    "skill_sub": 13.9
+   },
+   {
+    "icao": "KSUZ",
+    "n": 17001,
+    "events_v10": 34,
+    "skill_v10": 14.7,
+    "skill_sub": 12.0
+   },
+   {
+    "icao": "KLBX",
+    "n": 16575,
+    "events_v10": 183,
+    "skill_v10": 14.6,
+    "skill_sub": 31.4
+   },
+   {
+    "icao": "KMCC",
+    "n": 19656,
+    "events_v10": 1053,
+    "skill_v10": 14.5,
+    "skill_sub": 14.6
+   },
+   {
+    "icao": "KAIA",
+    "n": 18266,
+    "events_v10": 239,
+    "skill_v10": 14.4,
+    "skill_sub": 2.6
+   },
+   {
+    "icao": "CYSJ",
+    "n": 18298,
+    "events_v10": 1171,
+    "skill_v10": 14.3,
+    "skill_sub": 15.0
+   },
+   {
+    "icao": "KMPV",
+    "n": 18336,
+    "events_v10": 1112,
+    "skill_v10": 14.3,
+    "skill_sub": 18.2
+   },
+   {
+    "icao": "KCRQ",
+    "n": 18194,
+    "events_v10": 89,
+    "skill_v10": 14.2,
+    "skill_sub": 19.4
+   },
+   {
+    "icao": "KCPR",
+    "n": 18160,
+    "events_v10": 83,
+    "skill_v10": 14.1,
+    "skill_sub": 0.4
+   },
+   {
+    "icao": "KNKX",
+    "n": 18238,
+    "events_v10": 45,
+    "skill_v10": 14.1,
+    "skill_sub": 22.8
+   },
+   {
+    "icao": "MMIO",
+    "n": 12519,
+    "events_v10": 111,
+    "skill_v10": 14.0,
+    "skill_sub": 12.5
+   },
+   {
+    "icao": "KDBQ",
+    "n": 18344,
+    "events_v10": 378,
+    "skill_v10": 13.8,
+    "skill_sub": 9.5
+   },
+   {
+    "icao": "KORS",
+    "n": 18604,
+    "events_v10": 66,
+    "skill_v10": 13.8,
     "skill_sub": 6.6
    },
    {
-    "icao": "KFOE",
-    "n": 12758,
-    "events_v10": 71,
-    "skill_v10": 7.7,
-    "skill_sub": 4.3
+    "icao": "KCTB",
+    "n": 18102,
+    "events_v10": 325,
+    "skill_v10": 13.7,
+    "skill_sub": 10.9
    },
    {
-    "icao": "KDIK",
-    "n": 12360,
-    "events_v10": 128,
-    "skill_v10": 7.6,
-    "skill_sub": 6.1
+    "icao": "KAGS",
+    "n": 18212,
+    "events_v10": 113,
+    "skill_v10": 13.6,
+    "skill_sub": 17.2
    },
    {
-    "icao": "KMCI",
-    "n": 12959,
-    "events_v10": 97,
-    "skill_v10": 7.5,
-    "skill_sub": 6.3
+    "icao": "KMKE",
+    "n": 18326,
+    "events_v10": 133,
+    "skill_v10": 13.6,
+    "skill_sub": 10.3
    },
    {
-    "icao": "KCHA",
-    "n": 12973,
-    "events_v10": 39,
-    "skill_v10": 7.4,
-    "skill_sub": 7.6
+    "icao": "KNUW",
+    "n": 17234,
+    "events_v10": 855,
+    "skill_v10": 13.6,
+    "skill_sub": 9.0
    },
    {
-    "icao": "KMCB",
-    "n": 12825,
-    "events_v10": 58,
-    "skill_v10": 7.4,
-    "skill_sub": 5.2
+    "icao": "KSRR",
+    "n": 19319,
+    "events_v10": 68,
+    "skill_v10": 13.6,
+    "skill_sub": 11.7
    },
    {
-    "icao": "KMCW",
-    "n": 12901,
-    "events_v10": 217,
-    "skill_v10": 7.4,
-    "skill_sub": 8.2
+    "icao": "CYBR",
+    "n": 18589,
+    "events_v10": 253,
+    "skill_v10": 13.5,
+    "skill_sub": 9.1
    },
    {
-    "icao": "CYQG",
-    "n": 13200,
-    "events_v10": 90,
-    "skill_v10": 7.3,
+    "icao": "KESC",
+    "n": 18377,
+    "events_v10": 226,
+    "skill_v10": 13.5,
+    "skill_sub": 11.5
+   },
+   {
+    "icao": "KSTP",
+    "n": 18247,
+    "events_v10": 23,
+    "skill_v10": 13.5,
     "skill_sub": 5.7
    },
    {
-    "icao": "KRDR",
-    "n": 12108,
+    "icao": "KHBG",
+    "n": 17948,
+    "events_v10": 345,
+    "skill_v10": 13.4,
+    "skill_sub": 15.9
+   },
+   {
+    "icao": "KSZL",
+    "n": 17690,
+    "events_v10": 39,
+    "skill_v10": 13.4,
+    "skill_sub": 12.1
+   },
+   {
+    "icao": "KPAE",
+    "n": 18252,
+    "events_v10": 432,
+    "skill_v10": 13.3,
+    "skill_sub": 10.6
+   },
+   {
+    "icao": "KGEG",
+    "n": 18297,
+    "events_v10": 971,
+    "skill_v10": 13.2,
+    "skill_sub": 20.6
+   },
+   {
+    "icao": "CYPR",
+    "n": 17864,
+    "events_v10": 1117,
+    "skill_v10": 13.1,
+    "skill_sub": 14.3
+   },
+   {
+    "icao": "CYLD",
+    "n": 13010,
+    "events_v10": 69,
+    "skill_v10": 13.0,
+    "skill_sub": 3.5
+   },
+   {
+    "icao": "KSGH",
+    "n": 18015,
+    "events_v10": 197,
+    "skill_v10": 13.0,
+    "skill_sub": 10.7
+   },
+   {
+    "icao": "KELM",
+    "n": 18223,
+    "events_v10": 754,
+    "skill_v10": 12.9,
+    "skill_sub": 6.9
+   },
+   {
+    "icao": "KBOI",
+    "n": 18271,
+    "events_v10": 25,
+    "skill_v10": 12.8,
+    "skill_sub": 22.5
+   },
+   {
+    "icao": "KSTJ",
+    "n": 18376,
+    "events_v10": 483,
+    "skill_v10": 12.8,
+    "skill_sub": 12.8
+   },
+   {
+    "icao": "MMRX",
+    "n": 11986,
+    "events_v10": 48,
+    "skill_v10": 12.8,
+    "skill_sub": 8.2
+   },
+   {
+    "icao": "CYZP",
+    "n": 18226,
+    "events_v10": 365,
+    "skill_v10": 12.6,
+    "skill_sub": 1.2
+   },
+   {
+    "icao": "KCGI",
+    "n": 17950,
+    "events_v10": 355,
+    "skill_v10": 12.5,
+    "skill_sub": 10.3
+   },
+   {
+    "icao": "KNIP",
+    "n": 17718,
+    "events_v10": 48,
+    "skill_v10": 12.5,
+    "skill_sub": 11.0
+   },
+   {
+    "icao": "KRST",
+    "n": 18301,
+    "events_v10": 161,
+    "skill_v10": 12.5,
+    "skill_sub": 9.3
+   },
+   {
+    "icao": "CYQU",
+    "n": 18774,
+    "events_v10": 198,
+    "skill_v10": 12.3,
+    "skill_sub": 11.4
+   },
+   {
+    "icao": "CYTH",
+    "n": 18560,
+    "events_v10": 252,
+    "skill_v10": 12.3,
+    "skill_sub": 1.8
+   },
+   {
+    "icao": "KMCB",
+    "n": 18211,
+    "events_v10": 83,
+    "skill_v10": 12.3,
+    "skill_sub": 4.6
+   },
+   {
+    "icao": "CYQQ",
+    "n": 18796,
+    "events_v10": 18,
+    "skill_v10": 12.2,
+    "skill_sub": 6.9
+   },
+   {
+    "icao": "CYQT",
+    "n": 18714,
+    "events_v10": 102,
+    "skill_v10": 12.2,
+    "skill_sub": 8.5
+   },
+   {
+    "icao": "KCID",
+    "n": 18116,
+    "events_v10": 273,
+    "skill_v10": 12.2,
+    "skill_sub": 6.8
+   },
+   {
+    "icao": "PABR",
+    "n": 12625,
+    "events_v10": 215,
+    "skill_v10": 12.2,
+    "skill_sub": 3.2
+   },
+   {
+    "icao": "KNFG",
+    "n": 16135,
+    "events_v10": 10,
+    "skill_v10": 12.1,
+    "skill_sub": 5.5
+   },
+   {
+    "icao": "KCAR",
+    "n": 18330,
+    "events_v10": 318,
+    "skill_v10": 12.0,
+    "skill_sub": 4.7
+   },
+   {
+    "icao": "KITH",
+    "n": 17789,
+    "events_v10": 329,
+    "skill_v10": 12.0,
+    "skill_sub": 13.8
+   },
+   {
+    "icao": "KPNS",
+    "n": 18241,
+    "events_v10": 13,
+    "skill_v10": 12.0,
+    "skill_sub": 82.0
+   },
+   {
+    "icao": "CYFC",
+    "n": 18347,
+    "events_v10": 328,
+    "skill_v10": 11.9,
+    "skill_sub": 9.2
+   },
+   {
+    "icao": "KPGV",
+    "n": 18898,
+    "events_v10": 61,
+    "skill_v10": 11.9,
+    "skill_sub": 10.2
+   },
+   {
+    "icao": "CYGV",
+    "n": 18669,
+    "events_v10": 892,
+    "skill_v10": 11.8,
+    "skill_sub": 13.2
+   },
+   {
+    "icao": "KATW",
+    "n": 18680,
+    "events_v10": 128,
+    "skill_v10": 11.8,
+    "skill_sub": 10.1
+   },
+   {
+    "icao": "KCCY",
+    "n": 19078,
+    "events_v10": 198,
+    "skill_v10": 11.8,
+    "skill_sub": 11.4
+   },
+   {
+    "icao": "KZZV",
+    "n": 18332,
+    "events_v10": 432,
+    "skill_v10": 11.8,
+    "skill_sub": 14.6
+   },
+   {
+    "icao": "MMPG",
+    "n": 7434,
+    "events_v10": 11,
+    "skill_v10": 11.7,
+    "skill_sub": 2.3
+   },
+   {
+    "icao": "KEVW",
+    "n": 17698,
+    "events_v10": 76,
+    "skill_v10": 11.6,
+    "skill_sub": 4.5
+   },
+   {
+    "icao": "KLVS",
+    "n": 17979,
+    "events_v10": 48,
+    "skill_v10": 11.6,
+    "skill_sub": 8.5
+   },
+   {
+    "icao": "KGFL",
+    "n": 14822,
+    "events_v10": 581,
+    "skill_v10": 11.5,
+    "skill_sub": 11.4
+   },
+   {
+    "icao": "KJHW",
+    "n": 18418,
+    "events_v10": 662,
+    "skill_v10": 11.5,
+    "skill_sub": 9.1
+   },
+   {
+    "icao": "KPLN",
+    "n": 17129,
+    "events_v10": 229,
+    "skill_v10": 11.5,
+    "skill_sub": 8.8
+   },
+   {
+    "icao": "CYQR",
+    "n": 18810,
+    "events_v10": 99,
+    "skill_v10": 11.4,
+    "skill_sub": 5.1
+   },
+   {
+    "icao": "KEDC",
+    "n": 19824,
+    "events_v10": 50,
+    "skill_v10": 11.4,
+    "skill_sub": 8.6
+   },
+   {
+    "icao": "CYBC",
+    "n": 18594,
+    "events_v10": 428,
+    "skill_v10": 11.3,
+    "skill_sub": 8.7
+   },
+   {
+    "icao": "KNDZ",
+    "n": 16111,
+    "events_v10": 55,
+    "skill_v10": 11.3,
+    "skill_sub": 10.5
+   },
+   {
+    "icao": "KSNY",
+    "n": 7560,
+    "events_v10": 17,
+    "skill_v10": 11.2,
+    "skill_sub": 18.4
+   },
+   {
+    "icao": "PAGM",
+    "n": 12665,
+    "events_v10": 262,
+    "skill_v10": 11.1,
+    "skill_sub": 5.4
+   },
+   {
+    "icao": "CYSC",
+    "n": 18302,
+    "events_v10": 365,
+    "skill_v10": 11.0,
+    "skill_sub": 10.0
+   },
+   {
+    "icao": "KAZO",
+    "n": 17964,
+    "events_v10": 85,
+    "skill_v10": 10.9,
+    "skill_sub": 16.2
+   },
+   {
+    "icao": "KCIU",
+    "n": 18243,
+    "events_v10": 273,
+    "skill_v10": 10.7,
+    "skill_sub": 6.5
+   },
+   {
+    "icao": "KDEN",
+    "n": 18108,
+    "events_v10": 117,
+    "skill_v10": 10.7,
+    "skill_sub": 12.3
+   },
+   {
+    "icao": "KKLS",
+    "n": 17411,
+    "events_v10": 52,
+    "skill_v10": 10.6,
+    "skill_sub": 4.4
+   },
+   {
+    "icao": "KHRO",
+    "n": 18249,
+    "events_v10": 41,
+    "skill_v10": 10.5,
+    "skill_sub": 17.1
+   },
+   {
+    "icao": "KBTV",
+    "n": 18349,
+    "events_v10": 156,
+    "skill_v10": 10.4,
+    "skill_sub": 9.5
+   },
+   {
+    "icao": "KCEW",
+    "n": 18022,
+    "events_v10": 90,
+    "skill_v10": 10.4,
+    "skill_sub": 5.2
+   },
+   {
+    "icao": "KMLS",
+    "n": 18294,
+    "events_v10": 15,
+    "skill_v10": 10.4,
+    "skill_sub": 0.8
+   },
+   {
+    "icao": "KMMT",
+    "n": 17140,
+    "events_v10": 142,
+    "skill_v10": 10.2,
+    "skill_sub": 6.4
+   },
+   {
+    "icao": "KCXO",
+    "n": 18224,
+    "events_v10": 53,
+    "skill_v10": 10.1,
+    "skill_sub": 13.8
+   },
+   {
+    "icao": "KDIK",
+    "n": 17742,
+    "events_v10": 128,
+    "skill_v10": 10.1,
+    "skill_sub": 7.0
+   },
+   {
+    "icao": "KBRD",
+    "n": 18209,
+    "events_v10": 214,
+    "skill_v10": 10.0,
+    "skill_sub": 3.2
+   },
+   {
+    "icao": "KVAD",
+    "n": 17548,
+    "events_v10": 36,
+    "skill_v10": 10.0,
+    "skill_sub": 4.1
+   },
+   {
+    "icao": "KAGC",
+    "n": 18307,
+    "events_v10": 351,
+    "skill_v10": 9.9,
+    "skill_sub": 8.5
+   },
+   {
+    "icao": "KTLH",
+    "n": 18140,
+    "events_v10": 29,
+    "skill_v10": 9.9,
+    "skill_sub": 25.0
+   },
+   {
+    "icao": "CYEG",
+    "n": 18717,
+    "events_v10": 329,
+    "skill_v10": 9.8,
+    "skill_sub": 9.1
+   },
+   {
+    "icao": "KCRP",
+    "n": 18444,
+    "events_v10": 124,
+    "skill_v10": 9.8,
+    "skill_sub": 3.5
+   },
+   {
+    "icao": "KCRW",
+    "n": 18340,
+    "events_v10": 910,
+    "skill_v10": 9.8,
+    "skill_sub": 1.5
+   },
+   {
+    "icao": "KCWA",
+    "n": 18367,
+    "events_v10": 97,
+    "skill_v10": 9.8,
+    "skill_sub": 0.9
+   },
+   {
+    "icao": "CYSB",
+    "n": 18305,
+    "events_v10": 374,
+    "skill_v10": 9.7,
+    "skill_sub": 6.5
+   },
+   {
+    "icao": "CYXZ",
+    "n": 11644,
+    "events_v10": 363,
+    "skill_v10": 9.7,
+    "skill_sub": 7.8
+   },
+   {
+    "icao": "KOGB",
+    "n": 16876,
+    "events_v10": 70,
+    "skill_v10": 9.7,
+    "skill_sub": 5.6
+   },
+   {
+    "icao": "CYMJ",
+    "n": 8150,
+    "events_v10": 16,
+    "skill_v10": 9.5,
+    "skill_sub": 14.1
+   },
+   {
+    "icao": "KLCK",
+    "n": 17954,
+    "events_v10": 109,
+    "skill_v10": 9.5,
+    "skill_sub": 8.9
+   },
+   {
+    "icao": "KDVL",
+    "n": 18353,
+    "events_v10": 135,
+    "skill_v10": 9.4,
+    "skill_sub": 5.5
+   },
+   {
+    "icao": "KGRI",
+    "n": 18336,
+    "events_v10": 366,
+    "skill_v10": 9.4,
+    "skill_sub": 6.4
+   },
+   {
+    "icao": "KLAN",
+    "n": 18149,
+    "events_v10": 135,
+    "skill_v10": 9.4,
+    "skill_sub": 14.0
+   },
+   {
+    "icao": "KBJC",
+    "n": 18010,
+    "events_v10": 10,
+    "skill_v10": 9.2,
+    "skill_sub": 2.0
+   },
+   {
+    "icao": "KPBF",
+    "n": 18407,
+    "events_v10": 25,
+    "skill_v10": 9.2,
+    "skill_sub": 67.4
+   },
+   {
+    "icao": "KACK",
+    "n": 16875,
+    "events_v10": 483,
+    "skill_v10": 9.1,
+    "skill_sub": 0.5
+   },
+   {
+    "icao": "KRND",
+    "n": 17752,
+    "events_v10": 20,
+    "skill_v10": 9.1,
+    "skill_sub": 9.4
+   },
+   {
+    "icao": "CYYW",
+    "n": 18615,
+    "events_v10": 130,
+    "skill_v10": 9.0,
+    "skill_sub": 8.1
+   },
+   {
+    "icao": "KRNH",
+    "n": 18873,
+    "events_v10": 201,
+    "skill_v10": 9.0,
+    "skill_sub": 11.1
+   },
+   {
+    "icao": "KTVC",
+    "n": 18239,
+    "events_v10": 12,
+    "skill_v10": 9.0,
+    "skill_sub": 4.1
+   },
+   {
+    "icao": "KCMH",
+    "n": 18578,
+    "events_v10": 55,
+    "skill_v10": 8.9,
+    "skill_sub": 6.2
+   },
+   {
+    "icao": "KCVO",
+    "n": 18239,
+    "events_v10": 397,
+    "skill_v10": 8.9,
+    "skill_sub": 0.7
+   },
+   {
+    "icao": "KEEN",
+    "n": 18482,
+    "events_v10": 976,
+    "skill_v10": 8.9,
+    "skill_sub": 2.9
+   },
+   {
+    "icao": "KIRK",
+    "n": 18420,
+    "events_v10": 390,
+    "skill_v10": 8.9,
+    "skill_sub": 10.8
+   },
+   {
+    "icao": "MMZC",
+    "n": 17432,
+    "events_v10": 271,
+    "skill_v10": 8.9,
+    "skill_sub": 9.6
+   },
+   {
+    "icao": "KTBN",
+    "n": 17522,
+    "events_v10": 121,
+    "skill_v10": 8.8,
+    "skill_sub": 10.0
+   },
+   {
+    "icao": "KOLU",
+    "n": 18341,
+    "events_v10": 357,
+    "skill_v10": 8.6,
+    "skill_sub": 7.9
+   },
+   {
+    "icao": "CYOD",
+    "n": 18733,
+    "events_v10": 383,
+    "skill_v10": 8.5,
+    "skill_sub": 10.2
+   },
+   {
+    "icao": "KGRF",
+    "n": 17818,
+    "events_v10": 273,
+    "skill_v10": 8.5,
+    "skill_sub": 7.7
+   },
+   {
+    "icao": "KISO",
+    "n": 18165,
+    "events_v10": 177,
+    "skill_v10": 8.5,
+    "skill_sub": 6.4
+   },
+   {
+    "icao": "KMHR",
+    "n": 19749,
+    "events_v10": 713,
+    "skill_v10": 8.4,
+    "skill_sub": 1.5
+   },
+   {
+    "icao": "KSAW",
+    "n": 18646,
+    "events_v10": 400,
+    "skill_v10": 8.4,
+    "skill_sub": 5.0
+   },
+   {
+    "icao": "KBAD",
+    "n": 17725,
+    "events_v10": 13,
+    "skill_v10": 8.3,
+    "skill_sub": 20.8
+   },
+   {
+    "icao": "KLWB",
+    "n": 18551,
+    "events_v10": 1595,
+    "skill_v10": 8.3,
+    "skill_sub": 6.7
+   },
+   {
+    "icao": "KMCW",
+    "n": 18259,
+    "events_v10": 217,
+    "skill_v10": 8.3,
+    "skill_sub": 8.4
+   },
+   {
+    "icao": "KTOP",
+    "n": 18183,
+    "events_v10": 104,
+    "skill_v10": 8.3,
+    "skill_sub": 2.8
+   },
+   {
+    "icao": "PASA",
+    "n": 12881,
+    "events_v10": 365,
+    "skill_v10": 8.3,
+    "skill_sub": 4.5
+   },
+   {
+    "icao": "KALI",
+    "n": 13169,
+    "events_v10": 117,
+    "skill_v10": 8.1,
+    "skill_sub": 6.8
+   },
+   {
+    "icao": "KBLI",
+    "n": 18294,
+    "events_v10": 388,
+    "skill_v10": 8.1,
+    "skill_sub": 6.6
+   },
+   {
+    "icao": "KMIB",
+    "n": 17982,
+    "events_v10": 81,
+    "skill_v10": 8.1,
+    "skill_sub": 5.1
+   },
+   {
+    "icao": "KRHI",
+    "n": 18305,
+    "events_v10": 517,
+    "skill_v10": 8.1,
+    "skill_sub": 17.4
+   },
+   {
+    "icao": "KSHR",
+    "n": 18041,
+    "events_v10": 31,
+    "skill_v10": 8.0,
+    "skill_sub": 8.8
+   },
+   {
+    "icao": "PADE",
+    "n": 12365,
+    "events_v10": 48,
+    "skill_v10": 7.9,
+    "skill_sub": 4.0
+   },
+   {
+    "icao": "KMHK",
+    "n": 18245,
+    "events_v10": 53,
+    "skill_v10": 7.8,
+    "skill_sub": 5.2
+   },
+   {
+    "icao": "KPHF",
+    "n": 18264,
+    "events_v10": 63,
+    "skill_v10": 7.8,
+    "skill_sub": 14.8
+   },
+   {
+    "icao": "CYSP",
+    "n": 7907,
+    "events_v10": 331,
+    "skill_v10": 7.7,
+    "skill_sub": 4.0
+   },
+   {
+    "icao": "KBFD",
+    "n": 18102,
+    "events_v10": 614,
+    "skill_v10": 7.7,
+    "skill_sub": 17.8
+   },
+   {
+    "icao": "KFOE",
+    "n": 18144,
     "events_v10": 71,
+    "skill_v10": 7.6,
+    "skill_sub": 4.1
+   },
+   {
+    "icao": "KRAP",
+    "n": 18191,
+    "events_v10": 46,
+    "skill_v10": 7.6,
+    "skill_sub": 6.2
+   },
+   {
+    "icao": "KHOU",
+    "n": 18266,
+    "events_v10": 19,
+    "skill_v10": 7.5,
+    "skill_sub": 81.4
+   },
+   {
+    "icao": "KMCI",
+    "n": 18345,
+    "events_v10": 97,
+    "skill_v10": 7.5,
+    "skill_sub": 6.7
+   },
+   {
+    "icao": "CYZU",
+    "n": 13531,
+    "events_v10": 329,
+    "skill_v10": 7.3,
+    "skill_sub": 3.1
+   },
+   {
+    "icao": "KRIW",
+    "n": 18221,
+    "events_v10": 54,
+    "skill_v10": 7.3,
+    "skill_sub": 1.9
+   },
+   {
+    "icao": "KTIW",
+    "n": 18245,
+    "events_v10": 204,
+    "skill_v10": 7.3,
+    "skill_sub": 6.5
+   },
+   {
+    "icao": "PAED",
+    "n": 12649,
+    "events_v10": 150,
     "skill_v10": 7.3,
     "skill_sub": 2.8
    },
    {
-    "icao": "KAGS",
-    "n": 12826,
-    "events_v10": 113,
-    "skill_v10": 7.2,
-    "skill_sub": 7.1
-   },
-   {
-    "icao": "KUIN",
-    "n": 12930,
-    "events_v10": 166,
-    "skill_v10": 7.2,
-    "skill_sub": 3.3
-   },
-   {
-    "icao": "CYYU",
-    "n": 13167,
-    "events_v10": 138,
-    "skill_v10": 7.1,
-    "skill_sub": 4.3
-   },
-   {
-    "icao": "KACY",
-    "n": 8351,
-    "events_v10": 63,
-    "skill_v10": 7.1,
-    "skill_sub": 12.1
-   },
-   {
-    "icao": "KHLG",
-    "n": 12894,
-    "events_v10": 656,
-    "skill_v10": 7.1,
-    "skill_sub": 10.6
-   },
-   {
-    "icao": "KLNS",
-    "n": 12977,
-    "events_v10": 200,
-    "skill_v10": 7.1,
-    "skill_sub": 3.1
-   },
-   {
-    "icao": "KPIT",
-    "n": 13038,
-    "events_v10": 150,
-    "skill_v10": 7.1,
-    "skill_sub": 6.6
-   },
-   {
-    "icao": "PAKP",
-    "n": 6844,
-    "events_v10": 81,
-    "skill_v10": 7.1,
-    "skill_sub": 14.6
-   },
-   {
-    "icao": "KBMI",
-    "n": 12928,
-    "events_v10": 130,
-    "skill_v10": 7.0,
-    "skill_sub": 0.8
-   },
-   {
-    "icao": "KEAR",
-    "n": 12859,
-    "events_v10": 287,
-    "skill_v10": 6.9,
-    "skill_sub": 4.4
-   },
-   {
-    "icao": "KEVW",
-    "n": 12556,
-    "events_v10": 76,
-    "skill_v10": 6.9,
-    "skill_sub": 3.1
-   },
-   {
-    "icao": "PADE",
-    "n": 6979,
-    "events_v10": 48,
-    "skill_v10": 6.9,
-    "skill_sub": 4.7
-   },
-   {
-    "icao": "CYQQ",
-    "n": 13407,
-    "events_v10": 18,
-    "skill_v10": 6.8,
-    "skill_sub": 4.3
-   },
-   {
-    "icao": "KMIB",
-    "n": 12705,
-    "events_v10": 81,
-    "skill_v10": 6.8,
-    "skill_sub": 4.9
-   },
-   {
-    "icao": "KPAH",
-    "n": 12766,
-    "events_v10": 94,
-    "skill_v10": 6.7,
-    "skill_sub": 11.6
-   },
-   {
-    "icao": "CZFA",
-    "n": 7822,
-    "events_v10": 51,
-    "skill_v10": 6.7,
-    "skill_sub": 7.5
-   },
-   {
-    "icao": "CYOW",
-    "n": 13404,
-    "events_v10": 144,
-    "skill_v10": 6.6,
-    "skill_sub": 3.0
-   },
-   {
-    "icao": "KFDY",
-    "n": 12881,
-    "events_v10": 69,
-    "skill_v10": 6.6,
-    "skill_sub": 5.2
-   },
-   {
-    "icao": "CYQA",
-    "n": 13262,
-    "events_v10": 190,
-    "skill_v10": 6.5,
-    "skill_sub": 11.9
-   },
-   {
-    "icao": "KCMX",
-    "n": 12399,
-    "events_v10": 123,
-    "skill_v10": 6.5,
-    "skill_sub": 4.8
-   },
-   {
-    "icao": "KRAP",
-    "n": 12805,
-    "events_v10": 46,
-    "skill_v10": 6.4,
-    "skill_sub": 6.7
-   },
-   {
-    "icao": "KSSC",
-    "n": 12577,
-    "events_v10": 159,
-    "skill_v10": 6.4,
+    "icao": "PAOT",
+    "n": 12776,
+    "events_v10": 47,
+    "skill_v10": 7.3,
     "skill_sub": 1.0
    },
    {
-    "icao": "CYQR",
-    "n": 13425,
-    "events_v10": 86,
-    "skill_v10": 6.3,
-    "skill_sub": 4.1
+    "icao": "KLAR",
+    "n": 18286,
+    "events_v10": 142,
+    "skill_v10": 7.2,
+    "skill_sub": 0.2
    },
    {
-    "icao": "KFNT",
-    "n": 12753,
-    "events_v10": 99,
+    "icao": "KMYV",
+    "n": 11326,
+    "events_v10": 482,
+    "skill_v10": 7.2,
+    "skill_sub": 5.3
+   },
+   {
+    "icao": "KCAE",
+    "n": 18348,
+    "events_v10": 91,
+    "skill_v10": 7.0,
+    "skill_sub": 7.7
+   },
+   {
+    "icao": "KLBE",
+    "n": 17997,
+    "events_v10": 376,
+    "skill_v10": 7.0,
+    "skill_sub": 8.4
+   },
+   {
+    "icao": "KPKB",
+    "n": 16526,
+    "events_v10": 571,
+    "skill_v10": 7.0,
+    "skill_sub": 5.5
+   },
+   {
+    "icao": "KTYS",
+    "n": 18321,
+    "events_v10": 255,
+    "skill_v10": 7.0,
+    "skill_sub": 5.7
+   },
+   {
+    "icao": "KJXN",
+    "n": 18310,
+    "events_v10": 158,
+    "skill_v10": 6.9,
+    "skill_sub": 5.2
+   },
+   {
+    "icao": "PANC",
+    "n": 12594,
+    "events_v10": 158,
+    "skill_v10": 6.9,
+    "skill_sub": 6.3
+   },
+   {
+    "icao": "KAXN",
+    "n": 18267,
+    "events_v10": 96,
+    "skill_v10": 6.8,
+    "skill_sub": 0.1
+   },
+   {
+    "icao": "KAOO",
+    "n": 17976,
+    "events_v10": 413,
+    "skill_v10": 6.7,
+    "skill_sub": 9.8
+   },
+   {
+    "icao": "KBNA",
+    "n": 18317,
+    "events_v10": 50,
+    "skill_v10": 6.7,
+    "skill_sub": 5.9
+   },
+   {
+    "icao": "KDAN",
+    "n": 18051,
+    "events_v10": 109,
+    "skill_v10": 6.7,
+    "skill_sub": 2.8
+   },
+   {
+    "icao": "KIKK",
+    "n": 19136,
+    "events_v10": 168,
+    "skill_v10": 6.7,
+    "skill_sub": 4.6
+   },
+   {
+    "icao": "KRDR",
+    "n": 17420,
+    "events_v10": 71,
+    "skill_v10": 6.7,
+    "skill_sub": 2.5
+   },
+   {
+    "icao": "KSFB",
+    "n": 18109,
+    "events_v10": 13,
+    "skill_v10": 6.7,
+    "skill_sub": 64.8
+   },
+   {
+    "icao": "KVPZ",
+    "n": 17096,
+    "events_v10": 436,
+    "skill_v10": 6.7,
+    "skill_sub": 8.3
+   },
+   {
+    "icao": "PABA",
+    "n": 11485,
+    "events_v10": 378,
+    "skill_v10": 6.7,
+    "skill_sub": 5.5
+   },
+   {
+    "icao": "KBTR",
+    "n": 17456,
+    "events_v10": 25,
+    "skill_v10": 6.6,
+    "skill_sub": 6.6
+   },
+   {
+    "icao": "KCLM",
+    "n": 18294,
+    "events_v10": 491,
+    "skill_v10": 6.6,
+    "skill_sub": 8.7
+   },
+   {
+    "icao": "KCMX",
+    "n": 17760,
+    "events_v10": 235,
+    "skill_v10": 6.6,
+    "skill_sub": 3.2
+   },
+   {
+    "icao": "KDLH",
+    "n": 18120,
+    "events_v10": 408,
+    "skill_v10": 6.6,
+    "skill_sub": 4.8
+   },
+   {
+    "icao": "KPUW",
+    "n": 18159,
+    "events_v10": 25,
+    "skill_v10": 6.5,
+    "skill_sub": 8.0
+   },
+   {
+    "icao": "KVEL",
+    "n": 17916,
+    "events_v10": 10,
+    "skill_v10": 6.5,
+    "skill_sub": 1.4
+   },
+   {
+    "icao": "CYQV",
+    "n": 17591,
+    "events_v10": 196,
+    "skill_v10": 6.4,
+    "skill_sub": 3.0
+   },
+   {
+    "icao": "KHLG",
+    "n": 18280,
+    "events_v10": 656,
+    "skill_v10": 6.4,
+    "skill_sub": 10.4
+   },
+   {
+    "icao": "CYQW",
+    "n": 18580,
+    "events_v10": 574,
     "skill_v10": 6.3,
     "skill_sub": 6.9
    },
    {
-    "icao": "KHVR",
-    "n": 12756,
-    "events_v10": 31,
+    "icao": "KJST",
+    "n": 18296,
+    "events_v10": 652,
     "skill_v10": 6.3,
-    "skill_sub": 10.4
+    "skill_sub": 6.1
    },
    {
-    "icao": "KVTN",
-    "n": 12897,
-    "events_v10": 132,
-    "skill_v10": 6.3,
-    "skill_sub": 6.6
+    "icao": "KAPA",
+    "n": 18213,
+    "events_v10": 37,
+    "skill_v10": 6.2,
+    "skill_sub": 1.2
    },
    {
-    "icao": "KFAR",
-    "n": 12822,
-    "events_v10": 26,
-    "skill_v10": 6.1,
-    "skill_sub": 9.4
+    "icao": "KDAY",
+    "n": 18383,
+    "events_v10": 97,
+    "skill_v10": 6.2,
+    "skill_sub": 8.9
+   },
+   {
+    "icao": "KEAR",
+    "n": 18245,
+    "events_v10": 287,
+    "skill_v10": 6.2,
+    "skill_sub": 4.1
+   },
+   {
+    "icao": "KLNS",
+    "n": 18363,
+    "events_v10": 200,
+    "skill_v10": 6.2,
+    "skill_sub": 3.3
+   },
+   {
+    "icao": "KNBG",
+    "n": 18215,
+    "events_v10": 160,
+    "skill_v10": 6.2,
+    "skill_sub": 24.5
+   },
+   {
+    "icao": "KSSC",
+    "n": 17887,
+    "events_v10": 159,
+    "skill_v10": 6.2,
+    "skill_sub": 1.2
    },
    {
     "icao": "KOFK",
-    "n": 12813,
+    "n": 18203,
     "events_v10": 267,
     "skill_v10": 6.1,
-    "skill_sub": 9.3
+    "skill_sub": 8.9
    },
    {
-    "icao": "KALN",
-    "n": 13428,
-    "events_v10": 32,
+    "icao": "KVTN",
+    "n": 12954,
+    "events_v10": 132,
+    "skill_v10": 6.1,
+    "skill_sub": 6.6
+   },
+   {
+    "icao": "KFKL",
+    "n": 18344,
+    "events_v10": 498,
     "skill_v10": 6.0,
-    "skill_sub": 3.6
-   },
-   {
-    "icao": "CYSP",
-    "n": 5740,
-    "events_v10": 315,
-    "skill_v10": 5.9,
-    "skill_sub": 3.8
-   },
-   {
-    "icao": "KLBX",
-    "n": 11190,
-    "events_v10": 90,
-    "skill_v10": 5.9,
-    "skill_sub": 11.5
-   },
-   {
-    "icao": "KOMA",
-    "n": 12834,
-    "events_v10": 157,
-    "skill_v10": 5.9,
-    "skill_sub": 5.7
+    "skill_sub": 1.2
    },
    {
     "icao": "KWWR",
-    "n": 13459,
+    "n": 17919,
     "events_v10": 26,
-    "skill_v10": 5.9,
-    "skill_sub": 30.4
+    "skill_v10": 6.0,
+    "skill_sub": 31.1
    },
    {
-    "icao": "PAHO",
-    "n": 7266,
-    "events_v10": 14,
+    "icao": "KEAU",
+    "n": 18349,
+    "events_v10": 67,
     "skill_v10": 5.9,
+    "skill_sub": 14.1
+   },
+   {
+    "icao": "KRWL",
+    "n": 12080,
+    "events_v10": 25,
+    "skill_v10": 5.9,
+    "skill_sub": 21.5
+   },
+   {
+    "icao": "KECG",
+    "n": 18285,
+    "events_v10": 135,
+    "skill_v10": 5.8,
+    "skill_sub": 10.4
+   },
+   {
+    "icao": "KECP",
+    "n": 18102,
+    "events_v10": 84,
+    "skill_v10": 5.8,
     "skill_sub": 2.9
    },
    {
-    "icao": "PABA",
-    "n": 6099,
-    "events_v10": 345,
-    "skill_v10": 5.9,
-    "skill_sub": 5.8
-   },
-   {
-    "icao": "KLBT",
-    "n": 12303,
-    "events_v10": 319,
+    "icao": "KOMA",
+    "n": 18195,
+    "events_v10": 157,
     "skill_v10": 5.8,
-    "skill_sub": 6.0
+    "skill_sub": 5.5
    },
    {
-    "icao": "KMBG",
-    "n": 12713,
-    "events_v10": 33,
+    "icao": "PASV",
+    "n": 12443,
+    "events_v10": 216,
     "skill_v10": 5.8,
-    "skill_sub": 9.9
+    "skill_sub": 4.8
    },
    {
-    "icao": "KMIE",
-    "n": 12823,
-    "events_v10": 166,
-    "skill_v10": 5.8,
-    "skill_sub": 6.5
-   },
-   {
-    "icao": "KMTC",
-    "n": 11471,
-    "events_v10": 57,
-    "skill_v10": 5.8,
-    "skill_sub": 6.0
-   },
-   {
-    "icao": "KBGR",
-    "n": 12960,
-    "events_v10": 363,
+    "icao": "CYAM",
+    "n": 18582,
+    "events_v10": 245,
     "skill_v10": 5.7,
-    "skill_sub": 8.8
+    "skill_sub": 2.9
    },
    {
-    "icao": "KMBS",
-    "n": 12730,
-    "events_v10": 51,
+    "icao": "KFSM",
+    "n": 18245,
+    "events_v10": 50,
     "skill_v10": 5.7,
-    "skill_sub": 2.5
+    "skill_sub": 7.1
    },
    {
-    "icao": "MMDO",
-    "n": 8928,
-    "events_v10": 18,
-    "skill_v10": 5.7,
-    "skill_sub": 3.0
-   },
-   {
-    "icao": "CYHM",
-    "n": 13308,
-    "events_v10": 238,
-    "skill_v10": 5.4,
-    "skill_sub": 4.5
-   },
-   {
-    "icao": "KNMM",
-    "n": 12803,
-    "events_v10": 20,
-    "skill_v10": 5.4,
-    "skill_sub": 6.7
-   },
-   {
-    "icao": "PALU",
-    "n": 7074,
-    "events_v10": 335,
-    "skill_v10": 5.4,
+    "icao": "KMCN",
+    "n": 18273,
+    "events_v10": 122,
+    "skill_v10": 5.6,
     "skill_sub": 1.8
    },
    {
+    "icao": "CZFA",
+    "n": 9899,
+    "events_v10": 51,
+    "skill_v10": 5.6,
+    "skill_sub": 6.3
+   },
+   {
+    "icao": "PAAQ",
+    "n": 12539,
+    "events_v10": 141,
+    "skill_v10": 5.6,
+    "skill_sub": 3.4
+   },
+   {
+    "icao": "KCLT",
+    "n": 18185,
+    "events_v10": 24,
+    "skill_v10": 5.5,
+    "skill_sub": 1.7
+   },
+   {
+    "icao": "KBAZ",
+    "n": 18393,
+    "events_v10": 73,
+    "skill_v10": 5.4,
+    "skill_sub": 4.0
+   },
+   {
+    "icao": "KCON",
+    "n": 18269,
+    "events_v10": 321,
+    "skill_v10": 5.4,
+    "skill_sub": 9.5
+   },
+   {
+    "icao": "KOKB",
+    "n": 18292,
+    "events_v10": 163,
+    "skill_v10": 5.4,
+    "skill_sub": 1.4
+   },
+   {
+    "icao": "KLBT",
+    "n": 17689,
+    "events_v10": 319,
+    "skill_v10": 5.3,
+    "skill_sub": 5.6
+   },
+   {
+    "icao": "KPIT",
+    "n": 18424,
+    "events_v10": 150,
+    "skill_v10": 5.3,
+    "skill_sub": 6.2
+   },
+   {
     "icao": "KTVF",
-    "n": 12862,
+    "n": 18248,
     "events_v10": 128,
     "skill_v10": 5.3,
     "skill_sub": 7.3
    },
    {
-    "icao": "CYQB",
-    "n": 13110,
-    "events_v10": 133,
+    "icao": "KDDC",
+    "n": 18291,
+    "events_v10": 29,
     "skill_v10": 5.2,
-    "skill_sub": 2.5
+    "skill_sub": 11.3
    },
    {
-    "icao": "KLNK",
-    "n": 12929,
-    "events_v10": 98,
-    "skill_v10": 5.1,
-    "skill_sub": 0.8
-   },
-   {
-    "icao": "KOTM",
-    "n": 4299,
-    "events_v10": 115,
-    "skill_v10": 5.1,
-    "skill_sub": 3.9
-   },
-   {
-    "icao": "KRGA",
-    "n": 13672,
-    "events_v10": 184,
-    "skill_v10": 5.1,
-    "skill_sub": 6.5
-   },
-   {
-    "icao": "CYZX",
-    "n": 13132,
-    "events_v10": 299,
-    "skill_v10": 5.0,
+    "icao": "KFAR",
+    "n": 18185,
+    "events_v10": 26,
+    "skill_v10": 5.2,
     "skill_sub": 3.4
    },
    {
-    "icao": "KCAE",
-    "n": 12962,
-    "events_v10": 91,
-    "skill_v10": 5.0,
-    "skill_sub": 4.4
+    "icao": "KSLK",
+    "n": 18342,
+    "events_v10": 943,
+    "skill_v10": 5.2,
+    "skill_sub": 7.5
    },
    {
-    "icao": "KNKX",
-    "n": 12925,
-    "events_v10": 45,
-    "skill_v10": 5.0,
-    "skill_sub": 7.0
-   },
-   {
-    "icao": "PAKN",
-    "n": 7366,
-    "events_v10": 46,
-    "skill_v10": 5.0,
-    "skill_sub": 1.0
-   },
-   {
-    "icao": "KPQI",
-    "n": 13111,
-    "events_v10": 292,
-    "skill_v10": 4.9,
-    "skill_sub": 4.3
-   },
-   {
-    "icao": "KRSL",
-    "n": 12893,
-    "events_v10": 140,
-    "skill_v10": 4.9,
-    "skill_sub": 4.9
-   },
-   {
-    "icao": "KALI",
-    "n": 12520,
-    "events_v10": 112,
-    "skill_v10": 4.8,
-    "skill_sub": 4.1
-   },
-   {
-    "icao": "KGCK",
-    "n": 12991,
-    "events_v10": 46,
-    "skill_v10": 4.8,
-    "skill_sub": 5.4
-   },
-   {
-    "icao": "KHKY",
-    "n": 12757,
-    "events_v10": 345,
-    "skill_v10": 4.8,
-    "skill_sub": 7.1
-   },
-   {
-    "icao": "CYNM",
-    "n": 13117,
-    "events_v10": 294,
-    "skill_v10": 4.7,
-    "skill_sub": 2.7
-   },
-   {
-    "icao": "CYTZ",
-    "n": 13207,
-    "events_v10": 83,
-    "skill_v10": 4.7,
-    "skill_sub": 8.7
-   },
-   {
-    "icao": "KEWN",
-    "n": 9394,
-    "events_v10": 29,
-    "skill_v10": 4.7,
-    "skill_sub": 5.1
-   },
-   {
-    "icao": "KLBF",
-    "n": 12938,
-    "events_v10": 296,
-    "skill_v10": 4.7,
-    "skill_sub": 5.1
-   },
-   {
-    "icao": "KALB",
-    "n": 12911,
-    "events_v10": 190,
-    "skill_v10": 4.6,
-    "skill_sub": 2.5
-   },
-   {
-    "icao": "KBKF",
-    "n": 11487,
-    "events_v10": 74,
-    "skill_v10": 4.6,
-    "skill_sub": 4.2
-   },
-   {
-    "icao": "KMUI",
-    "n": 12146,
-    "events_v10": 80,
-    "skill_v10": 4.6,
-    "skill_sub": 2.7
-   },
-   {
-    "icao": "KBLV",
-    "n": 12544,
-    "events_v10": 25,
-    "skill_v10": 4.5,
-    "skill_sub": 3.9
-   },
-   {
-    "icao": "KFHR",
-    "n": 12243,
-    "events_v10": 431,
-    "skill_v10": 4.5,
-    "skill_sub": 4.9
-   },
-   {
-    "icao": "KTVC",
-    "n": 12853,
-    "events_v10": 12,
-    "skill_v10": 4.5,
-    "skill_sub": 4.4
-   },
-   {
-    "icao": "CYBW",
-    "n": 13370,
-    "events_v10": 275,
-    "skill_v10": 4.4,
-    "skill_sub": 5.4
-   },
-   {
-    "icao": "KCAK",
-    "n": 12903,
-    "events_v10": 67,
-    "skill_v10": 4.4,
-    "skill_sub": 7.0
-   },
-   {
-    "icao": "KCMI",
-    "n": 12894,
-    "events_v10": 109,
-    "skill_v10": 4.4,
-    "skill_sub": 0.5
-   },
-   {
-    "icao": "KFRI",
-    "n": 12648,
-    "events_v10": 180,
-    "skill_v10": 4.4,
-    "skill_sub": 2.8
-   },
-   {
-    "icao": "KPGV",
-    "n": 13565,
-    "events_v10": 61,
-    "skill_v10": 4.4,
-    "skill_sub": 6.2
-   },
-   {
-    "icao": "KFLO",
-    "n": 12848,
-    "events_v10": 215,
-    "skill_v10": 4.3,
-    "skill_sub": 5.3
-   },
-   {
-    "icao": "KSAF",
-    "n": 12857,
-    "events_v10": 25,
-    "skill_v10": 4.3,
-    "skill_sub": 0.1
-   },
-   {
-    "icao": "KGSO",
-    "n": 12979,
-    "events_v10": 42,
-    "skill_v10": 4.2,
-    "skill_sub": 5.1
-   },
-   {
-    "icao": "KMCK",
-    "n": 12894,
-    "events_v10": 238,
-    "skill_v10": 4.2,
-    "skill_sub": 2.5
-   },
-   {
-    "icao": "KSUX",
-    "n": 13136,
-    "events_v10": 232,
-    "skill_v10": 4.2,
-    "skill_sub": 4.9
-   },
-   {
-    "icao": "CYWL",
-    "n": 13289,
-    "events_v10": 119,
-    "skill_v10": 4.1,
-    "skill_sub": 12.8
-   },
-   {
-    "icao": "KAPA",
-    "n": 12827,
-    "events_v10": 32,
-    "skill_v10": 4.1,
-    "skill_sub": 1.2
-   },
-   {
-    "icao": "KRHP",
-    "n": 12692,
-    "events_v10": 395,
-    "skill_v10": 4.1,
-    "skill_sub": 4.3
-   },
-   {
-    "icao": "CYCQ",
-    "n": 8148,
-    "events_v10": 19,
-    "skill_v10": 4.1,
-    "skill_sub": 3.0
-   },
-   {
-    "icao": "CYDQ",
-    "n": 13450,
-    "events_v10": 158,
-    "skill_v10": 4.0,
-    "skill_sub": 3.1
-   },
-   {
-    "icao": "CYVC",
-    "n": 13414,
-    "events_v10": 21,
-    "skill_v10": 4.0,
-    "skill_sub": 18.2
-   },
-   {
-    "icao": "KDSM",
-    "n": 12890,
-    "events_v10": 71,
-    "skill_v10": 3.9,
-    "skill_sub": 0.6
-   },
-   {
-    "icao": "KOSH",
-    "n": 12815,
-    "events_v10": 120,
-    "skill_v10": 3.9,
-    "skill_sub": 4.5
-   },
-   {
-    "icao": "PAII",
-    "n": 7177,
-    "events_v10": 89,
-    "skill_v10": 3.9,
-    "skill_sub": 5.6
-   },
-   {
-    "icao": "CYQF",
-    "n": 13408,
-    "events_v10": 348,
-    "skill_v10": 3.8,
-    "skill_sub": 3.3
-   },
-   {
-    "icao": "KAIA",
-    "n": 12880,
-    "events_v10": 93,
-    "skill_v10": 3.8,
-    "skill_sub": 3.0
-   },
-   {
-    "icao": "KBJC",
-    "n": 13411,
-    "events_v10": 10,
-    "skill_v10": 3.8,
+    "icao": "CYZX",
+    "n": 18516,
+    "events_v10": 372,
+    "skill_v10": 5.1,
     "skill_sub": 2.4
    },
    {
-    "icao": "CYDA",
-    "n": 8848,
-    "events_v10": 50,
-    "skill_v10": 3.8,
+    "icao": "CYNM",
+    "n": 18499,
+    "events_v10": 302,
+    "skill_v10": 5.0,
+    "skill_sub": 2.1
+   },
+   {
+    "icao": "KGCK",
+    "n": 18377,
+    "events_v10": 46,
+    "skill_v10": 5.0,
+    "skill_sub": 4.9
+   },
+   {
+    "icao": "KNQA",
+    "n": 16744,
+    "events_v10": 10,
+    "skill_v10": 5.0,
+    "skill_sub": 7.3
+   },
+   {
+    "icao": "KTRI",
+    "n": 18325,
+    "events_v10": 606,
+    "skill_v10": 5.0,
+    "skill_sub": 3.1
+   },
+   {
+    "icao": "PALU",
+    "n": 12357,
+    "events_v10": 360,
+    "skill_v10": 5.0,
+    "skill_sub": 1.5
+   },
+   {
+    "icao": "KLNK",
+    "n": 18314,
+    "events_v10": 98,
+    "skill_v10": 4.9,
     "skill_sub": 0.7
    },
    {
-    "icao": "KCEW",
-    "n": 12660,
-    "events_v10": 90,
-    "skill_v10": 3.7,
+    "icao": "KMWL",
+    "n": 18264,
+    "events_v10": 27,
+    "skill_v10": 4.9,
+    "skill_sub": 2.6
+   },
+   {
+    "icao": "KRSL",
+    "n": 18279,
+    "events_v10": 140,
+    "skill_v10": 4.9,
+    "skill_sub": 4.7
+   },
+   {
+    "icao": "KRWI",
+    "n": 17696,
+    "events_v10": 142,
+    "skill_v10": 4.9,
+    "skill_sub": 1.8
+   },
+   {
+    "icao": "CYQF",
+    "n": 18792,
+    "events_v10": 436,
+    "skill_v10": 4.8,
+    "skill_sub": 4.4
+   },
+   {
+    "icao": "CYXT",
+    "n": 18796,
+    "events_v10": 487,
+    "skill_v10": 4.8,
+    "skill_sub": 0.5
+   },
+   {
+    "icao": "KBFI",
+    "n": 18165,
+    "events_v10": 96,
+    "skill_v10": 4.8,
+    "skill_sub": 15.2
+   },
+   {
+    "icao": "KMMV",
+    "n": 18223,
+    "events_v10": 287,
+    "skill_v10": 4.8,
+    "skill_sub": 5.7
+   },
+   {
+    "icao": "CYCB",
+    "n": 18486,
+    "events_v10": 152,
+    "skill_v10": 4.8,
+    "skill_sub": 2.3
+   },
+   {
+    "icao": "CYLJ",
+    "n": 11195,
+    "events_v10": 214,
+    "skill_v10": 4.7,
+    "skill_sub": 6.4
+   },
+   {
+    "icao": "KCOU",
+    "n": 18403,
+    "events_v10": 119,
+    "skill_v10": 4.7,
+    "skill_sub": 2.6
+   },
+   {
+    "icao": "KMUI",
+    "n": 17453,
+    "events_v10": 80,
+    "skill_v10": 4.7,
+    "skill_sub": 4.2
+   },
+   {
+    "icao": "KYKN",
+    "n": 18362,
+    "events_v10": 349,
+    "skill_v10": 4.7,
+    "skill_sub": 5.0
+   },
+   {
+    "icao": "CYWG",
+    "n": 18621,
+    "events_v10": 134,
+    "skill_v10": 4.6,
+    "skill_sub": 2.5
+   },
+   {
+    "icao": "KGSO",
+    "n": 18365,
+    "events_v10": 42,
+    "skill_v10": 4.6,
+    "skill_sub": 6.2
+   },
+   {
+    "icao": "KRGA",
+    "n": 19051,
+    "events_v10": 184,
+    "skill_v10": 4.6,
+    "skill_sub": 6.1
+   },
+   {
+    "icao": "KUIN",
+    "n": 18316,
+    "events_v10": 166,
+    "skill_v10": 4.6,
+    "skill_sub": 3.1
+   },
+   {
+    "icao": "PATQ",
+    "n": 12782,
+    "events_v10": 283,
+    "skill_v10": 4.6,
+    "skill_sub": 2.3
+   },
+   {
+    "icao": "KOSH",
+    "n": 18201,
+    "events_v10": 120,
+    "skill_v10": 4.5,
+    "skill_sub": 4.6
+   },
+   {
+    "icao": "KSAF",
+    "n": 18243,
+    "events_v10": 25,
+    "skill_v10": 4.5,
+    "skill_sub": 0.6
+   },
+   {
+    "icao": "PAQT",
+    "n": 9167,
+    "events_v10": 412,
+    "skill_v10": 4.5,
+    "skill_sub": 0.8
+   },
+   {
+    "icao": "KBTL",
+    "n": 17870,
+    "events_v10": 78,
+    "skill_v10": 4.4,
+    "skill_sub": 12.1
+   },
+   {
+    "icao": "KDSM",
+    "n": 18276,
+    "events_v10": 71,
+    "skill_v10": 4.4,
+    "skill_sub": 0.9
+   },
+   {
+    "icao": "KLBF",
+    "n": 18324,
+    "events_v10": 296,
+    "skill_v10": 4.4,
+    "skill_sub": 4.7
+   },
+   {
+    "icao": "PAIM",
+    "n": 12566,
+    "events_v10": 60,
+    "skill_v10": 4.3,
+    "skill_sub": 1.4
+   },
+   {
+    "icao": "PAKN",
+    "n": 12752,
+    "events_v10": 134,
+    "skill_v10": 4.3,
+    "skill_sub": 1.3
+   },
+   {
+    "icao": "KSUX",
+    "n": 18518,
+    "events_v10": 232,
+    "skill_v10": 4.2,
+    "skill_sub": 4.8
+   },
+   {
+    "icao": "PAMR",
+    "n": 12549,
+    "events_v10": 251,
+    "skill_v10": 4.2,
+    "skill_sub": 0.6
+   },
+   {
+    "icao": "KBGR",
+    "n": 18346,
+    "events_v10": 435,
+    "skill_v10": 4.1,
+    "skill_sub": 8.0
+   },
+   {
+    "icao": "KILN",
+    "n": 17978,
+    "events_v10": 140,
+    "skill_v10": 4.1,
+    "skill_sub": 5.2
+   },
+   {
+    "icao": "KMCK",
+    "n": 18280,
+    "events_v10": 238,
+    "skill_v10": 4.1,
+    "skill_sub": 2.4
+   },
+   {
+    "icao": "KNZY",
+    "n": 16907,
+    "events_v10": 88,
+    "skill_v10": 4.1,
+    "skill_sub": 11.0
+   },
+   {
+    "icao": "PAII",
+    "n": 12555,
+    "events_v10": 89,
+    "skill_v10": 4.1,
+    "skill_sub": 4.2
+   },
+   {
+    "icao": "KGCN",
+    "n": 18362,
+    "events_v10": 11,
+    "skill_v10": 4.0,
+    "skill_sub": 49.3
+   },
+   {
+    "icao": "KHYI",
+    "n": 18437,
+    "events_v10": 100,
+    "skill_v10": 4.0,
     "skill_sub": 2.5
    },
    {
     "icao": "KPWT",
-    "n": 12732,
-    "events_v10": 479,
-    "skill_v10": 3.7,
-    "skill_sub": 3.5
+    "n": 18118,
+    "events_v10": 557,
+    "skill_v10": 4.0,
+    "skill_sub": 2.0
    },
    {
-    "icao": "KLFI",
-    "n": 12586,
-    "events_v10": 10,
-    "skill_v10": 3.6,
-    "skill_sub": 86.1
+    "icao": "PABE",
+    "n": 12760,
+    "events_v10": 218,
+    "skill_v10": 4.0,
+    "skill_sub": 3.1
    },
    {
-    "icao": "KPNA",
-    "n": 13517,
-    "events_v10": 26,
-    "skill_v10": 3.6,
-    "skill_sub": 8.3
+    "icao": "KARA",
+    "n": 18090,
+    "events_v10": 226,
+    "skill_v10": 3.9,
+    "skill_sub": 10.3
    },
    {
-    "icao": "KPUW",
-    "n": 12869,
-    "events_v10": 25,
-    "skill_v10": 3.6,
+    "icao": "KDHN",
+    "n": 17918,
+    "events_v10": 112,
+    "skill_v10": 3.9,
+    "skill_sub": 2.8
+   },
+   {
+    "icao": "KFHR",
+    "n": 17629,
+    "events_v10": 431,
+    "skill_v10": 3.9,
+    "skill_sub": 4.4
+   },
+   {
+    "icao": "KFLO",
+    "n": 18234,
+    "events_v10": 240,
+    "skill_v10": 3.9,
     "skill_sub": 5.4
    },
    {
     "icao": "CYRL",
-    "n": 10505,
-    "events_v10": 35,
+    "n": 14437,
+    "events_v10": 40,
+    "skill_v10": 3.8,
+    "skill_sub": 3.7
+   },
+   {
+    "icao": "KFRI",
+    "n": 17946,
+    "events_v10": 180,
+    "skill_v10": 3.8,
+    "skill_sub": 2.5
+   },
+   {
+    "icao": "KMBG",
+    "n": 18092,
+    "events_v10": 150,
+    "skill_v10": 3.8,
+    "skill_sub": 3.1
+   },
+   {
+    "icao": "KSDY",
+    "n": 18302,
+    "events_v10": 16,
+    "skill_v10": 3.8,
+    "skill_sub": 4.1
+   },
+   {
+    "icao": "CYBW",
+    "n": 18720,
+    "events_v10": 275,
+    "skill_v10": 3.7,
+    "skill_sub": 5.5
+   },
+   {
+    "icao": "CYXS",
+    "n": 18806,
+    "events_v10": 511,
+    "skill_v10": 3.7,
+    "skill_sub": 5.5
+   },
+   {
+    "icao": "KOTM",
+    "n": 9628,
+    "events_v10": 115,
+    "skill_v10": 3.7,
+    "skill_sub": 2.7
+   },
+   {
+    "icao": "KAWO",
+    "n": 18313,
+    "events_v10": 435,
+    "skill_v10": 3.6,
+    "skill_sub": 1.9
+   },
+   {
+    "icao": "KBFL",
+    "n": 18284,
+    "events_v10": 196,
+    "skill_v10": 3.6,
+    "skill_sub": 6.3
+   },
+   {
+    "icao": "KFNT",
+    "n": 18139,
+    "events_v10": 99,
+    "skill_v10": 3.6,
+    "skill_sub": 6.5
+   },
+   {
+    "icao": "CYQG",
+    "n": 18584,
+    "events_v10": 90,
     "skill_v10": 3.5,
     "skill_sub": 4.4
    },
    {
-    "icao": "KGUP",
-    "n": 12841,
-    "events_v10": 15,
+    "icao": "KALB",
+    "n": 18199,
+    "events_v10": 190,
     "skill_v10": 3.5,
-    "skill_sub": 3.0
+    "skill_sub": 2.5
    },
    {
-    "icao": "KMYL",
-    "n": 9905,
-    "events_v10": 54,
+    "icao": "KBFF",
+    "n": 18184,
+    "events_v10": 24,
     "skill_v10": 3.5,
-    "skill_sub": 4.2
+    "skill_sub": 8.5
    },
    {
-    "icao": "KUNV",
-    "n": 13098,
-    "events_v10": 437,
-    "skill_v10": 3.5,
-    "skill_sub": 6.5
-   },
-   {
-    "icao": "PABE",
-    "n": 7374,
-    "events_v10": 67,
-    "skill_v10": 3.4,
-    "skill_sub": 3.7
-   },
-   {
-    "icao": "PAMY",
-    "n": 7304,
-    "events_v10": 124,
-    "skill_v10": 3.4,
-    "skill_sub": 1.4
-   },
-   {
-    "icao": "PANV",
-    "n": 6947,
+    "icao": "KMFE",
+    "n": 18145,
     "events_v10": 107,
-    "skill_v10": 3.4,
-    "skill_sub": 3.8
-   },
-   {
-    "icao": "CYMX",
-    "n": 13156,
-    "events_v10": 181,
-    "skill_v10": 3.2,
-    "skill_sub": 3.8
-   },
-   {
-    "icao": "CYPQ",
-    "n": 12944,
-    "events_v10": 288,
-    "skill_v10": 3.2,
-    "skill_sub": 12.5
-   },
-   {
-    "icao": "KTOL",
-    "n": 12949,
-    "events_v10": 87,
-    "skill_v10": 3.2,
-    "skill_sub": 8.1
-   },
-   {
-    "icao": "KTTD",
-    "n": 12447,
-    "events_v10": 13,
-    "skill_v10": 3.2,
-    "skill_sub": 1.4
-   },
-   {
-    "icao": "CYPY",
-    "n": 13200,
-    "events_v10": 77,
-    "skill_v10": 3.2,
-    "skill_sub": 4.6
-   },
-   {
-    "icao": "PAYA",
-    "n": 7181,
-    "events_v10": 173,
-    "skill_v10": 3.2,
-    "skill_sub": 3.6
-   },
-   {
-    "icao": "CYXS",
-    "n": 13425,
-    "events_v10": 178,
-    "skill_v10": 3.1,
-    "skill_sub": 5.0
-   },
-   {
-    "icao": "KLMT",
-    "n": 12873,
-    "events_v10": 41,
-    "skill_v10": 3.1,
-    "skill_sub": 17.6
+    "skill_v10": 3.5,
+    "skill_sub": 5.3
    },
    {
     "icao": "KRME",
-    "n": 12937,
+    "n": 18323,
     "events_v10": 83,
-    "skill_v10": 3.1,
-    "skill_sub": 6.1
+    "skill_v10": 3.5,
+    "skill_sub": 6.0
    },
    {
-    "icao": "KRWI",
-    "n": 12310,
-    "events_v10": 133,
-    "skill_v10": 3.1,
-    "skill_sub": 1.0
-   },
-   {
-    "icao": "PAQT",
-    "n": 5078,
-    "events_v10": 412,
-    "skill_v10": 3.1,
-    "skill_sub": 1.2
+    "icao": "CYDN",
+    "n": 18744,
+    "events_v10": 134,
+    "skill_v10": 3.4,
+    "skill_sub": 5.7
    },
    {
     "icao": "CYZE",
-    "n": 12933,
+    "n": 18262,
     "events_v10": 45,
-    "skill_v10": 3.0,
-    "skill_sub": 5.9
+    "skill_v10": 3.4,
+    "skill_sub": 5.8
    },
    {
-    "icao": "KBYI",
-    "n": 12758,
-    "events_v10": 15,
-    "skill_v10": 3.0,
-    "skill_sub": 0.9
+    "icao": "KBNO",
+    "n": 18301,
+    "events_v10": 322,
+    "skill_v10": 3.4,
+    "skill_sub": 4.7
    },
    {
-    "icao": "KDDC",
-    "n": 12905,
-    "events_v10": 29,
-    "skill_v10": 3.0,
-    "skill_sub": 10.9
+    "icao": "KJMS",
+    "n": 18032,
+    "events_v10": 97,
+    "skill_v10": 3.4,
+    "skill_sub": 1.2
    },
    {
-    "icao": "KAEX",
-    "n": 12756,
-    "events_v10": 51,
-    "skill_v10": 2.9,
-    "skill_sub": 5.1
+    "icao": "KLFI",
+    "n": 17851,
+    "events_v10": 43,
+    "skill_v10": 3.4,
+    "skill_sub": 95.2
    },
    {
-    "icao": "KVBG",
-    "n": 12188,
-    "events_v10": 1216,
-    "skill_v10": 2.9,
-    "skill_sub": 10.8
+    "icao": "KLRD",
+    "n": 18367,
+    "events_v10": 12,
+    "skill_v10": 3.4,
+    "skill_sub": 81.9
+   },
+   {
+    "icao": "KSTS",
+    "n": 18451,
+    "events_v10": 1143,
+    "skill_v10": 3.4,
+    "skill_sub": 7.8
+   },
+   {
+    "icao": "KWYS",
+    "n": 19343,
+    "events_v10": 664,
+    "skill_v10": 3.4,
+    "skill_sub": 6.5
+   },
+   {
+    "icao": "PANV",
+    "n": 12331,
+    "events_v10": 256,
+    "skill_v10": 3.4,
+    "skill_sub": 3.5
+   },
+   {
+    "icao": "CZPC",
+    "n": 18645,
+    "events_v10": 205,
+    "skill_v10": 3.3,
+    "skill_sub": 2.4
+   },
+   {
+    "icao": "KRHP",
+    "n": 12742,
+    "events_v10": 395,
+    "skill_v10": 3.3,
+    "skill_sub": 3.6
+   },
+   {
+    "icao": "KCHA",
+    "n": 18359,
+    "events_v10": 86,
+    "skill_v10": 3.2,
+    "skill_sub": 13.9
+   },
+   {
+    "icao": "KSEA",
+    "n": 18212,
+    "events_v10": 476,
+    "skill_v10": 3.2,
+    "skill_sub": 4.0
+   },
+   {
+    "icao": "KSTC",
+    "n": 18017,
+    "events_v10": 39,
+    "skill_v10": 3.2,
+    "skill_sub": 8.5
+   },
+   {
+    "icao": "PAMY",
+    "n": 12659,
+    "events_v10": 220,
+    "skill_v10": 3.2,
+    "skill_sub": 1.0
    },
    {
     "icao": "CYET",
-    "n": 13225,
+    "n": 18609,
     "events_v10": 281,
+    "skill_v10": 3.1,
+    "skill_sub": 2.7
+   },
+   {
+    "icao": "CYKY",
+    "n": 18086,
+    "events_v10": 243,
+    "skill_v10": 3.1,
+    "skill_sub": 6.3
+   },
+   {
+    "icao": "KPAH",
+    "n": 18152,
+    "events_v10": 94,
+    "skill_v10": 3.1,
+    "skill_sub": 9.0
+   },
+   {
+    "icao": "KGUP",
+    "n": 18222,
+    "events_v10": 15,
+    "skill_v10": 3.0,
+    "skill_sub": 2.4
+   },
+   {
+    "icao": "KNBC",
+    "n": 17503,
+    "events_v10": 45,
+    "skill_v10": 3.0,
+    "skill_sub": 2.4
+   },
+   {
+    "icao": "KTXK",
+    "n": 18230,
+    "events_v10": 32,
+    "skill_v10": 3.0,
+    "skill_sub": 1.1
+   },
+   {
+    "icao": "KVBG",
+    "n": 17500,
+    "events_v10": 1216,
+    "skill_v10": 3.0,
+    "skill_sub": 10.8
+   },
+   {
+    "icao": "KPRB",
+    "n": 17917,
+    "events_v10": 190,
     "skill_v10": 2.8,
-    "skill_sub": 2.8
+    "skill_sub": 5.2
    },
    {
-    "icao": "KNBG",
-    "n": 12878,
-    "events_v10": 63,
+    "icao": "MMCV",
+    "n": 11690,
+    "events_v10": 30,
     "skill_v10": 2.8,
-    "skill_sub": 38.4
+    "skill_sub": 3.3
    },
    {
-    "icao": "KPOB",
-    "n": 12347,
-    "events_v10": 50,
+    "icao": "KMRB",
+    "n": 17988,
+    "events_v10": 116,
     "skill_v10": 2.7,
-    "skill_sub": 4.3
+    "skill_sub": 3.1
    },
    {
-    "icao": "CYHY",
-    "n": 13316,
-    "events_v10": 40,
+    "icao": "KNGU",
+    "n": 16598,
+    "events_v10": 94,
     "skill_v10": 2.7,
+    "skill_sub": 0.5
+   },
+   {
+    "icao": "PAOM",
+    "n": 12585,
+    "events_v10": 78,
+    "skill_v10": 2.7,
+    "skill_sub": 1.2
+   },
+   {
+    "icao": "KHKY",
+    "n": 18143,
+    "events_v10": 442,
+    "skill_v10": 2.6,
+    "skill_sub": 4.7
+   },
+   {
+    "icao": "KNKT",
+    "n": 18182,
+    "events_v10": 316,
+    "skill_v10": 2.6,
+    "skill_sub": 5.4
+   },
+   {
+    "icao": "PAKW",
+    "n": 12669,
+    "events_v10": 272,
+    "skill_v10": 2.6,
+    "skill_sub": 0.1
+   },
+   {
+    "icao": "CYTR",
+    "n": 18670,
+    "events_v10": 72,
+    "skill_v10": 2.5,
+    "skill_sub": 1.6
+   },
+   {
+    "icao": "KHVR",
+    "n": 17820,
+    "events_v10": 200,
+    "skill_v10": 2.5,
+    "skill_sub": 1.6
+   },
+   {
+    "icao": "CZST",
+    "n": 10062,
+    "events_v10": 140,
+    "skill_v10": 2.5,
+    "skill_sub": 1.4
+   },
+   {
+    "icao": "CYPW",
+    "n": 11308,
+    "events_v10": 19,
+    "skill_v10": 2.4,
+    "skill_sub": 2.0
+   },
+   {
+    "icao": "PADL",
+    "n": 12666,
+    "events_v10": 123,
+    "skill_v10": 2.4,
+    "skill_sub": 1.3
+   },
+   {
+    "icao": "CYZH",
+    "n": 18474,
+    "events_v10": 18,
+    "skill_v10": 2.3,
+    "skill_sub": 9.1
+   },
+   {
+    "icao": "KLGU",
+    "n": 17896,
+    "events_v10": 193,
+    "skill_v10": 2.2,
+    "skill_sub": 0.4
+   },
+   {
+    "icao": "CYDQ",
+    "n": 18834,
+    "events_v10": 158,
+    "skill_v10": 2.1,
+    "skill_sub": 1.8
+   },
+   {
+    "icao": "KADW",
+    "n": 17591,
+    "events_v10": 43,
+    "skill_v10": 2.1,
+    "skill_sub": 2.0
+   },
+   {
+    "icao": "KORF",
+    "n": 17172,
+    "events_v10": 110,
+    "skill_v10": 2.1,
+    "skill_sub": 1.8
+   },
+   {
+    "icao": "KBKF",
+    "n": 16260,
+    "events_v10": 122,
+    "skill_v10": 2.0,
+    "skill_sub": 4.1
+   },
+   {
+    "icao": "KPQI",
+    "n": 18494,
+    "events_v10": 292,
+    "skill_v10": 2.0,
+    "skill_sub": 3.2
+   },
+   {
+    "icao": "KFBG",
+    "n": 17674,
+    "events_v10": 110,
+    "skill_v10": 1.9,
+    "skill_sub": 1.4
+   },
+   {
+    "icao": "MMTJ",
+    "n": 18198,
+    "events_v10": 67,
+    "skill_v10": 1.9,
+    "skill_sub": 6.2
+   },
+   {
+    "icao": "PAEN",
+    "n": 12653,
+    "events_v10": 141,
+    "skill_v10": 1.9,
+    "skill_sub": 0.5
+   },
+   {
+    "icao": "PAYA",
+    "n": 12554,
+    "events_v10": 197,
+    "skill_v10": 1.9,
+    "skill_sub": 2.6
+   },
+   {
+    "icao": "PAFA",
+    "n": 12490,
+    "events_v10": 100,
+    "skill_v10": 1.8,
+    "skill_sub": 1.6
+   },
+   {
+    "icao": "PASX",
+    "n": 12021,
+    "events_v10": 61,
+    "skill_v10": 1.8,
+    "skill_sub": 0.2
+   },
+   {
+    "icao": "PPIZ",
+    "n": 12509,
+    "events_v10": 382,
+    "skill_v10": 1.8,
+    "skill_sub": 3.1
+   },
+   {
+    "icao": "CYXH",
+    "n": 18617,
+    "events_v10": 144,
+    "skill_v10": 1.7,
+    "skill_sub": 0.6
+   },
+   {
+    "icao": "KLFT",
+    "n": 18206,
+    "events_v10": 323,
+    "skill_v10": 1.7,
+    "skill_sub": 4.9
+   },
+   {
+    "icao": "KLUK",
+    "n": 17984,
+    "events_v10": 586,
+    "skill_v10": 1.7,
+    "skill_sub": 5.0
+   },
+   {
+    "icao": "KOAJ",
+    "n": 18307,
+    "events_v10": 194,
+    "skill_v10": 1.7,
     "skill_sub": 1.2
    },
    {
     "icao": "CYPE",
-    "n": 12675,
-    "events_v10": 89,
-    "skill_v10": 2.7,
-    "skill_sub": 1.7
-   },
-   {
-    "icao": "KNDZ",
-    "n": 11366,
-    "events_v10": 55,
-    "skill_v10": 2.6,
-    "skill_sub": 5.1
-   },
-   {
-    "icao": "PAFA",
-    "n": 7104,
-    "events_v10": 100,
-    "skill_v10": 2.6,
-    "skill_sub": 2.7
-   },
-   {
-    "icao": "PASN",
-    "n": 7518,
-    "events_v10": 1346,
-    "skill_v10": 2.6,
-    "skill_sub": 0.7
-   },
-   {
-    "icao": "PAOR",
-    "n": 7205,
-    "events_v10": 45,
-    "skill_v10": 2.5,
-    "skill_sub": 1.7
-   },
-   {
-    "icao": "PPIZ",
-    "n": 7154,
-    "events_v10": 105,
-    "skill_v10": 2.5,
-    "skill_sub": 4.3
-   },
-   {
-    "icao": "CYHU",
-    "n": 13199,
-    "events_v10": 62,
-    "skill_v10": 2.4,
-    "skill_sub": 3.6
-   },
-   {
-    "icao": "KFAY",
-    "n": 12736,
-    "events_v10": 115,
-    "skill_v10": 2.4,
-    "skill_sub": 0.6
-   },
-   {
-    "icao": "KYIP",
-    "n": 12708,
-    "events_v10": 49,
-    "skill_v10": 2.4,
-    "skill_sub": 4.7
-   },
-   {
-    "icao": "PASV",
-    "n": 7161,
-    "events_v10": 216,
-    "skill_v10": 2.4,
-    "skill_sub": 3.9
-   },
-   {
-    "icao": "KAWO",
-    "n": 12927,
-    "events_v10": 359,
-    "skill_v10": 2.3,
-    "skill_sub": 1.0
-   },
-   {
-    "icao": "KCPR",
-    "n": 12774,
-    "events_v10": 10,
-    "skill_v10": 2.3,
-    "skill_sub": 0.2
-   },
-   {
-    "icao": "KEDC",
-    "n": 14449,
-    "events_v10": 45,
-    "skill_v10": 2.3,
-    "skill_sub": 1.6
-   },
-   {
-    "icao": "KIMT",
-    "n": 12948,
-    "events_v10": 175,
-    "skill_v10": 2.3,
-    "skill_sub": 0.3
-   },
-   {
-    "icao": "CYBK",
-    "n": 13044,
-    "events_v10": 17,
-    "skill_v10": 2.3,
+    "n": 18059,
+    "events_v10": 758,
+    "skill_v10": 1.7,
     "skill_sub": 1.8
    },
    {
-    "icao": "PASX",
-    "n": 7003,
-    "events_v10": 61,
-    "skill_v10": 2.3,
-    "skill_sub": 2.8
-   },
-   {
-    "icao": "CYYC",
-    "n": 13392,
-    "events_v10": 36,
-    "skill_v10": 2.2,
-    "skill_sub": 2.4
-   },
-   {
-    "icao": "KFBG",
-    "n": 12311,
-    "events_v10": 110,
-    "skill_v10": 2.2,
+    "icao": "PAWS",
+    "n": 12066,
+    "events_v10": 190,
+    "skill_v10": 1.7,
     "skill_sub": 1.0
    },
    {
-    "icao": "KHTS",
-    "n": 13095,
-    "events_v10": 275,
-    "skill_v10": 2.2,
-    "skill_sub": 11.7
+    "icao": "KAHN",
+    "n": 18454,
+    "events_v10": 99,
+    "skill_v10": 1.6,
+    "skill_sub": 4.2
    },
    {
-    "icao": "KLAR",
-    "n": 12900,
-    "events_v10": 44,
-    "skill_v10": 2.2,
-    "skill_sub": 0.5
-   },
-   {
-    "icao": "CYSM",
-    "n": 13104,
-    "events_v10": 118,
-    "skill_v10": 2.2,
-    "skill_sub": 1.6
-   },
-   {
-    "icao": "PARY",
-    "n": 7268,
-    "events_v10": 484,
-    "skill_v10": 2.2,
-    "skill_sub": 5.9
-   },
-   {
-    "icao": "KWRI",
-    "n": 12320,
-    "events_v10": 70,
-    "skill_v10": 2.1,
-    "skill_sub": 3.9
-   },
-   {
-    "icao": "MMPG",
-    "n": 6139,
-    "events_v10": 11,
-    "skill_v10": 2.1,
-    "skill_sub": 0.2
-   },
-   {
-    "icao": "PAEI",
-    "n": 7378,
-    "events_v10": 131,
-    "skill_v10": 2.1,
-    "skill_sub": 2.3
-   },
-   {
-    "icao": "CYZU",
-    "n": 9770,
-    "events_v10": 210,
-    "skill_v10": 2.0,
-    "skill_sub": 3.0
-   },
-   {
-    "icao": "KNKT",
-    "n": 12796,
-    "events_v10": 121,
-    "skill_v10": 2.0,
-    "skill_sub": 5.5
-   },
-   {
-    "icao": "KOAJ",
-    "n": 12921,
-    "events_v10": 194,
-    "skill_v10": 2.0,
-    "skill_sub": 1.0
-   },
-   {
-    "icao": "KSUS",
-    "n": 13050,
-    "events_v10": 237,
-    "skill_v10": 2.0,
-    "skill_sub": 4.8
-   },
-   {
-    "icao": "KWWD",
-    "n": 12900,
-    "events_v10": 163,
-    "skill_v10": 2.0,
-    "skill_sub": 1.7
-   },
-   {
-    "icao": "MUHA",
-    "n": 12874,
-    "events_v10": 106,
-    "skill_v10": 2.0,
-    "skill_sub": 0.5
-   },
-   {
-    "icao": "CYCB",
-    "n": 13130,
-    "events_v10": 104,
-    "skill_v10": 2.0,
-    "skill_sub": 0.8
-   },
-   {
-    "icao": "CYEV",
-    "n": 13309,
-    "events_v10": 167,
-    "skill_v10": 2.0,
-    "skill_sub": 1.6
-   },
-   {
-    "icao": "CYBU",
-    "n": 13282,
-    "events_v10": 174,
-    "skill_v10": 1.9,
+    "icao": "KLSF",
+    "n": 17729,
+    "events_v10": 678,
+    "skill_v10": 1.6,
     "skill_sub": 3.5
    },
    {
-    "icao": "KFLL",
-    "n": 12845,
-    "events_v10": 13,
-    "skill_v10": 1.9,
-    "skill_sub": 14.9
-   },
-   {
-    "icao": "PADL",
-    "n": 7281,
-    "events_v10": 55,
-    "skill_v10": 1.9,
-    "skill_sub": 2.4
-   },
-   {
-    "icao": "CYMT",
-    "n": 13317,
-    "events_v10": 194,
-    "skill_v10": 1.8,
-    "skill_sub": 1.0
-   },
-   {
-    "icao": "KMER",
-    "n": 4525,
-    "events_v10": 11,
-    "skill_v10": 1.8,
-    "skill_sub": 1.6
-   },
-   {
-    "icao": "PAIM",
-    "n": 7234,
-    "events_v10": 60,
-    "skill_v10": 1.8,
-    "skill_sub": 1.4
-   },
-   {
-    "icao": "PAWS",
-    "n": 7060,
-    "events_v10": 165,
-    "skill_v10": 1.8,
-    "skill_sub": 2.2
-   },
-   {
-    "icao": "CYQH",
-    "n": 13279,
-    "events_v10": 81,
-    "skill_v10": 1.7,
-    "skill_sub": 0.2
-   },
-   {
-    "icao": "CZPC",
-    "n": 13261,
-    "events_v10": 57,
+    "icao": "KPOB",
+    "n": 17713,
+    "events_v10": 50,
     "skill_v10": 1.6,
-    "skill_sub": 3.0
+    "skill_sub": 5.3
    },
    {
-    "icao": "KRMG",
-    "n": 12043,
-    "events_v10": 30,
+    "icao": "KVPS",
+    "n": 17736,
+    "events_v10": 26,
     "skill_v10": 1.6,
-    "skill_sub": 7.4
+    "skill_sub": 0.8
    },
    {
-    "icao": "KSBN",
-    "n": 12579,
-    "events_v10": 133,
+    "icao": "PAPH",
+    "n": 12606,
+    "events_v10": 220,
     "skill_v10": 1.6,
-    "skill_sub": 0.4
+    "skill_sub": 0.7
    },
    {
-    "icao": "KSMN",
-    "n": 12890,
-    "events_v10": 13,
-    "skill_v10": 1.6,
-    "skill_sub": 3.3
-   },
-   {
-    "icao": "CYPA",
-    "n": 13285,
-    "events_v10": 370,
+    "icao": "KCCR",
+    "n": 18267,
+    "events_v10": 239,
     "skill_v10": 1.5,
-    "skill_sub": 3.4
+    "skill_sub": 0.7
    },
    {
-    "icao": "KNZY",
-    "n": 12151,
-    "events_v10": 88,
-    "skill_v10": 1.5,
-    "skill_sub": 2.4
+    "icao": "CYYC",
+    "n": 18776,
+    "events_v10": 127,
+    "skill_v10": 1.4,
+    "skill_sub": 1.7
    },
    {
-    "icao": "KTPA",
-    "n": 12798,
-    "events_v10": 11,
-    "skill_v10": 1.5,
-    "skill_sub": 16.0
+    "icao": "KSUS",
+    "n": 18433,
+    "events_v10": 385,
+    "skill_v10": 1.4,
+    "skill_sub": 1.5
+   },
+   {
+    "icao": "PARY",
+    "n": 12645,
+    "events_v10": 613,
+    "skill_v10": 1.4,
+    "skill_sub": 4.5
+   },
+   {
+    "icao": "KFAY",
+    "n": 18122,
+    "events_v10": 115,
+    "skill_v10": 1.3,
+    "skill_sub": 0.8
+   },
+   {
+    "icao": "KMGM",
+    "n": 18241,
+    "events_v10": 218,
+    "skill_v10": 1.3,
+    "skill_sub": 4.8
    },
    {
     "icao": "PAWG",
-    "n": 7329,
-    "events_v10": 237,
-    "skill_v10": 1.5,
-    "skill_sub": 1.5
+    "n": 12715,
+    "events_v10": 717,
+    "skill_v10": 1.3,
+    "skill_sub": 0.5
    },
    {
-    "icao": "KPHF",
-    "n": 12878,
-    "events_v10": 55,
-    "skill_v10": 1.4,
+    "icao": "CYYD",
+    "n": 18643,
+    "events_v10": 1073,
+    "skill_v10": 1.2,
+    "skill_sub": 2.5
+   },
+   {
+    "icao": "KBIX",
+    "n": 17864,
+    "events_v10": 48,
+    "skill_v10": 1.2,
+    "skill_sub": 6.0
+   },
+   {
+    "icao": "KGYI",
+    "n": 17891,
+    "events_v10": 10,
+    "skill_v10": 1.2,
+    "skill_sub": 0.5
+   },
+   {
+    "icao": "KLGA",
+    "n": 18303,
+    "events_v10": 25,
+    "skill_v10": 1.2,
+    "skill_sub": 48.3
+   },
+   {
+    "icao": "KLWS",
+    "n": 18364,
+    "events_v10": 248,
+    "skill_v10": 1.2,
+    "skill_sub": 0.9
+   },
+   {
+    "icao": "KMFD",
+    "n": 18297,
+    "events_v10": 79,
+    "skill_v10": 1.2,
+    "skill_sub": 6.4
+   },
+   {
+    "icao": "KMIE",
+    "n": 18161,
+    "events_v10": 166,
+    "skill_v10": 1.2,
+    "skill_sub": 5.8
+   },
+   {
+    "icao": "PANN",
+    "n": 12311,
+    "events_v10": 74,
+    "skill_v10": 1.2,
+    "skill_sub": 0.3
+   },
+   {
+    "icao": "PARC",
+    "n": 11935,
+    "events_v10": 63,
+    "skill_v10": 1.2,
+    "skill_sub": 0.8
+   },
+   {
+    "icao": "CYTZ",
+    "n": 18503,
+    "events_v10": 88,
+    "skill_v10": 1.1,
+    "skill_sub": 7.6
+   },
+   {
+    "icao": "KBPI",
+    "n": 15738,
+    "events_v10": 28,
+    "skill_v10": 1.0,
+    "skill_sub": 0.4
+   },
+   {
+    "icao": "KNJK",
+    "n": 15162,
+    "events_v10": 76,
+    "skill_v10": 1.0,
+    "skill_sub": 0.6
+   },
+   {
+    "icao": "CYDB",
+    "n": 18485,
+    "events_v10": 414,
+    "skill_v10": 1.0,
+    "skill_sub": 0.2
+   },
+   {
+    "icao": "CYOJ",
+    "n": 18722,
+    "events_v10": 354,
+    "skill_v10": 1.0,
+    "skill_sub": 1.0
+   },
+   {
+    "icao": "PAEI",
+    "n": 12739,
+    "events_v10": 372,
+    "skill_v10": 1.0,
     "skill_sub": 0.7
    },
    {
-    "icao": "KPSM",
-    "n": 12916,
-    "events_v10": 190,
-    "skill_v10": 1.4,
-    "skill_sub": 8.4
+    "icao": "PAIK",
+    "n": 12583,
+    "events_v10": 123,
+    "skill_v10": 1.0,
+    "skill_sub": 0.7
    },
    {
-    "icao": "KTIW",
-    "n": 12859,
-    "events_v10": 131,
-    "skill_v10": 1.4,
-    "skill_sub": 3.1
+    "icao": "CYXR",
+    "n": 18408,
+    "events_v10": 139,
+    "skill_v10": 0.9,
+    "skill_sub": 4.3
    },
    {
-    "icao": "KYKN",
-    "n": 12976,
-    "events_v10": 164,
-    "skill_v10": 1.4,
-    "skill_sub": 1.9
+    "icao": "KOLS",
+    "n": 18126,
+    "events_v10": 25,
+    "skill_v10": 0.9,
+    "skill_sub": 2.4
+   },
+   {
+    "icao": "PAPG",
+    "n": 11787,
+    "events_v10": 1170,
+    "skill_v10": 0.9,
+    "skill_sub": 2.2
+   },
+   {
+    "icao": "KACY",
+    "n": 13737,
+    "events_v10": 63,
+    "skill_v10": 0.8,
+    "skill_sub": 14.5
    },
    {
     "icao": "CYYE",
-    "n": 13422,
-    "events_v10": 271,
-    "skill_v10": 1.4,
-    "skill_sub": 2.0
+    "n": 18806,
+    "events_v10": 309,
+    "skill_v10": 0.8,
+    "skill_sub": 1.4
    },
    {
-    "icao": "CYZF",
-    "n": 13367,
-    "events_v10": 39,
-    "skill_v10": 1.4,
+    "icao": "PADU",
+    "n": 12725,
+    "events_v10": 61,
+    "skill_v10": 0.8,
+    "skill_sub": 13.7
+   },
+   {
+    "icao": "KWWD",
+    "n": 18261,
+    "events_v10": 163,
+    "skill_v10": 0.6,
+    "skill_sub": 1.6
+   },
+   {
+    "icao": "PAHO",
+    "n": 12652,
+    "events_v10": 62,
+    "skill_v10": 0.6,
+    "skill_sub": 1.7
+   },
+   {
+    "icao": "CYLL",
+    "n": 18809,
+    "events_v10": 250,
+    "skill_v10": 0.5,
     "skill_sub": 0.7
    },
    {
-    "icao": "KCOF",
-    "n": 12446,
-    "events_v10": 18,
-    "skill_v10": 1.3,
-    "skill_sub": 92.7
+    "icao": "CYOO",
+    "n": 18433,
+    "events_v10": 59,
+    "skill_v10": 0.5,
+    "skill_sub": 0.5
    },
    {
-    "icao": "KDHN",
-    "n": 12576,
-    "events_v10": 88,
-    "skill_v10": 1.2,
-    "skill_sub": 1.5
+    "icao": "KCEZ",
+    "n": 17500,
+    "events_v10": 25,
+    "skill_v10": 0.5,
+    "skill_sub": 1.9
    },
    {
     "icao": "PAFE",
     "n": 7289,
     "events_v10": 319,
-    "skill_v10": 1.2,
-    "skill_sub": 2.7
-   },
-   {
-    "icao": "CYXR",
-    "n": 13024,
-    "events_v10": 139,
-    "skill_v10": 1.1,
-    "skill_sub": 5.2
-   },
-   {
-    "icao": "KISP",
-    "n": 13010,
-    "events_v10": 73,
-    "skill_v10": 1.1,
-    "skill_sub": 3.5
-   },
-   {
-    "icao": "KSEA",
-    "n": 12826,
-    "events_v10": 261,
-    "skill_v10": 1.1,
+    "skill_v10": 0.5,
     "skill_sub": 1.9
    },
    {
-    "icao": "PADU",
-    "n": 7342,
-    "events_v10": 50,
-    "skill_v10": 1.1,
-    "skill_sub": 14.4
-   },
-   {
-    "icao": "PAEN",
-    "n": 7267,
-    "events_v10": 71,
-    "skill_v10": 1.1,
-    "skill_sub": 1.0
-   },
-   {
-    "icao": "KORD",
-    "n": 12928,
-    "events_v10": 16,
-    "skill_v10": 1.0,
-    "skill_sub": 0.1
-   },
-   {
-    "icao": "PAGK",
-    "n": 7276,
-    "events_v10": 233,
-    "skill_v10": 1.0,
-    "skill_sub": 2.1
-   },
-   {
-    "icao": "KADW",
-    "n": 12317,
-    "events_v10": 18,
-    "skill_v10": 0.9,
-    "skill_sub": 1.8
-   },
-   {
-    "icao": "KCEZ",
-    "n": 12146,
-    "events_v10": 25,
-    "skill_v10": 0.9,
-    "skill_sub": 2.2
-   },
-   {
-    "icao": "KHYI",
-    "n": 13051,
-    "events_v10": 100,
-    "skill_v10": 0.9,
+    "icao": "PAPM",
+    "n": 11766,
+    "events_v10": 99,
+    "skill_v10": 0.5,
     "skill_sub": 0.8
-   },
-   {
-    "icao": "KMGM",
-    "n": 12855,
-    "events_v10": 70,
-    "skill_v10": 0.9,
-    "skill_sub": 3.1
-   },
-   {
-    "icao": "PAGS",
-    "n": 7188,
-    "events_v10": 137,
-    "skill_v10": 0.9,
-    "skill_sub": 0.6
-   },
-   {
-    "icao": "PAJN",
-    "n": 7252,
-    "events_v10": 156,
-    "skill_v10": 0.9,
-    "skill_sub": 1.9
-   },
-   {
-    "icao": "PANC",
-    "n": 7208,
-    "events_v10": 45,
-    "skill_v10": 0.9,
-    "skill_sub": 1.2
-   },
-   {
-    "icao": "PANN",
-    "n": 7032,
-    "events_v10": 49,
-    "skill_v10": 0.9,
-    "skill_sub": 0.6
-   },
-   {
-    "icao": "PARC",
-    "n": 6615,
-    "events_v10": 58,
-    "skill_v10": 0.9,
-    "skill_sub": 1.6
-   },
-   {
-    "icao": "CYGL",
-    "n": 13007,
-    "events_v10": 372,
-    "skill_v10": 0.8,
-    "skill_sub": 6.9
-   },
-   {
-    "icao": "PABV",
-    "n": 7224,
-    "events_v10": 158,
-    "skill_v10": 0.8,
-    "skill_sub": 1.8
    },
    {
     "icao": "KART",
-    "n": 12967,
+    "n": 18353,
     "events_v10": 209,
-    "skill_v10": 0.7,
-    "skill_sub": 2.4
-   },
-   {
-    "icao": "CYKL",
-    "n": 13244,
-    "events_v10": 54,
-    "skill_v10": 0.6,
-    "skill_sub": 2.5
-   },
-   {
-    "icao": "CYQZ",
-    "n": 13116,
-    "events_v10": 305,
-    "skill_v10": 0.6,
-    "skill_sub": 3.4
-   },
-   {
-    "icao": "KCHO",
-    "n": 12671,
-    "events_v10": 116,
-    "skill_v10": 0.6,
-    "skill_sub": 2.9
-   },
-   {
-    "icao": "PAED",
-    "n": 7382,
-    "events_v10": 88,
-    "skill_v10": 0.6,
-    "skill_sub": 1.0
-   },
-   {
-    "icao": "PAIK",
-    "n": 7207,
-    "events_v10": 123,
-    "skill_v10": 0.6,
-    "skill_sub": 0.8
-   },
-   {
-    "icao": "PGUA",
-    "n": 7260,
-    "events_v10": 14,
-    "skill_v10": 0.6,
-    "skill_sub": 81.2
-   },
-   {
-    "icao": "CYPL",
-    "n": 12703,
-    "events_v10": 78,
-    "skill_v10": 0.5,
-    "skill_sub": 0.9
-   },
-   {
-    "icao": "PAGA",
-    "n": 7237,
-    "events_v10": 11,
-    "skill_v10": 0.5,
-    "skill_sub": 8.7
-   },
-   {
-    "icao": "KALW",
-    "n": 12842,
-    "events_v10": 40,
     "skill_v10": 0.4,
     "skill_sub": 2.1
    },
    {
-    "icao": "KJAC",
-    "n": 12768,
-    "events_v10": 95,
+    "icao": "PABV",
+    "n": 12578,
+    "events_v10": 263,
     "skill_v10": 0.4,
-    "skill_sub": 0.9
+    "skill_sub": 1.5
    },
    {
-    "icao": "CYOJ",
-    "n": 13338,
-    "events_v10": 304,
-    "skill_v10": 0.4,
-    "skill_sub": 1.6
-   },
-   {
-    "icao": "CYLL",
-    "n": 13497,
-    "events_v10": 106,
+    "icao": "CYPL",
+    "n": 18092,
+    "events_v10": 86,
     "skill_v10": 0.3,
-    "skill_sub": 0.7
+    "skill_sub": 1.3
    },
    {
-    "icao": "CYRV",
-    "n": 12941,
-    "events_v10": 185,
-    "skill_v10": 0.3,
-    "skill_sub": 1.2
-   },
-   {
-    "icao": "CYZR",
-    "n": 12908,
-    "events_v10": 303,
-    "skill_v10": 0.3,
-    "skill_sub": 1.2
-   },
-   {
-    "icao": "KAHN",
-    "n": 13115,
-    "events_v10": 99,
-    "skill_v10": 0.3,
-    "skill_sub": 3.1
-   },
-   {
-    "icao": "KOLS",
-    "n": 12736,
-    "events_v10": 20,
-    "skill_v10": 0.3,
-    "skill_sub": 70.4
-   },
-   {
-    "icao": "KMIA",
-    "n": 12879,
-    "events_v10": 18,
-    "skill_v10": 0.2,
-    "skill_sub": 84.9
-   },
-   {
-    "icao": "KNQA",
-    "n": 11799,
+    "icao": "KPGA",
+    "n": 18153,
     "events_v10": 10,
+    "skill_v10": 0.3,
+    "skill_sub": 7.9
+   },
+   {
+    "icao": "KPNA",
+    "n": 18871,
+    "events_v10": 174,
+    "skill_v10": 0.3,
+    "skill_sub": 2.4
+   },
+   {
+    "icao": "CYEV",
+    "n": 18693,
+    "events_v10": 854,
+    "skill_v10": 0.3,
+    "skill_sub": 1.1
+   },
+   {
+    "icao": "KHUT",
+    "n": 18217,
+    "events_v10": 22,
     "skill_v10": 0.2,
-    "skill_sub": 14.0
+    "skill_sub": 5.8
    },
    {
     "icao": "MMCN",
-    "n": 7982,
+    "n": 10966,
     "events_v10": 18,
     "skill_v10": 0.2,
     "skill_sub": 100.0
    },
    {
-    "icao": "KSFB",
-    "n": 12723,
-    "events_v10": 13,
+    "icao": "MMLP",
+    "n": 13590,
+    "events_v10": 19,
+    "skill_v10": 0.2,
+    "skill_sub": 24.9
+   },
+   {
+    "icao": "KJBR",
+    "n": 18258,
+    "events_v10": 43,
     "skill_v10": 0.1,
-    "skill_sub": 23.1
+    "skill_sub": 10.1
+   },
+   {
+    "icao": "CYPY",
+    "n": 18586,
+    "events_v10": 102,
+    "skill_v10": 0.1,
+    "skill_sub": 0.6
+   },
+   {
+    "icao": "PGUA",
+    "n": 12626,
+    "events_v10": 14,
+    "skill_v10": 0.1,
+    "skill_sub": 85.4
    }
   ],
   "fail": [
    {
-    "icao": "KSNS",
-    "n": 12868,
-    "events_v10": 18,
-    "skill_v10": -113.1,
-    "skill_sub": -55.9
-   },
-   {
     "icao": "KLWM",
-    "n": 12791,
+    "n": 18177,
     "events_v10": 11,
-    "skill_v10": -93.0,
-    "skill_sub": -126.4
-   },
-   {
-    "icao": "KHYA",
-    "n": 12882,
-    "events_v10": 15,
-    "skill_v10": -66.9,
-    "skill_sub": -452.1
-   },
-   {
-    "icao": "KAUG",
-    "n": 12818,
-    "events_v10": 135,
-    "skill_v10": -65.1,
-    "skill_sub": -256.3
+    "skill_v10": -110.6,
+    "skill_sub": -126.6
    },
    {
     "icao": "KGUS",
-    "n": 11646,
+    "n": 16929,
     "events_v10": 16,
-    "skill_v10": -62.8,
-    "skill_sub": -823.6
+    "skill_v10": -100.7,
+    "skill_sub": -737.3
    },
    {
-    "icao": "KMSN",
-    "n": 12871,
-    "events_v10": 25,
-    "skill_v10": -54.1,
-    "skill_sub": -61.4
-   },
-   {
-    "icao": "KEWB",
-    "n": 12640,
-    "events_v10": 35,
-    "skill_v10": -49.6,
-    "skill_sub": -68.0
-   },
-   {
-    "icao": "KCKB",
-    "n": 12896,
-    "events_v10": 90,
-    "skill_v10": -42.8,
-    "skill_sub": -26.7
-   },
-   {
-    "icao": "KBVI",
-    "n": 14183,
-    "events_v10": 23,
-    "skill_v10": -41.6,
-    "skill_sub": -10.4
-   },
-   {
-    "icao": "KSBP",
-    "n": 12918,
-    "events_v10": 92,
-    "skill_v10": -41.3,
-    "skill_sub": -34.6
-   },
-   {
-    "icao": "KEKN",
-    "n": 13105,
-    "events_v10": 610,
-    "skill_v10": -32.0,
-    "skill_sub": -25.4
-   },
-   {
-    "icao": "KACV",
-    "n": 12662,
-    "events_v10": 673,
-    "skill_v10": -30.4,
-    "skill_sub": -50.4
-   },
-   {
-    "icao": "CBBC",
-    "n": 12572,
-    "events_v10": 335,
-    "skill_v10": -29.6,
-    "skill_sub": -16.1
-   },
-   {
-    "icao": "KMIV",
-    "n": 12932,
-    "events_v10": 22,
-    "skill_v10": -28.0,
-    "skill_sub": -310.8
-   },
-   {
-    "icao": "CZMT",
-    "n": 3596,
-    "events_v10": 53,
-    "skill_v10": -26.4,
-    "skill_sub": 0.3
-   },
-   {
-    "icao": "KJQF",
-    "n": 12848,
-    "events_v10": 13,
-    "skill_v10": -26.2,
-    "skill_sub": -12.4
-   },
-   {
-    "icao": "KBMG",
-    "n": 12849,
-    "events_v10": 47,
-    "skill_v10": -25.6,
-    "skill_sub": -123.6
-   },
-   {
-    "icao": "KBDL",
-    "n": 13058,
-    "events_v10": 30,
-    "skill_v10": -24.9,
-    "skill_sub": -467.8
-   },
-   {
-    "icao": "KRIC",
-    "n": 12987,
-    "events_v10": 10,
-    "skill_v10": -24.1,
-    "skill_sub": -579.8
-   },
-   {
-    "icao": "KINT",
-    "n": 12816,
-    "events_v10": 11,
-    "skill_v10": -21.9,
-    "skill_sub": -15.5
-   },
-   {
-    "icao": "KGTB",
-    "n": 12606,
+    "icao": "KSNS",
+    "n": 18254,
     "events_v10": 18,
-    "skill_v10": -21.1,
-    "skill_sub": -20.6
+    "skill_v10": -89.3,
+    "skill_sub": -43.7
    },
    {
-    "icao": "KLEB",
-    "n": 12891,
-    "events_v10": 480,
-    "skill_v10": -20.3,
-    "skill_sub": 14.7
+    "icao": "KRDD",
+    "n": 18080,
+    "events_v10": 11,
+    "skill_v10": -87.9,
+    "skill_sub": -261.3
    },
    {
-    "icao": "KJNX",
-    "n": 13737,
+    "icao": "CYVC",
+    "n": 18798,
     "events_v10": 21,
-    "skill_v10": -20.2,
-    "skill_sub": -5.9
+    "skill_v10": -79.7,
+    "skill_sub": -329.9
    },
    {
-    "icao": "KAUW",
-    "n": 11979,
-    "events_v10": 14,
-    "skill_v10": -18.7,
-    "skill_sub": -23.4
-   },
-   {
-    "icao": "KCEC",
-    "n": 12936,
-    "events_v10": 846,
-    "skill_v10": -18.3,
-    "skill_sub": -51.9
-   },
-   {
-    "icao": "KSTS",
-    "n": 13065,
-    "events_v10": 331,
-    "skill_v10": -16.9,
-    "skill_sub": -8.2
-   },
-   {
-    "icao": "KILG",
-    "n": 12877,
-    "events_v10": 16,
-    "skill_v10": -16.8,
-    "skill_sub": -178.7
-   },
-   {
-    "icao": "KRFD",
-    "n": 12899,
-    "events_v10": 40,
-    "skill_v10": -16.5,
-    "skill_sub": -4.6
-   },
-   {
-    "icao": "KMGW",
-    "n": 12652,
-    "events_v10": 141,
-    "skill_v10": -15.9,
-    "skill_sub": -17.6
-   },
-   {
-    "icao": "CYGW",
-    "n": 12120,
-    "events_v10": 378,
-    "skill_v10": -15.6,
-    "skill_sub": -10.5
-   },
-   {
-    "icao": "KRCA",
-    "n": 12249,
-    "events_v10": 30,
-    "skill_v10": -15.5,
-    "skill_sub": 0.1
-   },
-   {
-    "icao": "KHSV",
-    "n": 12954,
+    "icao": "KHYA",
+    "n": 18268,
     "events_v10": 15,
-    "skill_v10": -15.4,
-    "skill_sub": -527.1
-   },
-   {
-    "icao": "CYBD",
-    "n": 8188,
-    "events_v10": 10,
-    "skill_v10": -15.1,
-    "skill_sub": -1878.3
-   },
-   {
-    "icao": "KBED",
-    "n": 12931,
-    "events_v10": 62,
-    "skill_v10": -14.5,
-    "skill_sub": -42.6
-   },
-   {
-    "icao": "KOQU",
-    "n": 10187,
-    "events_v10": 21,
-    "skill_v10": -14.3,
-    "skill_sub": -323.6
-   },
-   {
-    "icao": "KSMX",
-    "n": 13038,
-    "events_v10": 422,
-    "skill_v10": -14.1,
-    "skill_sub": -25.4
-   },
-   {
-    "icao": "PASY",
-    "n": 5892,
-    "events_v10": 1847,
-    "skill_v10": -14.1,
-    "skill_sub": -14.1
-   },
-   {
-    "icao": "KGSP",
-    "n": 12778,
-    "events_v10": 13,
-    "skill_v10": -13.5,
-    "skill_sub": -752.7
-   },
-   {
-    "icao": "KPOU",
-    "n": 12871,
-    "events_v10": 17,
-    "skill_v10": -13.4,
-    "skill_sub": -13.0
-   },
-   {
-    "icao": "KBVY",
-    "n": 12782,
-    "events_v10": 88,
-    "skill_v10": -13.3,
-    "skill_sub": -142.6
-   },
-   {
-    "icao": "KDNL",
-    "n": 12734,
-    "events_v10": 22,
-    "skill_v10": -12.8,
-    "skill_sub": -6.8
-   },
-   {
-    "icao": "KAST",
-    "n": 12950,
-    "events_v10": 247,
-    "skill_v10": -12.0,
-    "skill_sub": -15.8
-   },
-   {
-    "icao": "KCSV",
-    "n": 12914,
-    "events_v10": 71,
-    "skill_v10": -12.0,
-    "skill_sub": -17.2
+    "skill_v10": -74.7,
+    "skill_sub": -331.5
    },
    {
     "icao": "KYNG",
-    "n": 12874,
+    "n": 18260,
     "events_v10": 14,
-    "skill_v10": -12.0,
-    "skill_sub": -20.2
+    "skill_v10": -70.8,
+    "skill_sub": -31.2
    },
    {
-    "icao": "KCVN",
-    "n": 12986,
+    "icao": "KBVI",
+    "n": 19566,
+    "events_v10": 23,
+    "skill_v10": -70.6,
+    "skill_sub": -17.4
+   },
+   {
+    "icao": "KTTD",
+    "n": 17833,
+    "events_v10": 13,
+    "skill_v10": -59.4,
+    "skill_sub": -50.1
+   },
+   {
+    "icao": "UHMD",
+    "n": 5175,
+    "events_v10": 885,
+    "skill_v10": -52.1,
+    "skill_sub": -4.7
+   },
+   {
+    "icao": "KMYL",
+    "n": 15291,
+    "events_v10": 166,
+    "skill_v10": -46.5,
+    "skill_sub": -26.5
+   },
+   {
+    "icao": "KCKB",
+    "n": 18282,
+    "events_v10": 90,
+    "skill_v10": -45.0,
+    "skill_sub": -27.0
+   },
+   {
+    "icao": "KBMG",
+    "n": 18235,
+    "events_v10": 47,
+    "skill_v10": -41.0,
+    "skill_sub": -131.6
+   },
+   {
+    "icao": "KRIC",
+    "n": 18373,
     "events_v10": 10,
-    "skill_v10": -11.7,
-    "skill_sub": -236.3
+    "skill_v10": -40.9,
+    "skill_sub": -240.2
+   },
+   {
+    "icao": "KPDX",
+    "n": 18258,
+    "events_v10": 20,
+    "skill_v10": -37.4,
+    "skill_sub": -89.0
+   },
+   {
+    "icao": "KILG",
+    "n": 18238,
+    "events_v10": 16,
+    "skill_v10": -36.9,
+    "skill_sub": -84.9
+   },
+   {
+    "icao": "KGTB",
+    "n": 17943,
+    "events_v10": 18,
+    "skill_v10": -35.9,
+    "skill_sub": -20.1
+   },
+   {
+    "icao": "KSBP",
+    "n": 18304,
+    "events_v10": 92,
+    "skill_v10": -33.4,
+    "skill_sub": -23.1
+   },
+   {
+    "icao": "KAKR",
+    "n": 17671,
+    "events_v10": 13,
+    "skill_v10": -33.2,
+    "skill_sub": -267.0
+   },
+   {
+    "icao": "KEKN",
+    "n": 18491,
+    "events_v10": 610,
+    "skill_v10": -31.9,
+    "skill_sub": -25.4
+   },
+   {
+    "icao": "CYWK",
+    "n": 18601,
+    "events_v10": 58,
+    "skill_v10": -30.8,
+    "skill_sub": -35.9
+   },
+   {
+    "icao": "KACV",
+    "n": 18048,
+    "events_v10": 673,
+    "skill_v10": -30.6,
+    "skill_sub": -51.0
+   },
+   {
+    "icao": "KIDA",
+    "n": 18333,
+    "events_v10": 10,
+    "skill_v10": -30.2,
+    "skill_sub": -181.6
+   },
+   {
+    "icao": "KMIV",
+    "n": 16132,
+    "events_v10": 22,
+    "skill_v10": -30.1,
+    "skill_sub": -29.1
+   },
+   {
+    "icao": "CBBC",
+    "n": 12627,
+    "events_v10": 335,
+    "skill_v10": -29.9,
+    "skill_sub": -16.3
+   },
+   {
+    "icao": "KIND",
+    "n": 18403,
+    "events_v10": 22,
+    "skill_v10": -28.8,
+    "skill_sub": -412.8
+   },
+   {
+    "icao": "CZMT",
+    "n": 4865,
+    "events_v10": 53,
+    "skill_v10": -27.0,
+    "skill_sub": -0.4
+   },
+   {
+    "icao": "KAUG",
+    "n": 18204,
+    "events_v10": 354,
+    "skill_v10": -25.7,
+    "skill_sub": -57.0
+   },
+   {
+    "icao": "KFTK",
+    "n": 17714,
+    "events_v10": 40,
+    "skill_v10": -25.6,
+    "skill_sub": -56.1
+   },
+   {
+    "icao": "KBDL",
+    "n": 18394,
+    "events_v10": 30,
+    "skill_v10": -24.9,
+    "skill_sub": -239.9
+   },
+   {
+    "icao": "CYYZ",
+    "n": 18666,
+    "events_v10": 12,
+    "skill_v10": -24.4,
+    "skill_sub": 2.5
+   },
+   {
+    "icao": "KEWB",
+    "n": 18026,
+    "events_v10": 83,
+    "skill_v10": -23.6,
+    "skill_sub": -21.0
+   },
+   {
+    "icao": "KRFD",
+    "n": 18285,
+    "events_v10": 40,
+    "skill_v10": -23.0,
+    "skill_sub": -6.7
+   },
+   {
+    "icao": "KJQF",
+    "n": 17967,
+    "events_v10": 13,
+    "skill_v10": -21.6,
+    "skill_sub": -11.0
+   },
+   {
+    "icao": "KMSO",
+    "n": 18227,
+    "events_v10": 98,
+    "skill_v10": -20.0,
+    "skill_sub": -10.5
+   },
+   {
+    "icao": "CYRV",
+    "n": 18322,
+    "events_v10": 210,
+    "skill_v10": -19.7,
+    "skill_sub": -9.3
    },
    {
     "icao": "CYBL",
-    "n": 9448,
+    "n": 12930,
     "events_v10": 10,
-    "skill_v10": -11.3,
-    "skill_sub": -789.0
+    "skill_v10": -19.4,
+    "skill_sub": -248.8
    },
    {
-    "icao": "KATY",
-    "n": 12724,
-    "events_v10": 57,
-    "skill_v10": -10.6,
-    "skill_sub": 0.6
+    "icao": "CYGW",
+    "n": 17501,
+    "events_v10": 421,
+    "skill_v10": -19.1,
+    "skill_sub": -11.6
+   },
+   {
+    "icao": "KHPN",
+    "n": 18199,
+    "events_v10": 25,
+    "skill_v10": -19.0,
+    "skill_sub": -5.2
+   },
+   {
+    "icao": "KSFF",
+    "n": 18301,
+    "events_v10": 46,
+    "skill_v10": -19.0,
+    "skill_sub": -14.1
+   },
+   {
+    "icao": "CYBD",
+    "n": 10661,
+    "events_v10": 10,
+    "skill_v10": -18.7,
+    "skill_sub": -1659.0
+   },
+   {
+    "icao": "CZSJ",
+    "n": 18265,
+    "events_v10": 31,
+    "skill_v10": -18.3,
+    "skill_sub": -12.8
+   },
+   {
+    "icao": "KAUW",
+    "n": 17365,
+    "events_v10": 14,
+    "skill_v10": -18.3,
+    "skill_sub": -17.6
+   },
+   {
+    "icao": "KJAX",
+    "n": 18346,
+    "events_v10": 13,
+    "skill_v10": -18.3,
+    "skill_sub": -96.9
+   },
+   {
+    "icao": "KLEB",
+    "n": 18277,
+    "events_v10": 622,
+    "skill_v10": -18.3,
+    "skill_sub": 10.9
+   },
+   {
+    "icao": "KBVY",
+    "n": 18168,
+    "events_v10": 88,
+    "skill_v10": -17.8,
+    "skill_sub": -146.7
+   },
+   {
+    "icao": "CYHM",
+    "n": 18692,
+    "events_v10": 238,
+    "skill_v10": -17.5,
+    "skill_sub": -0.4
+   },
+   {
+    "icao": "KEVV",
+    "n": 14186,
+    "events_v10": 16,
+    "skill_v10": -17.2,
+    "skill_sub": -355.2
+   },
+   {
+    "icao": "MMDO",
+    "n": 12114,
+    "events_v10": 18,
+    "skill_v10": -17.1,
+    "skill_sub": -33.1
+   },
+   {
+    "icao": "KOQU",
+    "n": 11423,
+    "events_v10": 21,
+    "skill_v10": -16.8,
+    "skill_sub": -311.5
+   },
+   {
+    "icao": "KMGW",
+    "n": 18016,
+    "events_v10": 141,
+    "skill_v10": -16.6,
+    "skill_sub": -17.7
+   },
+   {
+    "icao": "CYYG",
+    "n": 18628,
+    "events_v10": 55,
+    "skill_v10": -16.5,
+    "skill_sub": -530.1
+   },
+   {
+    "icao": "KMHT",
+    "n": 18191,
+    "events_v10": 75,
+    "skill_v10": -16.4,
+    "skill_sub": -5.2
+   },
+   {
+    "icao": "CYYY",
+    "n": 18661,
+    "events_v10": 184,
+    "skill_v10": -16.3,
+    "skill_sub": -7.5
+   },
+   {
+    "icao": "KJNX",
+    "n": 19020,
+    "events_v10": 21,
+    "skill_v10": -16.2,
+    "skill_sub": -4.1
+   },
+   {
+    "icao": "CYYB",
+    "n": 18727,
+    "events_v10": 93,
+    "skill_v10": -15.9,
+    "skill_sub": -0.4
+   },
+   {
+    "icao": "KCAK",
+    "n": 18289,
+    "events_v10": 67,
+    "skill_v10": -15.7,
+    "skill_sub": -0.7
+   },
+   {
+    "icao": "KCEC",
+    "n": 18322,
+    "events_v10": 944,
+    "skill_v10": -15.4,
+    "skill_sub": -47.7
+   },
+   {
+    "icao": "PASY",
+    "n": 10967,
+    "events_v10": 1871,
+    "skill_v10": -15.3,
+    "skill_sub": -16.3
+   },
+   {
+    "icao": "CYMO",
+    "n": 5714,
+    "events_v10": 103,
+    "skill_v10": -15.2,
+    "skill_sub": -1.9
+   },
+   {
+    "icao": "KHUL",
+    "n": 17676,
+    "events_v10": 155,
+    "skill_v10": -15.0,
+    "skill_sub": 10.1
+   },
+   {
+    "icao": "CYND",
+    "n": 14083,
+    "events_v10": 36,
+    "skill_v10": -14.7,
+    "skill_sub": 1.6
+   },
+   {
+    "icao": "KRIV",
+    "n": 17726,
+    "events_v10": 11,
+    "skill_v10": -14.7,
+    "skill_sub": -78.2
+   },
+   {
+    "icao": "KMSN",
+    "n": 18257,
+    "events_v10": 69,
+    "skill_v10": -14.5,
+    "skill_sub": -7.4
+   },
+   {
+    "icao": "KMWH",
+    "n": 18061,
+    "events_v10": 161,
+    "skill_v10": -14.1,
+    "skill_sub": -2.1
+   },
+   {
+    "icao": "KDTW",
+    "n": 18243,
+    "events_v10": 34,
+    "skill_v10": -14.0,
+    "skill_sub": 12.4
+   },
+   {
+    "icao": "WILL",
+    "n": 19872,
+    "events_v10": 289,
+    "skill_v10": -14.0,
+    "skill_sub": -2.1
+   },
+   {
+    "icao": "KPIA",
+    "n": 17855,
+    "events_v10": 29,
+    "skill_v10": -13.9,
+    "skill_sub": -484.6
+   },
+   {
+    "icao": "KHZY",
+    "n": 17849,
+    "events_v10": 79,
+    "skill_v10": -13.7,
+    "skill_sub": -5.6
+   },
+   {
+    "icao": "KSKA",
+    "n": 17514,
+    "events_v10": 506,
+    "skill_v10": -13.3,
+    "skill_sub": -16.6
+   },
+   {
+    "icao": "KBZN",
+    "n": 18133,
+    "events_v10": 39,
+    "skill_v10": -12.9,
+    "skill_sub": -9.5
+   },
+   {
+    "icao": "KMSS",
+    "n": 18303,
+    "events_v10": 131,
+    "skill_v10": -12.5,
+    "skill_sub": 1.7
+   },
+   {
+    "icao": "KPOU",
+    "n": 18257,
+    "events_v10": 17,
+    "skill_v10": -12.4,
+    "skill_sub": -12.1
+   },
+   {
+    "icao": "KPBG",
+    "n": 18187,
+    "events_v10": 28,
+    "skill_v10": -12.2,
+    "skill_sub": -1113.6
+   },
+   {
+    "icao": "KMTN",
+    "n": 18197,
+    "events_v10": 31,
+    "skill_v10": -12.0,
+    "skill_sub": -220.5
+   },
+   {
+    "icao": "KTRK",
+    "n": 18471,
+    "events_v10": 755,
+    "skill_v10": -12.0,
+    "skill_sub": -8.1
+   },
+   {
+    "icao": "KRCA",
+    "n": 17556,
+    "events_v10": 30,
+    "skill_v10": -11.9,
+    "skill_sub": 0.4
+   },
+   {
+    "icao": "KSMX",
+    "n": 18424,
+    "events_v10": 422,
+    "skill_v10": -11.7,
+    "skill_sub": -19.7
+   },
+   {
+    "icao": "KCSV",
+    "n": 18297,
+    "events_v10": 192,
+    "skill_v10": -11.5,
+    "skill_sub": -4.9
+   },
+   {
+    "icao": "KBLV",
+    "n": 17885,
+    "events_v10": 25,
+    "skill_v10": -11.4,
+    "skill_sub": -1.6
+   },
+   {
+    "icao": "KMSL",
+    "n": 18262,
+    "events_v10": 32,
+    "skill_v10": -11.1,
+    "skill_sub": -214.7
+   },
+   {
+    "icao": "CYYU",
+    "n": 18548,
+    "events_v10": 186,
+    "skill_v10": -11.0,
+    "skill_sub": -2.2
+   },
+   {
+    "icao": "KFLG",
+    "n": 16430,
+    "events_v10": 15,
+    "skill_v10": -11.0,
+    "skill_sub": -3.0
+   },
+   {
+    "icao": "KTUP",
+    "n": 14626,
+    "events_v10": 21,
+    "skill_v10": -10.9,
+    "skill_sub": -107.7
+   },
+   {
+    "icao": "KGSP",
+    "n": 18164,
+    "events_v10": 13,
+    "skill_v10": -10.7,
+    "skill_sub": -177.4
    },
    {
     "icao": "PASD",
-    "n": 7187,
+    "n": 12573,
     "events_v10": 15,
     "skill_v10": -10.5,
     "skill_sub": -0.1
    },
    {
+    "icao": "KELO",
+    "n": 19905,
+    "events_v10": 72,
+    "skill_v10": -10.3,
+    "skill_sub": -28.1
+   },
+   {
     "icao": "PADK",
-    "n": 6272,
+    "n": 11658,
     "events_v10": 38,
-    "skill_v10": -10.4,
+    "skill_v10": -10.3,
     "skill_sub": -1.8
    },
    {
-    "icao": "KONP",
-    "n": 14498,
-    "events_v10": 597,
-    "skill_v10": -9.7,
-    "skill_sub": -19.5
-   },
-   {
-    "icao": "KELO",
-    "n": 14526,
-    "events_v10": 72,
-    "skill_v10": -9.6,
-    "skill_sub": -26.2
-   },
-   {
-    "icao": "KMRY",
-    "n": 12958,
-    "events_v10": 295,
-    "skill_v10": -9.4,
-    "skill_sub": -0.5
-   },
-   {
-    "icao": "KAKR",
-    "n": 12285,
-    "events_v10": 13,
-    "skill_v10": -9.2,
-    "skill_sub": -407.1
-   },
-   {
-    "icao": "KALO",
-    "n": 12930,
-    "events_v10": 64,
-    "skill_v10": -9.0,
-    "skill_sub": -644.5
-   },
-   {
-    "icao": "WILL",
-    "n": 14492,
-    "events_v10": 289,
-    "skill_v10": -8.9,
-    "skill_sub": -0.9
-   },
-   {
-    "icao": "KWST",
-    "n": 12799,
-    "events_v10": 51,
-    "skill_v10": -8.8,
-    "skill_sub": -11.4
-   },
-   {
-    "icao": "KSSI",
-    "n": 13766,
-    "events_v10": 16,
-    "skill_v10": -8.5,
-    "skill_sub": -7.1
-   },
-   {
-    "icao": "KHOB",
-    "n": 12924,
-    "events_v10": 10,
-    "skill_v10": -8.4,
-    "skill_sub": -1.6
-   },
-   {
-    "icao": "KFTK",
-    "n": 12402,
-    "events_v10": 40,
-    "skill_v10": -8.3,
-    "skill_sub": -45.3
-   },
-   {
-    "icao": "CYZY",
-    "n": 12670,
-    "events_v10": 17,
-    "skill_v10": -8.1,
-    "skill_sub": -3.5
-   },
-   {
-    "icao": "KIND",
-    "n": 13017,
-    "events_v10": 22,
-    "skill_v10": -7.9,
-    "skill_sub": -534.9
-   },
-   {
-    "icao": "CYYY",
-    "n": 13277,
-    "events_v10": 184,
-    "skill_v10": -7.8,
-    "skill_sub": -6.9
-   },
-   {
-    "icao": "CYGE",
-    "n": 7891,
-    "events_v10": 122,
-    "skill_v10": -7.4,
-    "skill_sub": -4.8
-   },
-   {
-    "icao": "KMHT",
-    "n": 12805,
-    "events_v10": 75,
-    "skill_v10": -7.4,
-    "skill_sub": -4.0
-   },
-   {
-    "icao": "CYWK",
-    "n": 13217,
-    "events_v10": 58,
-    "skill_v10": -7.2,
-    "skill_sub": -15.7
-   },
-   {
-    "icao": "KBLF",
-    "n": 12606,
-    "events_v10": 162,
-    "skill_v10": -7.1,
-    "skill_sub": -11.2
-   },
-   {
-    "icao": "KTUP",
-    "n": 9243,
-    "events_v10": 21,
-    "skill_v10": -7.0,
-    "skill_sub": -715.1
-   },
-   {
-    "icao": "KAND",
-    "n": 12872,
-    "events_v10": 10,
-    "skill_v10": -6.5,
-    "skill_sub": -4.3
+    "icao": "KBTM",
+    "n": 18327,
+    "events_v10": 14,
+    "skill_v10": -10.2,
+    "skill_sub": -5.6
    },
    {
     "icao": "KABE",
-    "n": 12784,
+    "n": 18074,
     "events_v10": 17,
-    "skill_v10": -6.0,
-    "skill_sub": -525.2
+    "skill_v10": -10.0,
+    "skill_sub": -315.3
    },
    {
-    "icao": "KOWD",
-    "n": 12810,
-    "events_v10": 469,
-    "skill_v10": -6.0,
-    "skill_sub": -5.4
-   },
-   {
-    "icao": "KOXB",
-    "n": 12210,
-    "events_v10": 41,
-    "skill_v10": -6.0,
-    "skill_sub": -274.2
-   },
-   {
-    "icao": "KSWF",
-    "n": 11865,
-    "events_v10": 16,
-    "skill_v10": -6.0,
-    "skill_sub": -297.3
-   },
-   {
-    "icao": "KFME",
-    "n": 5927,
-    "events_v10": 25,
-    "skill_v10": -5.9,
-    "skill_sub": -180.0
-   },
-   {
-    "icao": "KHQM",
-    "n": 12822,
-    "events_v10": 163,
-    "skill_v10": -5.8,
-    "skill_sub": -23.8
-   },
-   {
-    "icao": "KMSS",
-    "n": 12920,
-    "events_v10": 106,
-    "skill_v10": -5.6,
-    "skill_sub": 3.1
-   },
-   {
-    "icao": "CYSF",
-    "n": 13076,
-    "events_v10": 433,
-    "skill_v10": -5.6,
-    "skill_sub": -5.2
-   },
-   {
-    "icao": "UHMD",
-    "n": 3714,
-    "events_v10": 167,
-    "skill_v10": -5.6,
-    "skill_sub": 0.2
-   },
-   {
-    "icao": "KPNE",
-    "n": 12981,
-    "events_v10": 11,
-    "skill_v10": -5.5,
-    "skill_sub": -151.6
-   },
-   {
-    "icao": "KGCN",
-    "n": 13024,
-    "events_v10": 11,
-    "skill_v10": -5.3,
-    "skill_sub": -614.8
-   },
-   {
-    "icao": "KPBG",
-    "n": 12801,
-    "events_v10": 28,
-    "skill_v10": -5.3,
-    "skill_sub": -2266.6
-   },
-   {
-    "icao": "KSDM",
-    "n": 12837,
-    "events_v10": 257,
-    "skill_v10": -5.1,
-    "skill_sub": -2.6
-   },
-   {
-    "icao": "KDXR",
-    "n": 10315,
-    "events_v10": 38,
-    "skill_v10": -5.0,
-    "skill_sub": -12.4
-   },
-   {
-    "icao": "KFSD",
-    "n": 12856,
-    "events_v10": 21,
-    "skill_v10": -4.9,
-    "skill_sub": 1.4
-   },
-   {
-    "icao": "KSAN",
-    "n": 12985,
-    "events_v10": 44,
-    "skill_v10": -4.9,
-    "skill_sub": -2.1
-   },
-   {
-    "icao": "PATK",
-    "n": 7155,
-    "events_v10": 10,
-    "skill_v10": -4.7,
-    "skill_sub": -2.2
-   },
-   {
-    "icao": "KMTN",
-    "n": 12884,
-    "events_v10": 30,
-    "skill_v10": -4.6,
-    "skill_sub": -949.3
-   },
-   {
-    "icao": "KFCS",
-    "n": 12183,
-    "events_v10": 27,
-    "skill_v10": -4.4,
-    "skill_sub": -7.1
-   },
-   {
-    "icao": "MMTJ",
-    "n": 12812,
-    "events_v10": 67,
-    "skill_v10": -4.4,
-    "skill_sub": -8.9
-   },
-   {
-    "icao": "KIDA",
-    "n": 12947,
-    "events_v10": 10,
-    "skill_v10": -4.3,
-    "skill_sub": -639.2
-   },
-   {
-    "icao": "CYYB",
-    "n": 13349,
-    "events_v10": 90,
-    "skill_v10": -4.2,
-    "skill_sub": 0.1
-   },
-   {
-    "icao": "CZSJ",
-    "n": 12883,
-    "events_v10": 23,
-    "skill_v10": -4.2,
-    "skill_sub": -16.2
-   },
-   {
-    "icao": "KHUT",
-    "n": 12831,
-    "events_v10": 22,
-    "skill_v10": -4.2,
-    "skill_sub": 3.2
-   },
-   {
-    "icao": "KLUK",
-    "n": 12650,
-    "events_v10": 204,
-    "skill_v10": -4.2,
-    "skill_sub": -3.2
-   },
-   {
-    "icao": "KEVV",
-    "n": 8971,
-    "events_v10": 16,
-    "skill_v10": -4.1,
-    "skill_sub": -737.8
-   },
-   {
-    "icao": "KLOZ",
-    "n": 12491,
-    "events_v10": 109,
-    "skill_v10": -4.1,
-    "skill_sub": -23.0
-   },
-   {
-    "icao": "CYDN",
-    "n": 13363,
-    "events_v10": 46,
-    "skill_v10": -4.0,
-    "skill_sub": -9.0
-   },
-   {
-    "icao": "KPIA",
-    "n": 12472,
-    "events_v10": 29,
-    "skill_v10": -3.9,
-    "skill_sub": -953.1
-   },
-   {
-    "icao": "CYNA",
-    "n": 13136,
-    "events_v10": 390,
-    "skill_v10": -3.8,
-    "skill_sub": 4.6
-   },
-   {
-    "icao": "KCVG",
-    "n": 12863,
-    "events_v10": 37,
-    "skill_v10": -3.8,
-    "skill_sub": -187.4
-   },
-   {
-    "icao": "KPRB",
-    "n": 12556,
-    "events_v10": 28,
-    "skill_v10": -3.8,
-    "skill_sub": -3.9
-   },
-   {
-    "icao": "KBDE",
-    "n": 12485,
-    "events_v10": 105,
-    "skill_v10": -3.6,
-    "skill_sub": 0.2
-   },
-   {
-    "icao": "KAPN",
-    "n": 12879,
-    "events_v10": 108,
-    "skill_v10": -3.5,
-    "skill_sub": -6.5
-   },
-   {
-    "icao": "KLVM",
-    "n": 12628,
-    "events_v10": 27,
-    "skill_v10": -3.3,
-    "skill_sub": 1.0
-   },
-   {
-    "icao": "KPVD",
-    "n": 12980,
-    "events_v10": 81,
-    "skill_v10": -3.2,
-    "skill_sub": -6.6
-   },
-   {
-    "icao": "KROA",
-    "n": 12839,
-    "events_v10": 22,
-    "skill_v10": -3.2,
-    "skill_sub": 1.3
-   },
-   {
-    "icao": "KBXM",
-    "n": 13882,
-    "events_v10": 236,
-    "skill_v10": -3.0,
-    "skill_sub": 7.2
-   },
-   {
-    "icao": "CYAH",
-    "n": 12945,
-    "events_v10": 111,
-    "skill_v10": -2.8,
-    "skill_sub": 1.4
-   },
-   {
-    "icao": "CYCG",
-    "n": 9401,
-    "events_v10": 42,
-    "skill_v10": -2.8,
+    "icao": "KIAG",
+    "n": 18323,
+    "events_v10": 50,
+    "skill_v10": -10.0,
     "skill_sub": -5.9
    },
    {
-    "icao": "KFLG",
-    "n": 11044,
-    "events_v10": 15,
-    "skill_v10": -2.8,
-    "skill_sub": -1.7
+    "icao": "KINT",
+    "n": 18202,
+    "events_v10": 11,
+    "skill_v10": -10.0,
+    "skill_sub": -3.5
    },
    {
-    "icao": "KMMU",
-    "n": 13363,
-    "events_v10": 104,
-    "skill_v10": -2.8,
-    "skill_sub": -6.2
+    "icao": "KGPI",
+    "n": 18117,
+    "events_v10": 351,
+    "skill_v10": -9.9,
+    "skill_sub": -3.4
    },
    {
-    "icao": "KCRG",
-    "n": 12908,
-    "events_v10": 17,
-    "skill_v10": -2.7,
-    "skill_sub": -1.7
+    "icao": "KDXR",
+    "n": 15691,
+    "events_v10": 38,
+    "skill_v10": -9.6,
+    "skill_sub": -15.0
    },
    {
-    "icao": "KDAA",
-    "n": 12287,
-    "events_v10": 13,
-    "skill_v10": -2.6,
-    "skill_sub": -417.4
+    "icao": "KALO",
+    "n": 18313,
+    "events_v10": 64,
+    "skill_v10": -9.5,
+    "skill_sub": -487.3
    },
    {
-    "icao": "KHIO",
-    "n": 12679,
-    "events_v10": 18,
-    "skill_v10": -2.6,
-    "skill_sub": -2.3
+    "icao": "KYIP",
+    "n": 18094,
+    "events_v10": 49,
+    "skill_v10": -9.5,
+    "skill_sub": 2.1
    },
    {
-    "icao": "KNSE",
-    "n": 11473,
-    "events_v10": 59,
-    "skill_v10": -2.6,
-    "skill_sub": -2.3
-   },
-   {
-    "icao": "KBCE",
-    "n": 12547,
-    "events_v10": 25,
-    "skill_v10": -2.5,
-    "skill_sub": 1.8
-   },
-   {
-    "icao": "KBGM",
-    "n": 12764,
-    "events_v10": 149,
-    "skill_v10": -2.5,
-    "skill_sub": -1.8
-   },
-   {
-    "icao": "KLSF",
-    "n": 12363,
+    "icao": "KBLF",
+    "n": 17992,
     "events_v10": 162,
-    "skill_v10": -2.5,
-    "skill_sub": 2.3
+    "skill_v10": -9.0,
+    "skill_sub": -12.0
    },
    {
-    "icao": "KMQY",
-    "n": 12502,
-    "events_v10": 26,
-    "skill_v10": -2.4,
-    "skill_sub": -429.2
+    "icao": "KCVG",
+    "n": 18245,
+    "events_v10": 37,
+    "skill_v10": -9.0,
+    "skill_sub": -170.2
    },
    {
-    "icao": "KBWG",
-    "n": 12637,
-    "events_v10": 30,
-    "skill_v10": -2.3,
-    "skill_sub": -17.8
+    "icao": "KHST",
+    "n": 17702,
+    "events_v10": 51,
+    "skill_v10": -8.9,
+    "skill_sub": -14.2
    },
    {
-    "icao": "KCMA",
-    "n": 12925,
-    "events_v10": 80,
-    "skill_v10": -2.3,
-    "skill_sub": -11.4
+    "icao": "CYQB",
+    "n": 18494,
+    "events_v10": 134,
+    "skill_v10": -8.8,
+    "skill_sub": -0.8
    },
    {
-    "icao": "KPWK",
-    "n": 13115,
-    "events_v10": 29,
-    "skill_v10": -2.3,
-    "skill_sub": -0.1
+    "icao": "KCHS",
+    "n": 18241,
+    "events_v10": 22,
+    "skill_v10": -8.8,
+    "skill_sub": -297.3
    },
    {
-    "icao": "KSTC",
-    "n": 12634,
-    "events_v10": 14,
-    "skill_v10": -2.3,
-    "skill_sub": 13.9
+    "icao": "CYBG",
+    "n": 18731,
+    "events_v10": 174,
+    "skill_v10": -8.7,
+    "skill_sub": -3.4
    },
    {
-    "icao": "PHTO",
-    "n": 7140,
-    "events_v10": 16,
-    "skill_v10": -2.3,
-    "skill_sub": -26230.5
-   },
-   {
-    "icao": "KHIB",
-    "n": 12918,
-    "events_v10": 377,
-    "skill_v10": -2.2,
-    "skill_sub": 3.7
-   },
-   {
-    "icao": "CYYD",
-    "n": 13261,
-    "events_v10": 167,
-    "skill_v10": -2.1,
-    "skill_sub": 1.4
-   },
-   {
-    "icao": "KBHM",
-    "n": 12914,
-    "events_v10": 32,
-    "skill_v10": -2.1,
-    "skill_sub": -243.8
+    "icao": "KMRY",
+    "n": 18344,
+    "events_v10": 295,
+    "skill_v10": -8.7,
+    "skill_sub": -0.2
    },
    {
     "icao": "KFWA",
-    "n": 12880,
+    "n": 18266,
     "events_v10": 70,
-    "skill_v10": -2.0,
-    "skill_sub": -1.9
+    "skill_v10": -8.5,
+    "skill_sub": -3.7
    },
    {
-    "icao": "KATL",
-    "n": 12859,
-    "events_v10": 15,
-    "skill_v10": -1.9,
-    "skill_sub": -1.4
+    "icao": "CYMX",
+    "n": 18540,
+    "events_v10": 181,
+    "skill_v10": -8.4,
+    "skill_sub": -2.2
    },
    {
-    "icao": "KDPA",
-    "n": 12451,
-    "events_v10": 88,
-    "skill_v10": -1.9,
-    "skill_sub": -17.3
-   },
-   {
-    "icao": "KTXK",
-    "n": 12844,
-    "events_v10": 32,
-    "skill_v10": -1.9,
-    "skill_sub": 0.3
-   },
-   {
-    "icao": "PAPG",
-    "n": 7183,
-    "events_v10": 355,
-    "skill_v10": -1.9,
-    "skill_sub": -1.7
-   },
-   {
-    "icao": "KFPR",
-    "n": 12823,
-    "events_v10": 30,
-    "skill_v10": -1.8,
-    "skill_sub": -197.3
-   },
-   {
-    "icao": "KRIV",
-    "n": 12461,
-    "events_v10": 11,
-    "skill_v10": -1.8,
-    "skill_sub": -132.0
-   },
-   {
-    "icao": "KTCL",
-    "n": 12581,
-    "events_v10": 19,
-    "skill_v10": -1.8,
-    "skill_sub": -363.2
-   },
-   {
-    "icao": "CYYR",
-    "n": 13261,
-    "events_v10": 70,
-    "skill_v10": -1.7,
-    "skill_sub": 1.6
-   },
-   {
-    "icao": "KHGR",
-    "n": 12950,
-    "events_v10": 86,
-    "skill_v10": -1.7,
-    "skill_sub": -1.8
-   },
-   {
-    "icao": "KERI",
-    "n": 11729,
-    "events_v10": 13,
-    "skill_v10": -1.6,
-    "skill_sub": -0.5
-   },
-   {
-    "icao": "KGWO",
-    "n": 12787,
-    "events_v10": 30,
-    "skill_v10": -1.6,
-    "skill_sub": 0.9
-   },
-   {
-    "icao": "KHVN",
-    "n": 11697,
-    "events_v10": 35,
-    "skill_v10": -1.6,
-    "skill_sub": -1.7
-   },
-   {
-    "icao": "KJFK",
-    "n": 13002,
-    "events_v10": 21,
-    "skill_v10": -1.6,
-    "skill_sub": 0.3
-   },
-   {
-    "icao": "KOFF",
-    "n": 12449,
-    "events_v10": 38,
-    "skill_v10": -1.6,
-    "skill_sub": -3.1
-   },
-   {
-    "icao": "KMSL",
-    "n": 12876,
-    "events_v10": 32,
-    "skill_v10": -1.5,
-    "skill_sub": -677.9
-   },
-   {
-    "icao": "CYAZ",
-    "n": 6631,
-    "events_v10": 674,
-    "skill_v10": -1.4,
-    "skill_sub": 1.3
-   },
-   {
-    "icao": "KBKW",
-    "n": 13217,
-    "events_v10": 255,
-    "skill_v10": -1.4,
-    "skill_sub": -1.1
-   },
-   {
-    "icao": "KHFD",
-    "n": 12920,
-    "events_v10": 39,
-    "skill_v10": -1.4,
-    "skill_sub": -217.2
-   },
-   {
-    "icao": "KOSU",
-    "n": 12890,
-    "events_v10": 45,
-    "skill_v10": -1.4,
-    "skill_sub": -3.6
-   },
-   {
-    "icao": "KSVN",
-    "n": 12665,
-    "events_v10": 69,
-    "skill_v10": -1.4,
-    "skill_sub": -717.2
-   },
-   {
-    "icao": "KVRB",
-    "n": 11373,
-    "events_v10": 20,
-    "skill_v10": -1.4,
-    "skill_sub": -0.1
-   },
-   {
-    "icao": "KBDR",
-    "n": 12848,
-    "events_v10": 29,
-    "skill_v10": -1.3,
-    "skill_sub": -538.9
-   },
-   {
-    "icao": "KGMU",
-    "n": 12776,
-    "events_v10": 25,
-    "skill_v10": -1.3,
-    "skill_sub": -8.0
-   },
-   {
-    "icao": "KGYY",
-    "n": 12227,
-    "events_v10": 136,
-    "skill_v10": -1.3,
-    "skill_sub": -3.8
-   },
-   {
-    "icao": "KTLH",
-    "n": 12754,
-    "events_v10": 29,
-    "skill_v10": -1.3,
-    "skill_sub": -243.0
-   },
-   {
-    "icao": "KVAD",
-    "n": 12210,
-    "events_v10": 36,
-    "skill_v10": -1.3,
-    "skill_sub": 2.8
-   },
-   {
-    "icao": "KVPS",
-    "n": 12370,
-    "events_v10": 26,
-    "skill_v10": -1.3,
-    "skill_sub": -0.3
-   },
-   {
-    "icao": "CYPW",
-    "n": 8469,
-    "events_v10": 19,
-    "skill_v10": -1.2,
-    "skill_sub": -0.7
-   },
-   {
-    "icao": "KEAT",
-    "n": 11658,
-    "events_v10": 59,
-    "skill_v10": -1.2,
-    "skill_sub": 0.1
-   },
-   {
-    "icao": "MYGF",
-    "n": 8782,
-    "events_v10": 17,
-    "skill_v10": -1.2,
-    "skill_sub": 84.5
-   },
-   {
-    "icao": "PAEM",
-    "n": 7367,
-    "events_v10": 24,
-    "skill_v10": -1.2,
-    "skill_sub": -119.1
-   },
-   {
-    "icao": "KCUB",
-    "n": 12771,
-    "events_v10": 27,
-    "skill_v10": -1.1,
-    "skill_sub": -598.6
-   },
-   {
-    "icao": "KHON",
-    "n": 12960,
-    "events_v10": 61,
-    "skill_v10": -1.1,
-    "skill_sub": -14.5
-   },
-   {
-    "icao": "CYXT",
-    "n": 13412,
-    "events_v10": 37,
-    "skill_v10": -1.0,
-    "skill_sub": -0.3
-   },
-   {
-    "icao": "KAVL",
-    "n": 12801,
-    "events_v10": 256,
-    "skill_v10": -1.0,
-    "skill_sub": -32.7
-   },
-   {
-    "icao": "KAVP",
-    "n": 12854,
-    "events_v10": 109,
-    "skill_v10": -1.0,
-    "skill_sub": -1.7
-   },
-   {
-    "icao": "KORL",
-    "n": 12637,
-    "events_v10": 14,
-    "skill_v10": -1.0,
-    "skill_sub": -24.8
-   },
-   {
-    "icao": "KSHD",
-    "n": 14417,
-    "events_v10": 187,
-    "skill_v10": -1.0,
-    "skill_sub": -2.3
-   },
-   {
-    "icao": "CYUY",
-    "n": 13160,
-    "events_v10": 166,
-    "skill_v10": -0.9,
-    "skill_sub": -0.6
-   },
-   {
-    "icao": "KOTH",
-    "n": 10593,
-    "events_v10": 682,
-    "skill_v10": -0.9,
+    "icao": "CYAH",
+    "n": 18333,
+    "events_v10": 112,
+    "skill_v10": -8.3,
     "skill_sub": 0.6
    },
    {
-    "icao": "KSLE",
-    "n": 12170,
-    "events_v10": 114,
-    "skill_v10": -0.9,
-    "skill_sub": -0.2
+    "icao": "KWST",
+    "n": 18185,
+    "events_v10": 76,
+    "skill_v10": -8.3,
+    "skill_sub": -13.5
    },
    {
-    "icao": "KAPF",
-    "n": 12662,
-    "events_v10": 37,
-    "skill_v10": -0.8,
-    "skill_sub": -0.6
+    "icao": "KERI",
+    "n": 17115,
+    "events_v10": 13,
+    "skill_v10": -8.0,
+    "skill_sub": -0.1
    },
    {
-    "icao": "KFAF",
-    "n": 12426,
-    "events_v10": 28,
-    "skill_v10": -0.8,
-    "skill_sub": -1.2
+    "icao": "KFMY",
+    "n": 18258,
+    "events_v10": 25,
+    "skill_v10": -7.9,
+    "skill_sub": -45.7
    },
    {
-    "icao": "KJBR",
-    "n": 12876,
-    "events_v10": 19,
-    "skill_v10": -0.8,
-    "skill_sub": -195.3
+    "icao": "CYNA",
+    "n": 18520,
+    "events_v10": 463,
+    "skill_v10": -7.6,
+    "skill_sub": 2.9
    },
    {
-    "icao": "KMGC",
-    "n": 13639,
-    "events_v10": 139,
-    "skill_v10": -0.8,
-    "skill_sub": -1.4
+    "icao": "KDNL",
+    "n": 18071,
+    "events_v10": 22,
+    "skill_v10": -7.6,
+    "skill_sub": -3.1
    },
    {
-    "icao": "KPCW",
-    "n": 14213,
-    "events_v10": 24,
-    "skill_v10": -0.8,
-    "skill_sub": 0.8
+    "icao": "KSSI",
+    "n": 19120,
+    "events_v10": 38,
+    "skill_v10": -7.6,
+    "skill_sub": -15.8
    },
    {
-    "icao": "KRND",
-    "n": 12415,
+    "icao": "KOSU",
+    "n": 18276,
+    "events_v10": 45,
+    "skill_v10": -7.5,
+    "skill_sub": -7.8
+   },
+   {
+    "icao": "UHMA",
+    "n": 19929,
+    "events_v10": 1552,
+    "skill_v10": -7.5,
+    "skill_sub": -5.2
+   },
+   {
+    "icao": "KALN",
+    "n": 18789,
+    "events_v10": 32,
+    "skill_v10": -7.4,
+    "skill_sub": 2.6
+   },
+   {
+    "icao": "KPGD",
+    "n": 18264,
+    "events_v10": 128,
+    "skill_v10": -7.4,
+    "skill_sub": -9.2
+   },
+   {
+    "icao": "KTCL",
+    "n": 17964,
     "events_v10": 20,
-    "skill_v10": -0.8,
-    "skill_sub": 5.1
+    "skill_v10": -7.3,
+    "skill_sub": -82.5
    },
    {
-    "icao": "KTEB",
-    "n": 12912,
-    "events_v10": 28,
-    "skill_v10": -0.8,
-    "skill_sub": -0.3
+    "icao": "KROA",
+    "n": 18225,
+    "events_v10": 22,
+    "skill_v10": -7.2,
+    "skill_sub": 0.2
    },
    {
-    "icao": "KTTN",
-    "n": 12842,
-    "events_v10": 55,
-    "skill_v10": -0.8,
-    "skill_sub": 1.6
+    "icao": "KAEX",
+    "n": 18142,
+    "events_v10": 51,
+    "skill_v10": -7.1,
+    "skill_sub": -17.2
    },
    {
-    "icao": "CYVQ",
-    "n": 13277,
-    "events_v10": 74,
-    "skill_v10": -0.8,
-    "skill_sub": -0.2
+    "icao": "CYVO",
+    "n": 18549,
+    "events_v10": 24,
+    "skill_v10": -6.8,
+    "skill_sub": 2.0
    },
    {
-    "icao": "PAKT",
-    "n": 6840,
-    "events_v10": 45,
-    "skill_v10": -0.8,
-    "skill_sub": -61.4
+    "icao": "KFDY",
+    "n": 18267,
+    "events_v10": 69,
+    "skill_v10": -6.8,
+    "skill_sub": 2.4
    },
    {
-    "icao": "KCXO",
-    "n": 12838,
-    "events_v10": 26,
-    "skill_v10": -0.7,
-    "skill_sub": -100.1
-   },
-   {
-    "icao": "KIWA",
-    "n": 13432,
-    "events_v10": 21,
-    "skill_v10": -0.7,
-    "skill_sub": 96.7
-   },
-   {
-    "icao": "KMLI",
-    "n": 12873,
-    "events_v10": 45,
-    "skill_v10": -0.7,
+    "icao": "KHGR",
+    "n": 18331,
+    "events_v10": 86,
+    "skill_v10": -6.7,
     "skill_sub": -2.1
    },
    {
-    "icao": "KSUZ",
-    "n": 11626,
+    "icao": "KMMU",
+    "n": 18749,
+    "events_v10": 104,
+    "skill_v10": -6.7,
+    "skill_sub": -8.9
+   },
+   {
+    "icao": "KPSC",
+    "n": 18248,
+    "events_v10": 25,
+    "skill_v10": -6.7,
+    "skill_sub": -58.2
+   },
+   {
+    "icao": "KDPA",
+    "n": 17785,
+    "events_v10": 88,
+    "skill_v10": -6.6,
+    "skill_sub": -21.7
+   },
+   {
+    "icao": "CYOW",
+    "n": 18793,
+    "events_v10": 144,
+    "skill_v10": -6.5,
+    "skill_sub": 0.6
+   },
+   {
+    "icao": "KATY",
+    "n": 18106,
+    "events_v10": 57,
+    "skill_v10": -6.5,
+    "skill_sub": 0.8
+   },
+   {
+    "icao": "KSWF",
+    "n": 16235,
+    "events_v10": 16,
+    "skill_v10": -6.4,
+    "skill_sub": -173.2
+   },
+   {
+    "icao": "KBHM",
+    "n": 18300,
+    "events_v10": 32,
+    "skill_v10": -6.2,
+    "skill_sub": -255.1
+   },
+   {
+    "icao": "KSBN",
+    "n": 17962,
+    "events_v10": 133,
+    "skill_v10": -6.2,
+    "skill_sub": -0.4
+   },
+   {
+    "icao": "KONP",
+    "n": 19831,
+    "events_v10": 891,
+    "skill_v10": -6.1,
+    "skill_sub": -18.4
+   },
+   {
+    "icao": "KPNE",
+    "n": 18367,
+    "events_v10": 19,
+    "skill_v10": -6.0,
+    "skill_sub": 6.9
+   },
+   {
+    "icao": "MMLM",
+    "n": 12345,
+    "events_v10": 18,
+    "skill_v10": -6.0,
+    "skill_sub": -5.5
+   },
+   {
+    "icao": "CYLW",
+    "n": 18136,
+    "events_v10": 47,
+    "skill_v10": -5.9,
+    "skill_sub": -1.4
+   },
+   {
+    "icao": "CYHU",
+    "n": 18580,
+    "events_v10": 185,
+    "skill_v10": -5.8,
+    "skill_sub": -1.8
+   },
+   {
+    "icao": "KSMN",
+    "n": 18203,
+    "events_v10": 38,
+    "skill_v10": -5.8,
+    "skill_sub": -0.1
+   },
+   {
+    "icao": "KDEC",
+    "n": 17638,
+    "events_v10": 39,
+    "skill_v10": -5.7,
+    "skill_sub": -125.9
+   },
+   {
+    "icao": "KSLE",
+    "n": 17556,
+    "events_v10": 359,
+    "skill_v10": -5.7,
+    "skill_sub": -4.1
+   },
+   {
+    "icao": "CYSF",
+    "n": 18460,
+    "events_v10": 458,
+    "skill_v10": -5.7,
+    "skill_sub": -5.3
+   },
+   {
+    "icao": "KHYR",
+    "n": 17849,
+    "events_v10": 114,
+    "skill_v10": -5.5,
+    "skill_sub": -4.1
+   },
+   {
+    "icao": "KSPI",
+    "n": 18274,
+    "events_v10": 39,
+    "skill_v10": -5.5,
+    "skill_sub": -430.6
+   },
+   {
+    "icao": "KTOL",
+    "n": 18335,
+    "events_v10": 87,
+    "skill_v10": -5.5,
+    "skill_sub": 6.5
+   },
+   {
+    "icao": "CYCG",
+    "n": 12044,
+    "events_v10": 165,
+    "skill_v10": -5.4,
+    "skill_sub": -2.3
+   },
+   {
+    "icao": "CYCP",
+    "n": 10288,
+    "events_v10": 421,
+    "skill_v10": -5.4,
+    "skill_sub": -5.1
+   },
+   {
+    "icao": "CYGL",
+    "n": 18391,
+    "events_v10": 397,
+    "skill_v10": -5.4,
+    "skill_sub": 6.6
+   },
+   {
+    "icao": "KEAT",
+    "n": 17044,
+    "events_v10": 59,
+    "skill_v10": -5.4,
+    "skill_sub": -5.2
+   },
+   {
+    "icao": "KPWK",
+    "n": 18501,
     "events_v10": 29,
-    "skill_v10": -0.7,
-    "skill_sub": -1.9
+    "skill_v10": -5.4,
+    "skill_sub": -1.1
    },
    {
-    "icao": "MMCL",
-    "n": 9640,
-    "events_v10": 21,
-    "skill_v10": -0.7,
-    "skill_sub": -107.5
+    "icao": "KPVD",
+    "n": 18254,
+    "events_v10": 106,
+    "skill_v10": -5.2,
+    "skill_sub": -3.1
    },
    {
-    "icao": "KHZY",
-    "n": 12509,
-    "events_v10": 79,
-    "skill_v10": -0.6,
+    "icao": "KSDM",
+    "n": 15942,
+    "events_v10": 257,
+    "skill_v10": -5.1,
+    "skill_sub": -2.5
+   },
+   {
+    "icao": "PAWD",
+    "n": 12233,
+    "events_v10": 25,
+    "skill_v10": -5.0,
+    "skill_sub": -366.0
+   },
+   {
+    "icao": "CYBU",
+    "n": 18662,
+    "events_v10": 226,
+    "skill_v10": -4.9,
+    "skill_sub": 1.0
+   },
+   {
+    "icao": "KMBS",
+    "n": 17941,
+    "events_v10": 51,
+    "skill_v10": -4.8,
+    "skill_sub": -0.1
+   },
+   {
+    "icao": "KDAA",
+    "n": 17645,
+    "events_v10": 13,
+    "skill_v10": -4.7,
+    "skill_sub": -323.5
+   },
+   {
+    "icao": "KDET",
+    "n": 18220,
+    "events_v10": 34,
+    "skill_v10": -4.7,
+    "skill_sub": 6.2
+   },
+   {
+    "icao": "KHSV",
+    "n": 17962,
+    "events_v10": 63,
+    "skill_v10": -4.7,
+    "skill_sub": -293.2
+   },
+   {
+    "icao": "CYRQ",
+    "n": 18390,
+    "events_v10": 194,
+    "skill_v10": -4.6,
+    "skill_sub": -13.5
+   },
+   {
+    "icao": "KCHO",
+    "n": 17454,
+    "events_v10": 116,
+    "skill_v10": -4.5,
+    "skill_sub": 2.6
+   },
+   {
+    "icao": "KMLB",
+    "n": 18360,
+    "events_v10": 30,
+    "skill_v10": -4.5,
+    "skill_sub": -1.8
+   },
+   {
+    "icao": "CYPQ",
+    "n": 18331,
+    "events_v10": 289,
+    "skill_v10": -4.4,
+    "skill_sub": 11.1
+   },
+   {
+    "icao": "CYQA",
+    "n": 18651,
+    "events_v10": 190,
+    "skill_v10": -4.4,
+    "skill_sub": 8.7
+   },
+   {
+    "icao": "KLEX",
+    "n": 18285,
+    "events_v10": 32,
+    "skill_v10": -4.3,
+    "skill_sub": -6.1
+   },
+   {
+    "icao": "KMGC",
+    "n": 19014,
+    "events_v10": 139,
+    "skill_v10": -4.3,
+    "skill_sub": -2.6
+   },
+   {
+    "icao": "KLOZ",
+    "n": 16079,
+    "events_v10": 109,
+    "skill_v10": -4.2,
+    "skill_sub": -23.0
+   },
+   {
+    "icao": "KHQM",
+    "n": 18208,
+    "events_v10": 163,
+    "skill_v10": -4.1,
+    "skill_sub": -22.8
+   },
+   {
+    "icao": "KORD",
+    "n": 18187,
+    "events_v10": 16,
+    "skill_v10": -4.1,
+    "skill_sub": -2.3
+   },
+   {
+    "icao": "CYXQ",
+    "n": 5626,
+    "events_v10": 152,
+    "skill_v10": -4.1,
+    "skill_sub": 5.0
+   },
+   {
+    "icao": "KFPR",
+    "n": 18205,
+    "events_v10": 103,
+    "skill_v10": -4.0,
+    "skill_sub": -69.6
+   },
+   {
+    "icao": "KBDE",
+    "n": 12522,
+    "events_v10": 105,
+    "skill_v10": -3.9,
+    "skill_sub": 0.4
+   },
+   {
+    "icao": "KGYY",
+    "n": 17107,
+    "events_v10": 136,
+    "skill_v10": -3.9,
+    "skill_sub": -8.6
+   },
+   {
+    "icao": "KAPN",
+    "n": 18265,
+    "events_v10": 108,
+    "skill_v10": -3.8,
+    "skill_sub": -6.8
+   },
+   {
+    "icao": "KBXM",
+    "n": 19215,
+    "events_v10": 308,
+    "skill_v10": -3.8,
+    "skill_sub": 5.3
+   },
+   {
+    "icao": "KFME",
+    "n": 11306,
+    "events_v10": 50,
+    "skill_v10": -3.7,
+    "skill_sub": -63.9
+   },
+   {
+    "icao": "KPCW",
+    "n": 19596,
+    "events_v10": 49,
+    "skill_v10": -3.7,
+    "skill_sub": -0.8
+   },
+   {
+    "icao": "CYGE",
+    "n": 10229,
+    "events_v10": 293,
+    "skill_v10": -3.6,
+    "skill_sub": -2.7
+   },
+   {
+    "icao": "CYZY",
+    "n": 18047,
+    "events_v10": 89,
+    "skill_v10": -3.5,
+    "skill_sub": -5.6
+   },
+   {
+    "icao": "KFCS",
+    "n": 17255,
+    "events_v10": 27,
+    "skill_v10": -3.5,
+    "skill_sub": -6.8
+   },
+   {
+    "icao": "KHIO",
+    "n": 17592,
+    "events_v10": 189,
+    "skill_v10": -3.5,
     "skill_sub": -2.0
    },
    {
-    "icao": "KMKC",
-    "n": 12656,
-    "events_v10": 18,
-    "skill_v10": -0.6,
-    "skill_sub": -610.7
+    "icao": "KIAD",
+    "n": 18291,
+    "events_v10": 45,
+    "skill_v10": -3.5,
+    "skill_sub": -76.2
    },
    {
-    "icao": "KPDK",
-    "n": 12846,
-    "events_v10": 10,
-    "skill_v10": -0.6,
-    "skill_sub": -2.8
+    "icao": "KTCM",
+    "n": 17661,
+    "events_v10": 324,
+    "skill_v10": -3.5,
+    "skill_sub": -4.7
+   },
+   {
+    "icao": "KTTN",
+    "n": 18192,
+    "events_v10": 63,
+    "skill_v10": -3.5,
+    "skill_sub": 2.4
+   },
+   {
+    "icao": "KBKW",
+    "n": 18603,
+    "events_v10": 255,
+    "skill_v10": -3.4,
+    "skill_sub": -2.1
+   },
+   {
+    "icao": "KOWD",
+    "n": 18196,
+    "events_v10": 567,
+    "skill_v10": -3.4,
+    "skill_sub": -6.6
+   },
+   {
+    "icao": "PACZ",
+    "n": 12678,
+    "events_v10": 1457,
+    "skill_v10": -3.4,
+    "skill_sub": -3.5
+   },
+   {
+    "icao": "KRSW",
+    "n": 18222,
+    "events_v10": 151,
+    "skill_v10": -3.3,
+    "skill_sub": -15.3
+   },
+   {
+    "icao": "KPSM",
+    "n": 18273,
+    "events_v10": 190,
+    "skill_v10": -3.0,
+    "skill_sub": 8.1
+   },
+   {
+    "icao": "KTPA",
+    "n": 18184,
+    "events_v10": 16,
+    "skill_v10": -3.0,
+    "skill_sub": -42.5
+   },
+   {
+    "icao": "KBGM",
+    "n": 18150,
+    "events_v10": 149,
+    "skill_v10": -2.9,
+    "skill_sub": -1.9
+   },
+   {
+    "icao": "KMDH",
+    "n": 13563,
+    "events_v10": 81,
+    "skill_v10": -2.9,
+    "skill_sub": -5.5
+   },
+   {
+    "icao": "KNQX",
+    "n": 17193,
+    "events_v10": 52,
+    "skill_v10": -2.9,
+    "skill_sub": -3535.4
    },
    {
     "icao": "KSME",
-    "n": 14368,
+    "n": 19747,
     "events_v10": 275,
-    "skill_v10": -0.6,
-    "skill_sub": -6.7
+    "skill_v10": -2.9,
+    "skill_sub": -7.4
    },
    {
-    "icao": "PAAQ",
-    "n": 7153,
-    "events_v10": 43,
-    "skill_v10": -0.6,
+    "icao": "CYWL",
+    "n": 18670,
+    "events_v10": 209,
+    "skill_v10": -2.8,
+    "skill_sub": -12.0
+   },
+   {
+    "icao": "KHIB",
+    "n": 18297,
+    "events_v10": 427,
+    "skill_v10": -2.8,
+    "skill_sub": 1.6
+   },
+   {
+    "icao": "KMLI",
+    "n": 18258,
+    "events_v10": 45,
+    "skill_v10": -2.8,
+    "skill_sub": -3.2
+   },
+   {
+    "icao": "KNTU",
+    "n": 18351,
+    "events_v10": 25,
+    "skill_v10": -2.8,
+    "skill_sub": 11.5
+   },
+   {
+    "icao": "KSHD",
+    "n": 19796,
+    "events_v10": 212,
+    "skill_v10": -2.8,
+    "skill_sub": -3.0
+   },
+   {
+    "icao": "KBYI",
+    "n": 18144,
+    "events_v10": 15,
+    "skill_v10": -2.7,
+    "skill_sub": -1.1
+   },
+   {
+    "icao": "KEYW",
+    "n": 18293,
+    "events_v10": 28,
+    "skill_v10": -2.7,
+    "skill_sub": -1.6
+   },
+   {
+    "icao": "KNHK",
+    "n": 15702,
+    "events_v10": 39,
+    "skill_v10": -2.7,
+    "skill_sub": 1.0
+   },
+   {
+    "icao": "KOGS",
+    "n": 19141,
+    "events_v10": 159,
+    "skill_v10": -2.7,
+    "skill_sub": 3.1
+   },
+   {
+    "icao": "KAVP",
+    "n": 18240,
+    "events_v10": 109,
+    "skill_v10": -2.5,
+    "skill_sub": -2.1
+   },
+   {
+    "icao": "KLAF",
+    "n": 17829,
+    "events_v10": 353,
+    "skill_v10": -2.5,
+    "skill_sub": 2.9
+   },
+   {
+    "icao": "KNMM",
+    "n": 18164,
+    "events_v10": 20,
+    "skill_v10": -2.5,
+    "skill_sub": -2.2
+   },
+   {
+    "icao": "KAST",
+    "n": 18333,
+    "events_v10": 535,
+    "skill_v10": -2.4,
+    "skill_sub": -6.6
+   },
+   {
+    "icao": "KBAK",
+    "n": 11507,
+    "events_v10": 39,
+    "skill_v10": -2.4,
+    "skill_sub": -18.8
+   },
+   {
+    "icao": "PACV",
+    "n": 12528,
+    "events_v10": 76,
+    "skill_v10": -2.4,
+    "skill_sub": -30.2
+   },
+   {
+    "icao": "PHTO",
+    "n": 12526,
+    "events_v10": 16,
+    "skill_v10": -2.4,
+    "skill_sub": -15707.1
+   },
+   {
+    "icao": "CYKL",
+    "n": 18631,
+    "events_v10": 249,
+    "skill_v10": -2.2,
+    "skill_sub": 1.4
+   },
+   {
+    "icao": "KLVM",
+    "n": 14996,
+    "events_v10": 27,
+    "skill_v10": -2.2,
+    "skill_sub": 1.2
+   },
+   {
+    "icao": "KMLU",
+    "n": 18324,
+    "events_v10": 18,
+    "skill_v10": -2.2,
+    "skill_sub": -183.8
+   },
+   {
+    "icao": "KLCH",
+    "n": 17784,
+    "events_v10": 124,
+    "skill_v10": -2.1,
+    "skill_sub": -2.7
+   },
+   {
+    "icao": "KOPF",
+    "n": 18138,
+    "events_v10": 35,
+    "skill_v10": -2.1,
+    "skill_sub": -1.5
+   },
+   {
+    "icao": "KBDR",
+    "n": 18234,
+    "events_v10": 29,
+    "skill_v10": -2.0,
+    "skill_sub": -63.1
+   },
+   {
+    "icao": "KILM",
+    "n": 18134,
+    "events_v10": 40,
+    "skill_v10": -2.0,
+    "skill_sub": 0.6
+   },
+   {
+    "icao": "KPTK",
+    "n": 18218,
+    "events_v10": 118,
+    "skill_v10": -2.0,
+    "skill_sub": 6.6
+   },
+   {
+    "icao": "KORL",
+    "n": 17999,
+    "events_v10": 14,
+    "skill_v10": -1.9,
+    "skill_sub": -25.4
+   },
+   {
+    "icao": "CYMT",
+    "n": 18698,
+    "events_v10": 241,
+    "skill_v10": -1.8,
+    "skill_sub": -3.4
+   },
+   {
+    "icao": "CYQZ",
+    "n": 18500,
+    "events_v10": 536,
+    "skill_v10": -1.8,
+    "skill_sub": 0.5
+   },
+   {
+    "icao": "KAPF",
+    "n": 18048,
+    "events_v10": 37,
+    "skill_v10": -1.8,
+    "skill_sub": -3.6
+   },
+   {
+    "icao": "KBCE",
+    "n": 17576,
+    "events_v10": 25,
+    "skill_v10": -1.8,
+    "skill_sub": 1.9
+   },
+   {
+    "icao": "KHFD",
+    "n": 18306,
+    "events_v10": 39,
+    "skill_v10": -1.8,
+    "skill_sub": -90.3
+   },
+   {
+    "icao": "KMIA",
+    "n": 18265,
+    "events_v10": 18,
+    "skill_v10": -1.7,
+    "skill_sub": -1966.6
+   },
+   {
+    "icao": "KUOX",
+    "n": 19839,
+    "events_v10": 32,
+    "skill_v10": -1.7,
+    "skill_sub": -2.5
+   },
+   {
+    "icao": "CYXU",
+    "n": 18432,
+    "events_v10": 218,
+    "skill_v10": -1.6,
+    "skill_sub": 5.5
+   },
+   {
+    "icao": "KMKG",
+    "n": 18364,
+    "events_v10": 48,
+    "skill_v10": -1.6,
+    "skill_sub": -18.0
+   },
+   {
+    "icao": "KOFF",
+    "n": 17781,
+    "events_v10": 38,
+    "skill_v10": -1.6,
+    "skill_sub": -3.3
+   },
+   {
+    "icao": "KTIX",
+    "n": 11486,
+    "events_v10": 17,
+    "skill_v10": -1.6,
+    "skill_sub": -68.5
+   },
+   {
+    "icao": "CYXJ",
+    "n": 18747,
+    "events_v10": 793,
+    "skill_v10": -1.6,
+    "skill_sub": -1.0
+   },
+   {
+    "icao": "KCMI",
+    "n": 18280,
+    "events_v10": 109,
+    "skill_v10": -1.5,
     "skill_sub": 0.1
+   },
+   {
+    "icao": "KGWO",
+    "n": 18173,
+    "events_v10": 30,
+    "skill_v10": -1.5,
+    "skill_sub": 0.6
+   },
+   {
+    "icao": "KMXF",
+    "n": 17796,
+    "events_v10": 191,
+    "skill_v10": -1.5,
+    "skill_sub": -7.0
+   },
+   {
+    "icao": "KSAN",
+    "n": 18371,
+    "events_v10": 90,
+    "skill_v10": -1.4,
+    "skill_sub": -0.5
+   },
+   {
+    "icao": "PAGK",
+    "n": 12666,
+    "events_v10": 242,
+    "skill_v10": -1.4,
+    "skill_sub": 0.3
+   },
+   {
+    "icao": "PAPB",
+    "n": 12442,
+    "events_v10": 1956,
+    "skill_v10": -1.4,
+    "skill_sub": -3.5
+   },
+   {
+    "icao": "CYUY",
+    "n": 18537,
+    "events_v10": 174,
+    "skill_v10": -1.3,
+    "skill_sub": -0.8
+   },
+   {
+    "icao": "KSVN",
+    "n": 17876,
+    "events_v10": 69,
+    "skill_v10": -1.3,
+    "skill_sub": -154.3
+   },
+   {
+    "icao": "CYXY",
+    "n": 18687,
+    "events_v10": 18,
+    "skill_v10": -1.3,
+    "skill_sub": -167.5
+   },
+   {
+    "icao": "CYKF",
+    "n": 18456,
+    "events_v10": 196,
+    "skill_v10": -1.2,
+    "skill_sub": 9.5
+   },
+   {
+    "icao": "KMQY",
+    "n": 17326,
+    "events_v10": 51,
+    "skill_v10": -1.2,
+    "skill_sub": -210.5
+   },
+   {
+    "icao": "KMTC",
+    "n": 16761,
+    "events_v10": 57,
+    "skill_v10": -1.2,
+    "skill_sub": 5.5
+   },
+   {
+    "icao": "CYPA",
+    "n": 18674,
+    "events_v10": 583,
+    "skill_v10": -1.1,
+    "skill_sub": 1.5
+   },
+   {
+    "icao": "CYZR",
+    "n": 18274,
+    "events_v10": 303,
+    "skill_v10": -1.1,
+    "skill_sub": 0.5
+   },
+   {
+    "icao": "KBWG",
+    "n": 18020,
+    "events_v10": 55,
+    "skill_v10": -1.1,
+    "skill_sub": -2.8
+   },
+   {
+    "icao": "KLAL",
+    "n": 17744,
+    "events_v10": 111,
+    "skill_v10": -1.0,
+    "skill_sub": -101.3
+   },
+   {
+    "icao": "KVRB",
+    "n": 16759,
+    "events_v10": 108,
+    "skill_v10": -1.0,
+    "skill_sub": -27.5
+   },
+   {
+    "icao": "KAVL",
+    "n": 18184,
+    "events_v10": 353,
+    "skill_v10": -0.9,
+    "skill_sub": -13.0
+   },
+   {
+    "icao": "KNRB",
+    "n": 11175,
+    "events_v10": 11,
+    "skill_v10": -0.9,
+    "skill_sub": 35.7
+   },
+   {
+    "icao": "CYMM",
+    "n": 18858,
+    "events_v10": 58,
+    "skill_v10": -0.9,
+    "skill_sub": -9.1
+   },
+   {
+    "icao": "CYAZ",
+    "n": 8004,
+    "events_v10": 730,
+    "skill_v10": -0.8,
+    "skill_sub": 1.1
+   },
+   {
+    "icao": "KDAG",
+    "n": 17947,
+    "events_v10": 15,
+    "skill_v10": -0.7,
+    "skill_sub": -383.6
+   },
+   {
+    "icao": "KHUF",
+    "n": 17973,
+    "events_v10": 140,
+    "skill_v10": -0.7,
+    "skill_sub": -19.8
+   },
+   {
+    "icao": "KOTH",
+    "n": 15979,
+    "events_v10": 755,
+    "skill_v10": -0.7,
+    "skill_sub": 1.0
+   },
+   {
+    "icao": "KSRQ",
+    "n": 17460,
+    "events_v10": 134,
+    "skill_v10": -0.7,
+    "skill_sub": 0.3
+   },
+   {
+    "icao": "KWRI",
+    "n": 17597,
+    "events_v10": 70,
+    "skill_v10": -0.7,
+    "skill_sub": 3.7
+   },
+   {
+    "icao": "CYVQ",
+    "n": 18666,
+    "events_v10": 91,
+    "skill_v10": -0.7,
+    "skill_sub": -1.0
+   },
+   {
+    "icao": "CYFS",
+    "n": 16836,
+    "events_v10": 345,
+    "skill_v10": -0.7,
+    "skill_sub": -0.4
+   },
+   {
+    "icao": "KASE",
+    "n": 18179,
+    "events_v10": 26,
+    "skill_v10": -0.6,
+    "skill_sub": -172.6
+   },
+   {
+    "icao": "KGON",
+    "n": 18258,
+    "events_v10": 107,
+    "skill_v10": -0.6,
+    "skill_sub": -5.3
+   },
+   {
+    "icao": "KIWA",
+    "n": 18768,
+    "events_v10": 21,
+    "skill_v10": -0.6,
+    "skill_sub": 97.1
+   },
+   {
+    "icao": "MMCL",
+    "n": 13314,
+    "events_v10": 21,
+    "skill_v10": -0.6,
+    "skill_sub": 95.2
+   },
+   {
+    "icao": "MUSC",
+    "n": 7813,
+    "events_v10": 64,
+    "skill_v10": -0.6,
+    "skill_sub": -1.0
+   },
+   {
+    "icao": "KFSD",
+    "n": 18238,
+    "events_v10": 21,
+    "skill_v10": -0.5,
+    "skill_sub": -3.4
+   },
+   {
+    "icao": "KISP",
+    "n": 18396,
+    "events_v10": 73,
+    "skill_v10": -0.5,
+    "skill_sub": 5.6
    },
    {
     "icao": "PAFM",
     "n": 6083,
     "events_v10": 118,
-    "skill_v10": -0.6,
+    "skill_v10": -0.5,
     "skill_sub": 0.3
    },
    {
-    "icao": "PAPM",
-    "n": 6384,
-    "events_v10": 49,
-    "skill_v10": -0.6,
-    "skill_sub": -0.1
-   },
-   {
-    "icao": "KHOU",
-    "n": 12883,
-    "events_v10": 16,
-    "skill_v10": -0.5,
-    "skill_sub": 57.2
-   },
-   {
-    "icao": "KHRT",
-    "n": 12290,
-    "events_v10": 11,
-    "skill_v10": -0.5,
-    "skill_sub": -326.5
-   },
-   {
-    "icao": "KIAD",
-    "n": 12930,
-    "events_v10": 45,
-    "skill_v10": -0.5,
-    "skill_sub": -362.5
-   },
-   {
-    "icao": "KMHR",
-    "n": 14374,
-    "events_v10": 15,
-    "skill_v10": -0.5,
-    "skill_sub": -1.7
-   },
-   {
-    "icao": "KMLU",
-    "n": 12941,
-    "events_v10": 18,
-    "skill_v10": -0.5,
-    "skill_sub": -400.2
-   },
-   {
-    "icao": "KPGD",
-    "n": 12878,
+    "icao": "KRMG",
+    "n": 17425,
     "events_v10": 30,
-    "skill_v10": -0.5,
-    "skill_sub": -35.0
-   },
-   {
-    "icao": "KSAV",
-    "n": 12917,
-    "events_v10": 37,
-    "skill_v10": -0.5,
-    "skill_sub": -6.1
-   },
-   {
-    "icao": "KTOI",
-    "n": 12912,
-    "events_v10": 31,
-    "skill_v10": -0.5,
-    "skill_sub": -4.8
-   },
-   {
-    "icao": "CYXJ",
-    "n": 13363,
-    "events_v10": 183,
-    "skill_v10": -0.5,
-    "skill_sub": -0.7
-   },
-   {
-    "icao": "PAVD",
-    "n": 7357,
-    "events_v10": 70,
-    "skill_v10": -0.5,
-    "skill_sub": -269.8
-   },
-   {
-    "icao": "KILM",
-    "n": 12748,
-    "events_v10": 40,
     "skill_v10": -0.4,
-    "skill_sub": 0.2
+    "skill_sub": 4.1
    },
    {
-    "icao": "KLAF",
-    "n": 12443,
-    "events_v10": 353,
+    "icao": "KUNV",
+    "n": 18434,
+    "events_v10": 437,
     "skill_v10": -0.4,
-    "skill_sub": 3.9
-   },
-   {
-    "icao": "KMFE",
-    "n": 12847,
-    "events_v10": 12,
-    "skill_v10": -0.4,
-    "skill_sub": -163.7
-   },
-   {
-    "icao": "KNHK",
-    "n": 11323,
-    "events_v10": 39,
-    "skill_v10": -0.4,
-    "skill_sub": -0.1
-   },
-   {
-    "icao": "KOPF",
-    "n": 12776,
-    "events_v10": 18,
-    "skill_v10": -0.4,
-    "skill_sub": -0.0
-   },
-   {
-    "icao": "KRSW",
-    "n": 12836,
-    "events_v10": 40,
-    "skill_v10": -0.4,
-    "skill_sub": 65.0
-   },
-   {
-    "icao": "KSRQ",
-    "n": 12074,
-    "events_v10": 62,
-    "skill_v10": -0.4,
-    "skill_sub": 84.0
-   },
-   {
-    "icao": "KTIX",
-    "n": 8192,
-    "events_v10": 17,
-    "skill_v10": -0.4,
-    "skill_sub": -567.6
-   },
-   {
-    "icao": "KBAD",
-    "n": 12388,
-    "events_v10": 13,
-    "skill_v10": -0.3,
-    "skill_sub": -92.3
-   },
-   {
-    "icao": "KSDY",
-    "n": 12916,
-    "events_v10": 16,
-    "skill_v10": -0.3,
-    "skill_sub": 3.4
-   },
-   {
-    "icao": "KDMN",
-    "n": 12639,
-    "events_v10": 11,
-    "skill_v10": -0.2,
-    "skill_sub": -58.2
-   },
-   {
-    "icao": "KGJT",
-    "n": 12894,
-    "events_v10": 11,
-    "skill_v10": -0.2,
-    "skill_sub": -19.6
-   },
-   {
-    "icao": "KMXF",
-    "n": 12459,
-    "events_v10": 49,
-    "skill_v10": -0.2,
-    "skill_sub": -19.3
-   },
-   {
-    "icao": "KRIW",
-    "n": 12835,
-    "events_v10": 29,
-    "skill_v10": -0.2,
-    "skill_sub": -0.3
-   },
-   {
-    "icao": "MUSC",
-    "n": 5281,
-    "events_v10": 64,
-    "skill_v10": -0.2,
-    "skill_sub": -0.2
-   },
-   {
-    "icao": "PAPH",
-    "n": 7332,
-    "events_v10": 43,
-    "skill_v10": -0.2,
-    "skill_sub": 0.1
-   },
-   {
-    "icao": "PFYU",
-    "n": 7289,
-    "events_v10": 16,
-    "skill_v10": -0.2,
-    "skill_sub": -4.5
-   },
-   {
-    "icao": "KECP",
-    "n": 12717,
-    "events_v10": 84,
-    "skill_v10": -0.1,
-    "skill_sub": -0.4
-   },
-   {
-    "icao": "KELP",
-    "n": 13006,
-    "events_v10": 29,
-    "skill_v10": -0.1,
-    "skill_sub": -117.0
-   },
-   {
-    "icao": "KINW",
-    "n": 12889,
-    "events_v10": 15,
-    "skill_v10": -0.1,
-    "skill_sub": -353.2
-   },
-   {
-    "icao": "KLRU",
-    "n": 14388,
-    "events_v10": 21,
-    "skill_v10": -0.1,
-    "skill_sub": -107.9
-   },
-   {
-    "icao": "KNBC",
-    "n": 12379,
-    "events_v10": 45,
-    "skill_v10": -0.1,
-    "skill_sub": 0.1
-   },
-   {
-    "icao": "KNGU",
-    "n": 11828,
-    "events_v10": 22,
-    "skill_v10": -0.1,
-    "skill_sub": -81.2
-   },
-   {
-    "icao": "KOGS",
-    "n": 13812,
-    "events_v10": 134,
-    "skill_v10": -0.1,
-    "skill_sub": 3.7
-   },
-   {
-    "icao": "KVEL",
-    "n": 12526,
-    "events_v10": 10,
-    "skill_v10": -0.1,
-    "skill_sub": -0.1
-   },
-   {
-    "icao": "TJBQ",
-    "n": 5281,
-    "events_v10": 22,
-    "skill_v10": -0.1,
-    "skill_sub": 100.0
-   },
-   {
-    "icao": "KADH",
-    "n": 14116,
-    "events_v10": 22,
-    "skill_v10": -0.0,
-    "skill_sub": -35.1
-   },
-   {
-    "icao": "KDAG",
-    "n": 12665,
-    "events_v10": 15,
-    "skill_v10": 0.0,
-    "skill_sub": 100.0
-   },
-   {
-    "icao": "KHST",
-    "n": 12336,
-    "events_v10": 51,
-    "skill_v10": -0.0,
-    "skill_sub": 0.1
-   },
-   {
-    "icao": "KLRD",
-    "n": 12981,
-    "events_v10": 12,
-    "skill_v10": 0.0,
-    "skill_sub": 77.0
-   },
-   {
-    "icao": "KNFG",
-    "n": 11477,
-    "events_v10": 10,
-    "skill_v10": -0.0,
-    "skill_sub": 0.3
-   },
-   {
-    "icao": "KNJK",
-    "n": 12947,
-    "events_v10": 30,
-    "skill_v10": -0.0,
-    "skill_sub": -0.1
-   },
-   {
-    "icao": "KORF",
-    "n": 11786,
-    "events_v10": 62,
-    "skill_v10": -0.0,
-    "skill_sub": -0.3
-   },
-   {
-    "icao": "KTUS",
-    "n": 12932,
-    "events_v10": 20,
-    "skill_v10": -0.0,
-    "skill_sub": 100.0
-   },
-   {
-    "icao": "MMCS",
-    "n": 9315,
-    "events_v10": 29,
-    "skill_v10": 0.0,
-    "skill_sub": -1403.0
-   },
-   {
-    "icao": "MMLM",
-    "n": 8954,
-    "events_v10": 18,
-    "skill_v10": -0.0,
-    "skill_sub": 0.2
+    "skill_sub": 4.6
    },
    {
     "icao": "MUVR",
-    "n": 12818,
+    "n": 18187,
     "events_v10": 49,
-    "skill_v10": 0.0,
-    "skill_sub": 76.2
-   },
-   {
-    "icao": "CYFS",
-    "n": 11726,
-    "events_v10": 345,
-    "skill_v10": 0.0,
-    "skill_sub": 0.6
-   },
-   {
-    "icao": "PABI",
-    "n": 7301,
-    "events_v10": 56,
-    "skill_v10": -0.0,
-    "skill_sub": -0.2
-   },
-   {
-    "icao": "PANI",
-    "n": 5806,
-    "events_v10": 22,
-    "skill_v10": -0.0,
-    "skill_sub": -58.2
-   },
-   {
-    "icao": "PHLI",
-    "n": 7153,
-    "events_v10": 19,
-    "skill_v10": 0.0,
-    "skill_sub": 59.9
-   },
-   {
-    "icao": "KMLB",
-    "n": 12978,
-    "events_v10": 30,
-    "skill_v10": 0.1,
-    "skill_sub": -0.7
-   },
-   {
-    "icao": "KPNS",
-    "n": 12855,
-    "events_v10": 13,
-    "skill_v10": 0.1,
-    "skill_sub": -71.2
+    "skill_v10": -0.4,
+    "skill_sub": -47.2
    },
    {
     "icao": "PAEH",
-    "n": 7129,
-    "events_v10": 887,
-    "skill_v10": 0.1,
-    "skill_sub": -0.7
-   },
-   {
-    "icao": "CYCP",
-    "n": 7975,
-    "events_v10": 150,
-    "skill_v10": 0.2,
-    "skill_sub": -1.2
-   },
-   {
-    "icao": "MMLP",
-    "n": 9973,
-    "events_v10": 19,
-    "skill_v10": 0.2,
-    "skill_sub": -92.1
-   },
-   {
-    "icao": "KGDV",
-    "n": 12906,
-    "events_v10": 37,
-    "skill_v10": 0.3,
-    "skill_sub": -7.6
-   },
-   {
-    "icao": "KHBG",
-    "n": 12731,
-    "events_v10": 78,
-    "skill_v10": 0.3,
-    "skill_sub": -1.0
-   },
-   {
-    "icao": "KPGA",
-    "n": 12840,
-    "events_v10": 10,
-    "skill_v10": 0.3,
-    "skill_sub": -265.2
-   },
-   {
-    "icao": "KCHS",
-    "n": 12855,
-    "events_v10": 22,
-    "skill_v10": 0.4,
-    "skill_sub": -1556.3
-   },
-   {
-    "icao": "KLSE",
-    "n": 12825,
-    "events_v10": 111,
-    "skill_v10": 0.4,
-    "skill_sub": -5.2
-   },
-   {
-    "icao": "KMKG",
-    "n": 12978,
-    "events_v10": 48,
-    "skill_v10": 0.4,
-    "skill_sub": -16.4
-   },
-   {
-    "icao": "PAMR",
-    "n": 7163,
-    "events_v10": 116,
-    "skill_v10": 0.4,
-    "skill_sub": -0.0
-   },
-   {
-    "icao": "KGPI",
-    "n": 12731,
-    "events_v10": 59,
-    "skill_v10": 0.5,
-    "skill_sub": -1.7
-   },
-   {
-    "icao": "KNRB",
-    "n": 9586,
-    "events_v10": 11,
-    "skill_v10": 0.6,
-    "skill_sub": -133.2
-   },
-   {
-    "icao": "KUOX",
-    "n": 14464,
-    "events_v10": 32,
-    "skill_v10": 0.6,
-    "skill_sub": -1.7
-   },
-   {
-    "icao": "UHMA",
-    "n": 14549,
-    "events_v10": 166,
-    "skill_v10": 0.6,
-    "skill_sub": 0.0
-   },
-   {
-    "icao": "PACV",
-    "n": 7192,
-    "events_v10": 76,
-    "skill_v10": 0.6,
-    "skill_sub": -10.3
-   },
-   {
-    "icao": "PASI",
-    "n": 7349,
-    "events_v10": 73,
-    "skill_v10": 0.6,
-    "skill_sub": -6.5
-   },
-   {
-    "icao": "CYYG",
-    "n": 13244,
-    "events_v10": 55,
-    "skill_v10": 0.7,
-    "skill_sub": -751.9
-   },
-   {
-    "icao": "KIAG",
-    "n": 12937,
-    "events_v10": 50,
-    "skill_v10": 0.7,
-    "skill_sub": -3.1
-   },
-   {
-    "icao": "PATL",
-    "n": 7042,
-    "events_v10": 334,
-    "skill_v10": 0.7,
-    "skill_sub": -0.1
-   },
-   {
-    "icao": "CYBG",
-    "n": 13351,
-    "events_v10": 75,
-    "skill_v10": 0.8,
-    "skill_sub": -16.3
-   },
-   {
-    "icao": "KAMA",
-    "n": 12917,
-    "events_v10": 37,
-    "skill_v10": 0.8,
-    "skill_sub": -358.0
-   },
-   {
-    "icao": "KGON",
-    "n": 12872,
-    "events_v10": 82,
-    "skill_v10": 0.8,
-    "skill_sub": -5.0
-   },
-   {
-    "icao": "KHYR",
-    "n": 12467,
-    "events_v10": 114,
-    "skill_v10": 0.8,
+    "n": 12440,
+    "events_v10": 1602,
+    "skill_v10": -0.4,
     "skill_sub": -1.3
    },
    {
-    "icao": "KHEF",
-    "n": 12737,
-    "events_v10": 184,
-    "skill_v10": 0.9,
-    "skill_sub": -0.3
+    "icao": "CYRJ",
+    "n": 18673,
+    "events_v10": 147,
+    "skill_v10": -0.3,
+    "skill_sub": 6.2
+   },
+   {
+    "icao": "KMKC",
+    "n": 18039,
+    "events_v10": 18,
+    "skill_v10": -0.3,
+    "skill_sub": -56.9
+   },
+   {
+    "icao": "KMTH",
+    "n": 18342,
+    "events_v10": 41,
+    "skill_v10": -0.3,
+    "skill_sub": -347.2
    },
    {
     "icao": "KTCC",
-    "n": 6792,
+    "n": 9387,
     "events_v10": 13,
-    "skill_v10": 0.9,
-    "skill_sub": -157.6
+    "skill_v10": -0.3,
+    "skill_sub": -465.7
    },
    {
-    "icao": "KGCC",
-    "n": 12886,
-    "events_v10": 29,
-    "skill_v10": 1.0,
+    "icao": "KTEB",
+    "n": 18298,
+    "events_v10": 28,
+    "skill_v10": -0.3,
+    "skill_sub": 0.1
+   },
+   {
+    "icao": "KCVN",
+    "n": 18372,
+    "events_v10": 10,
+    "skill_v10": -0.2,
+    "skill_sub": -71.8
+   },
+   {
+    "icao": "KDMN",
+    "n": 18025,
+    "events_v10": 11,
+    "skill_v10": -0.2,
+    "skill_sub": 27.0
+   },
+   {
+    "icao": "KGJT",
+    "n": 18280,
+    "events_v10": 11,
+    "skill_v10": -0.2,
+    "skill_sub": 73.0
+   },
+   {
+    "icao": "MYGF",
+    "n": 11384,
+    "events_v10": 65,
+    "skill_v10": -0.2,
+    "skill_sub": -43.3
+   },
+   {
+    "icao": "CYQH",
+    "n": 18660,
+    "events_v10": 179,
+    "skill_v10": -0.2,
     "skill_sub": -0.6
    },
    {
-    "icao": "KDOV",
-    "n": 12110,
-    "events_v10": 117,
-    "skill_v10": 1.1,
-    "skill_sub": -1.3
+    "icao": "KADH",
+    "n": 14166,
+    "events_v10": 22,
+    "skill_v10": -0.1,
+    "skill_sub": -49.7
    },
    {
-    "icao": "PAPB",
-    "n": 7056,
-    "events_v10": 1905,
-    "skill_v10": 1.1,
-    "skill_sub": -1.4
-   },
-   {
-    "icao": "KABY",
-    "n": 12291,
-    "events_v10": 40,
-    "skill_v10": 1.2,
-    "skill_sub": -1.1
-   },
-   {
-    "icao": "KRDM",
-    "n": 12896,
-    "events_v10": 26,
-    "skill_v10": 1.2,
-    "skill_sub": -219.0
-   },
-   {
-    "icao": "KSBY",
-    "n": 12831,
-    "events_v10": 128,
-    "skill_v10": 1.2,
-    "skill_sub": -0.8
-   },
-   {
-    "icao": "KDEC",
-    "n": 13020,
-    "events_v10": 39,
-    "skill_v10": 1.3,
-    "skill_sub": -221.6
-   },
-   {
-    "icao": "KIPT",
-    "n": 12846,
-    "events_v10": 183,
-    "skill_v10": 1.3,
-    "skill_sub": -14.2
-   },
-   {
-    "icao": "KLGU",
-    "n": 12506,
-    "events_v10": 38,
-    "skill_v10": 1.3,
-    "skill_sub": -923.9
-   },
-   {
-    "icao": "PASC",
-    "n": 7383,
-    "events_v10": 663,
-    "skill_v10": 1.3,
-    "skill_sub": -0.7
-   },
-   {
-    "icao": "KVLD",
-    "n": 12863,
-    "events_v10": 145,
-    "skill_v10": 1.4,
-    "skill_sub": -17.4
-   },
-   {
-    "icao": "CYXY",
-    "n": 13303,
+    "icao": "KCOF",
+    "n": 17733,
     "events_v10": 18,
-    "skill_v10": 1.6,
-    "skill_sub": -14.2
+    "skill_v10": -0.1,
+    "skill_sub": 26.2
    },
    {
-    "icao": "PAMC",
-    "n": 7252,
-    "events_v10": 47,
-    "skill_v10": 1.6,
-    "skill_sub": -3.7
-   },
-   {
-    "icao": "KBAZ",
-    "n": 13007,
-    "events_v10": 29,
-    "skill_v10": 1.7,
-    "skill_sub": -0.1
-   },
-   {
-    "icao": "KKLS",
-    "n": 12025,
-    "events_v10": 27,
-    "skill_v10": 1.7,
-    "skill_sub": -83.9
-   },
-   {
-    "icao": "PACD",
-    "n": 7279,
-    "events_v10": 197,
-    "skill_v10": 1.7,
-    "skill_sub": -1.0
-   },
-   {
-    "icao": "PAFB",
-    "n": 7329,
-    "events_v10": 78,
-    "skill_v10": 1.7,
-    "skill_sub": -0.6
-   },
-   {
-    "icao": "KBTM",
-    "n": 12941,
-    "events_v10": 14,
-    "skill_v10": 1.8,
-    "skill_sub": -1.7
-   },
-   {
-    "icao": "KCLT",
-    "n": 12823,
-    "events_v10": 24,
-    "skill_v10": 1.9,
-    "skill_sub": -2.6
-   },
-   {
-    "icao": "KANB",
-    "n": 12731,
-    "events_v10": 72,
-    "skill_v10": 2.0,
-    "skill_sub": -2.1
-   },
-   {
-    "icao": "KPBF",
-    "n": 13025,
+    "icao": "KDHT",
+    "n": 16440,
     "events_v10": 25,
-    "skill_v10": 2.0,
-    "skill_sub": -33.2
+    "skill_v10": -0.1,
+    "skill_sub": 40.1
    },
    {
-    "icao": "KRDG",
-    "n": 12664,
-    "events_v10": 71,
-    "skill_v10": 2.0,
-    "skill_sub": -244.7
+    "icao": "KEWR",
+    "n": 18417,
+    "events_v10": 52,
+    "skill_v10": -0.1,
+    "skill_sub": -71.7
    },
    {
-    "icao": "CYMM",
-    "n": 13474,
-    "events_v10": 58,
-    "skill_v10": 2.0,
-    "skill_sub": -2.0
-   },
-   {
-    "icao": "CYZW",
-    "n": 7834,
-    "events_v10": 20,
-    "skill_v10": 2.2,
-    "skill_sub": -42.8
-   },
-   {
-    "icao": "CYMJ",
-    "n": 6444,
-    "events_v10": 16,
-    "skill_v10": 2.3,
-    "skill_sub": -20.2
-   },
-   {
-    "icao": "PAOT",
-    "n": 7367,
-    "events_v10": 47,
-    "skill_v10": 2.3,
-    "skill_sub": -0.0
-   },
-   {
-    "icao": "KBPT",
-    "n": 12728,
-    "events_v10": 14,
-    "skill_v10": 2.4,
-    "skill_sub": -14.8
-   },
-   {
-    "icao": "KPDT",
-    "n": 12863,
-    "events_v10": 15,
-    "skill_v10": 2.4,
-    "skill_sub": -60.5
-   },
-   {
-    "icao": "KSPI",
-    "n": 12892,
-    "events_v10": 39,
-    "skill_v10": 2.4,
-    "skill_sub": -391.9
-   },
-   {
-    "icao": "KECG",
-    "n": 12899,
-    "events_v10": 102,
-    "skill_v10": 2.5,
-    "skill_sub": -3.9
-   },
-   {
-    "icao": "CYQV",
-    "n": 12211,
-    "events_v10": 63,
-    "skill_v10": 2.7,
-    "skill_sub": -0.8
-   },
-   {
-    "icao": "KGNV",
-    "n": 12995,
-    "events_v10": 79,
-    "skill_v10": 2.9,
-    "skill_sub": -2.3
-   },
-   {
-    "icao": "KRUT",
-    "n": 13050,
-    "events_v10": 366,
-    "skill_v10": 2.9,
-    "skill_sub": -3.0
-   },
-   {
-    "icao": "CYJF",
-    "n": 3926,
-    "events_v10": 68,
-    "skill_v10": 2.9,
-    "skill_sub": -0.0
-   },
-   {
-    "icao": "CYMA",
-    "n": 13204,
+    "icao": "KHVN",
+    "n": 17083,
     "events_v10": 35,
-    "skill_v10": 2.9,
-    "skill_sub": -50.5
+    "skill_v10": -0.1,
+    "skill_sub": 0.1
    },
    {
-    "icao": "CYQM",
-    "n": 13156,
-    "events_v10": 139,
-    "skill_v10": 3.0,
-    "skill_sub": -2.4
+    "icao": "KINW",
+    "n": 18275,
+    "events_v10": 15,
+    "skill_v10": -0.1,
+    "skill_sub": -52.3
+   },
+   {
+    "icao": "KJFK",
+    "n": 18364,
+    "events_v10": 46,
+    "skill_v10": -0.1,
+    "skill_sub": 0.8
    },
    {
     "icao": "KJKL",
-    "n": 12604,
-    "events_v10": 326,
-    "skill_v10": 3.0,
-    "skill_sub": -1.2
+    "n": 17211,
+    "events_v10": 351,
+    "skill_v10": -0.1,
+    "skill_sub": -2.5
    },
    {
-    "icao": "PACZ",
-    "n": 7417,
-    "events_v10": 561,
-    "skill_v10": 3.0,
-    "skill_sub": -1.4
-   },
-   {
-    "icao": "KMCN",
-    "n": 12887,
-    "events_v10": 122,
-    "skill_v10": 3.4,
-    "skill_sub": -3.9
-   },
-   {
-    "icao": "KLEX",
-    "n": 12899,
-    "events_v10": 32,
-    "skill_v10": 3.5,
-    "skill_sub": -4.7
-   },
-   {
-    "icao": "PAIL",
-    "n": 5650,
-    "events_v10": 38,
-    "skill_v10": 3.5,
-    "skill_sub": -192.2
-   },
-   {
-    "icao": "KAXN",
-    "n": 12881,
-    "events_v10": 96,
-    "skill_v10": 3.8,
-    "skill_sub": -1.1
-   },
-   {
-    "icao": "KHUF",
-    "n": 12757,
-    "events_v10": 140,
-    "skill_v10": 3.8,
-    "skill_sub": -18.2
-   },
-   {
-    "icao": "KWRB",
-    "n": 12405,
-    "events_v10": 69,
-    "skill_v10": 3.8,
-    "skill_sub": -1.2
-   },
-   {
-    "icao": "PAHC",
-    "n": 7083,
+    "icao": "KLRU",
+    "n": 14442,
     "events_v10": 21,
-    "skill_v10": 3.8,
-    "skill_sub": -59.8
+    "skill_v10": -0.1,
+    "skill_sub": -128.6
    },
    {
-    "icao": "CYRQ",
-    "n": 13009,
-    "events_v10": 96,
-    "skill_v10": 3.9,
+    "icao": "TJBQ",
+    "n": 9189,
+    "events_v10": 22,
+    "skill_v10": -0.1,
+    "skill_sub": 100.0
+   },
+   {
+    "icao": "KDOV",
+    "n": 17422,
+    "events_v10": 117,
+    "skill_v10": 0.0,
+    "skill_sub": -1.5
+   },
+   {
+    "icao": "KELP",
+    "n": 18392,
+    "events_v10": 29,
+    "skill_v10": -0.0,
+    "skill_sub": -37.8
+   },
+   {
+    "icao": "KHTS",
+    "n": 18481,
+    "events_v10": 396,
+    "skill_v10": -0.0,
+    "skill_sub": 9.2
+   },
+   {
+    "icao": "KLOU",
+    "n": 17420,
+    "events_v10": 31,
+    "skill_v10": -0.0,
+    "skill_sub": -11.3
+   },
+   {
+    "icao": "KLUF",
+    "n": 17736,
+    "events_v10": 48,
+    "skill_v10": 0.0,
+    "skill_sub": -0.0
+   },
+   {
+    "icao": "KTUS",
+    "n": 18318,
+    "events_v10": 20,
+    "skill_v10": -0.0,
+    "skill_sub": 96.1
+   },
+   {
+    "icao": "MMCS",
+    "n": 12819,
+    "events_v10": 29,
+    "skill_v10": 0.0,
+    "skill_sub": 72.6
+   },
+   {
+    "icao": "CYZW",
+    "n": 9852,
+    "events_v10": 49,
+    "skill_v10": 0.0,
+    "skill_sub": -176.1
+   },
+   {
+    "icao": "PAJN",
+    "n": 12638,
+    "events_v10": 723,
+    "skill_v10": -0.0,
+    "skill_sub": 1.2
+   },
+   {
+    "icao": "PHLI",
+    "n": 12539,
+    "events_v10": 19,
+    "skill_v10": 0.0,
+    "skill_sub": 89.1
+   },
+   {
+    "icao": "KCUB",
+    "n": 18154,
+    "events_v10": 27,
+    "skill_v10": 0.1,
+    "skill_sub": -77.1
+   },
+   {
+    "icao": "KFLL",
+    "n": 18227,
+    "events_v10": 13,
+    "skill_v10": 0.1,
+    "skill_sub": -166.8
+   },
+   {
+    "icao": "KHON",
+    "n": 17838,
+    "events_v10": 61,
+    "skill_v10": 0.1,
+    "skill_sub": -15.0
+   },
+   {
+    "icao": "KUKI",
+    "n": 17977,
+    "events_v10": 98,
+    "skill_v10": 0.1,
+    "skill_sub": -3.2
+   },
+   {
+    "icao": "KHEF",
+    "n": 18123,
+    "events_v10": 184,
+    "skill_v10": 0.2,
+    "skill_sub": -0.2
+   },
+   {
+    "icao": "KRUT",
+    "n": 17521,
+    "events_v10": 366,
+    "skill_v10": 0.2,
+    "skill_sub": -4.3
+   },
+   {
+    "icao": "KBED",
+    "n": 18267,
+    "events_v10": 160,
+    "skill_v10": 0.3,
+    "skill_sub": -5.5
+   },
+   {
+    "icao": "KIPT",
+    "n": 18232,
+    "events_v10": 183,
+    "skill_v10": 0.3,
+    "skill_sub": -13.7
+   },
+   {
+    "icao": "PAGA",
+    "n": 12623,
+    "events_v10": 40,
+    "skill_v10": 0.3,
+    "skill_sub": -2.6
+   },
+   {
+    "icao": "PASI",
+    "n": 12735,
+    "events_v10": 98,
+    "skill_v10": 0.3,
+    "skill_sub": -1.0
+   },
+   {
+    "icao": "CYZF",
+    "n": 18751,
+    "events_v10": 168,
+    "skill_v10": 0.4,
+    "skill_sub": 0.0
+   },
+   {
+    "icao": "KAMA",
+    "n": 18303,
+    "events_v10": 37,
+    "skill_v10": 0.5,
+    "skill_sub": -114.1
+   },
+   {
+    "icao": "KFAF",
+    "n": 17758,
+    "events_v10": 75,
+    "skill_v10": 0.5,
+    "skill_sub": -0.3
+   },
+   {
+    "icao": "KNTD",
+    "n": 16968,
+    "events_v10": 46,
+    "skill_v10": 0.5,
+    "skill_sub": -72.2
+   },
+   {
+    "icao": "PABI",
+    "n": 12687,
+    "events_v10": 80,
+    "skill_v10": 0.5,
+    "skill_sub": -0.3
+   },
+   {
+    "icao": "PHNG",
+    "n": 11871,
+    "events_v10": 47,
+    "skill_v10": 0.5,
+    "skill_sub": -0.2
+   },
+   {
+    "icao": "KLSE",
+    "n": 18038,
+    "events_v10": 111,
+    "skill_v10": 0.6,
+    "skill_sub": -5.1
+   },
+   {
+    "icao": "CYXE",
+    "n": 18754,
+    "events_v10": 102,
+    "skill_v10": 0.8,
+    "skill_sub": -8.6
+   },
+   {
+    "icao": "KLMT",
+    "n": 18234,
+    "events_v10": 66,
+    "skill_v10": 0.8,
+    "skill_sub": -14.1
+   },
+   {
+    "icao": "CYMA",
+    "n": 18544,
+    "events_v10": 35,
+    "skill_v10": 0.8,
+    "skill_sub": -139.4
+   },
+   {
+    "icao": "PAEM",
+    "n": 12753,
+    "events_v10": 318,
+    "skill_v10": 0.8,
+    "skill_sub": 0.0
+   },
+   {
+    "icao": "PAFB",
+    "n": 12614,
+    "events_v10": 78,
+    "skill_v10": 0.8,
+    "skill_sub": -3.2
+   },
+   {
+    "icao": "PAGS",
+    "n": 12569,
+    "events_v10": 281,
+    "skill_v10": 0.8,
+    "skill_sub": -0.2
+   },
+   {
+    "icao": "CYSM",
+    "n": 18468,
+    "events_v10": 119,
+    "skill_v10": 0.9,
     "skill_sub": -0.1
    },
    {
-    "icao": "KGFK",
-    "n": 12844,
-    "events_v10": 54,
-    "skill_v10": 4.0,
-    "skill_sub": -0.7
+    "icao": "PFYU",
+    "n": 12578,
+    "events_v10": 68,
+    "skill_v10": 0.9,
+    "skill_sub": -0.2
    },
    {
-    "icao": "PADQ",
-    "n": 7305,
-    "events_v10": 43,
-    "skill_v10": 4.0,
-    "skill_sub": -58.6
+    "icao": "PATL",
+    "n": 12374,
+    "events_v10": 334,
+    "skill_v10": 1.0,
+    "skill_sub": -1.3
    },
    {
-    "icao": "KBAF",
-    "n": 12897,
-    "events_v10": 216,
-    "skill_v10": 4.1,
-    "skill_sub": -3.0
+    "icao": "PAKT",
+    "n": 12083,
+    "events_v10": 118,
+    "skill_v10": 1.1,
+    "skill_sub": -116.6
    },
    {
-    "icao": "KFOD",
-    "n": 12970,
-    "events_v10": 125,
-    "skill_v10": 4.2,
-    "skill_sub": -14.3
+    "icao": "KGCC",
+    "n": 18272,
+    "events_v10": 29,
+    "skill_v10": 1.2,
+    "skill_sub": -0.4
    },
    {
-    "icao": "KBAK",
-    "n": 8290,
-    "events_v10": 39,
-    "skill_v10": 4.4,
-    "skill_sub": -15.2
+    "icao": "PASN",
+    "n": 12900,
+    "events_v10": 1346,
+    "skill_v10": 1.2,
+    "skill_sub": -0.6
    },
    {
-    "icao": "KPUB",
-    "n": 12916,
-    "events_v10": 28,
-    "skill_v10": 4.5,
-    "skill_sub": -204.2
+    "icao": "KSBY",
+    "n": 18217,
+    "events_v10": 129,
+    "skill_v10": 1.3,
+    "skill_sub": -0.4
    },
    {
-    "icao": "KRDD",
-    "n": 12694,
-    "events_v10": 11,
-    "skill_v10": 4.8,
-    "skill_sub": -294.2
-   },
-   {
-    "icao": "CYVR",
-    "n": 13376,
-    "events_v10": 19,
-    "skill_v10": 4.9,
-    "skill_sub": -6.2
-   },
-   {
-    "icao": "CYZT",
-    "n": 12997,
-    "events_v10": 511,
-    "skill_v10": 4.9,
-    "skill_sub": -14.6
-   },
-   {
-    "icao": "KOKB",
-    "n": 12906,
-    "events_v10": 117,
-    "skill_v10": 5.2,
-    "skill_sub": -1.7
-   },
-   {
-    "icao": "KVOK",
-    "n": 12313,
-    "events_v10": 681,
-    "skill_v10": 5.2,
-    "skill_sub": -5.3
-   },
-   {
-    "icao": "KTEX",
-    "n": 13596,
-    "events_v10": 11,
-    "skill_v10": 5.3,
-    "skill_sub": -5.4
-   },
-   {
-    "icao": "KMDH",
-    "n": 8177,
+    "icao": "KLAA",
+    "n": 18306,
     "events_v10": 10,
-    "skill_v10": 5.4,
-    "skill_sub": -80.3
+    "skill_v10": 1.4,
+    "skill_sub": -0.5
    },
    {
-    "icao": "KBRL",
-    "n": 12775,
-    "events_v10": 128,
-    "skill_v10": 5.5,
+    "icao": "CYHY",
+    "n": 18700,
+    "events_v10": 62,
+    "skill_v10": 1.5,
+    "skill_sub": -3.6
+   },
+   {
+    "icao": "PAVD",
+    "n": 12743,
+    "events_v10": 212,
+    "skill_v10": 1.5,
+    "skill_sub": -314.1
+   },
+   {
+    "icao": "KIMT",
+    "n": 18282,
+    "events_v10": 175,
+    "skill_v10": 1.6,
+    "skill_sub": 0.0
+   },
+   {
+    "icao": "KRDG",
+    "n": 18025,
+    "events_v10": 71,
+    "skill_v10": 1.6,
+    "skill_sub": -120.0
+   },
+   {
+    "icao": "PASC",
+    "n": 12766,
+    "events_v10": 869,
+    "skill_v10": 1.6,
+    "skill_sub": -0.6
+   },
+   {
+    "icao": "KGMU",
+    "n": 18114,
+    "events_v10": 25,
+    "skill_v10": 1.9,
+    "skill_sub": -5.0
+   },
+   {
+    "icao": "KPDT",
+    "n": 18249,
+    "events_v10": 425,
+    "skill_v10": 1.9,
+    "skill_sub": -6.3
+   },
+   {
+    "icao": "KUAO",
+    "n": 18230,
+    "events_v10": 80,
+    "skill_v10": 1.9,
+    "skill_sub": -22.1
+   },
+   {
+    "icao": "KABY",
+    "n": 14901,
+    "events_v10": 40,
+    "skill_v10": 2.0,
     "skill_sub": -0.5
    },
    {
     "icao": "KBKE",
-    "n": 12881,
+    "n": 18264,
     "events_v10": 23,
-    "skill_v10": 5.7,
-    "skill_sub": -3.1
+    "skill_v10": 2.0,
+    "skill_sub": -15.6
    },
    {
-    "icao": "KLYH",
-    "n": 12903,
-    "events_v10": 72,
-    "skill_v10": 6.0,
-    "skill_sub": -19.2
-   },
-   {
-    "icao": "KMLS",
-    "n": 12912,
-    "events_v10": 15,
-    "skill_v10": 6.2,
-    "skill_sub": -3.5
-   },
-   {
-    "icao": "KGSB",
-    "n": 12134,
-    "events_v10": 51,
-    "skill_v10": 6.4,
-    "skill_sub": -4.1
-   },
-   {
-    "icao": "CYXE",
-    "n": 13397,
-    "events_v10": 31,
-    "skill_v10": 7.2,
-    "skill_sub": -572.2
-   },
-   {
-    "icao": "KCEF",
-    "n": 12341,
-    "events_v10": 157,
-    "skill_v10": 7.6,
-    "skill_sub": -10.2
-   },
-   {
-    "icao": "KMWA",
-    "n": 13409,
-    "events_v10": 155,
-    "skill_v10": 7.6,
+    "icao": "KGNV",
+    "n": 18302,
+    "events_v10": 79,
+    "skill_v10": 2.0,
     "skill_sub": -1.6
    },
    {
-    "icao": "KJAX",
-    "n": 12960,
-    "events_v10": 13,
-    "skill_v10": 8.2,
-    "skill_sub": -387.6
+    "icao": "PACD",
+    "n": 12665,
+    "events_v10": 197,
+    "skill_v10": 2.0,
+    "skill_sub": -1.0
    },
    {
-    "icao": "KLOU",
-    "n": 12506,
-    "events_v10": 31,
-    "skill_v10": 8.2,
-    "skill_sub": -4.1
+    "icao": "PANI",
+    "n": 11166,
+    "events_v10": 22,
+    "skill_v10": 2.0,
+    "skill_sub": -54.3
    },
    {
-    "icao": "KBJI",
-    "n": 14529,
-    "events_v10": 74,
-    "skill_v10": 8.5,
-    "skill_sub": -1.1
+    "icao": "KCMA",
+    "n": 18311,
+    "events_v10": 126,
+    "skill_v10": 2.1,
+    "skill_sub": -12.0
    },
    {
-    "icao": "KPIB",
-    "n": 12752,
-    "events_v10": 32,
-    "skill_v10": 9.2,
-    "skill_sub": -4.6
+    "icao": "MUHA",
+    "n": 18239,
+    "events_v10": 154,
+    "skill_v10": 2.1,
+    "skill_sub": -0.8
    },
    {
-    "icao": "KFNL",
-    "n": 12767,
-    "events_v10": 16,
-    "skill_v10": 9.8,
-    "skill_sub": -6.6
+    "icao": "KOXB",
+    "n": 17596,
+    "events_v10": 115,
+    "skill_v10": 2.2,
+    "skill_sub": -115.7
    },
    {
-    "icao": "CZST",
-    "n": 7564,
-    "events_v10": 17,
-    "skill_v10": 10.4,
-    "skill_sub": -5.9
+    "icao": "PAOR",
+    "n": 12561,
+    "events_v10": 70,
+    "skill_v10": 2.3,
+    "skill_sub": -0.9
    },
    {
-    "icao": "KLFK",
-    "n": 12935,
-    "events_v10": 15,
-    "skill_v10": 11.0,
-    "skill_sub": -302.9
-   },
-   {
-    "icao": "KCDS",
-    "n": 12894,
-    "events_v10": 14,
-    "skill_v10": 11.2,
-    "skill_sub": -213.9
-   },
-   {
-    "icao": "KCRW",
-    "n": 12954,
-    "events_v10": 741,
-    "skill_v10": 11.2,
+    "icao": "CYDA",
+    "n": 11183,
+    "events_v10": 50,
+    "skill_v10": 2.5,
     "skill_sub": -1.4
    },
    {
-    "icao": "KPDX",
-    "n": 12872,
-    "events_v10": 20,
-    "skill_v10": 12.2,
-    "skill_sub": -19.6
+    "icao": "KSTL",
+    "n": 18379,
+    "events_v10": 135,
+    "skill_v10": 2.6,
+    "skill_sub": -525.4
    },
    {
-    "icao": "KCVO",
-    "n": 12857,
-    "events_v10": 57,
-    "skill_v10": 12.5,
-    "skill_sub": -1.3
+    "icao": "KTOI",
+    "n": 18298,
+    "events_v10": 31,
+    "skill_v10": 2.6,
+    "skill_sub": -2.6
    },
    {
-    "icao": "KBOS",
-    "n": 12779,
-    "events_v10": 122,
-    "skill_v10": 15.5,
-    "skill_sub": -146.1
+    "icao": "PAIL",
+    "n": 11023,
+    "events_v10": 38,
+    "skill_v10": 2.6,
+    "skill_sub": -203.6
    },
    {
-    "icao": "KPWM",
-    "n": 12551,
-    "events_v10": 303,
-    "skill_v10": 15.5,
-    "skill_sub": -23.7
+    "icao": "KVLD",
+    "n": 18249,
+    "events_v10": 145,
+    "skill_v10": 2.7,
+    "skill_sub": -17.5
    },
    {
-    "icao": "KHYS",
-    "n": 12965,
-    "events_v10": 24,
-    "skill_v10": 22.3,
+    "icao": "PAMC",
+    "n": 12638,
+    "events_v10": 76,
+    "skill_v10": 2.8,
+    "skill_sub": -3.7
+   },
+   {
+    "icao": "KBCT",
+    "n": 17557,
+    "events_v10": 30,
+    "skill_v10": 2.9,
+    "skill_sub": -852.9
+   },
+   {
+    "icao": "KNYG",
+    "n": 9918,
+    "events_v10": 73,
+    "skill_v10": 3.0,
+    "skill_sub": -155.2
+   },
+   {
+    "icao": "KSAV",
+    "n": 18300,
+    "events_v10": 37,
+    "skill_v10": 3.1,
+    "skill_sub": -2.5
+   },
+   {
+    "icao": "PAKP",
+    "n": 12201,
+    "events_v10": 156,
+    "skill_v10": 3.1,
+    "skill_sub": -0.2
+   },
+   {
+    "icao": "KCOD",
+    "n": 18266,
+    "events_v10": 25,
+    "skill_v10": 3.4,
+    "skill_sub": -1.5
+   },
+   {
+    "icao": "KGDV",
+    "n": 18296,
+    "events_v10": 46,
+    "skill_v10": 3.6,
+    "skill_sub": -1.5
+   },
+   {
+    "icao": "PADQ",
+    "n": 12691,
+    "events_v10": 43,
+    "skill_v10": 3.6,
+    "skill_sub": -65.6
+   },
+   {
+    "icao": "KGRR",
+    "n": 18299,
+    "events_v10": 86,
+    "skill_v10": 3.7,
+    "skill_sub": -2.8
+   },
+   {
+    "icao": "KMWA",
+    "n": 18705,
+    "events_v10": 203,
+    "skill_v10": 3.7,
+    "skill_sub": -2.2
+   },
+   {
+    "icao": "KANB",
+    "n": 18117,
+    "events_v10": 72,
+    "skill_v10": 3.8,
+    "skill_sub": -0.1
+   },
+   {
+    "icao": "CYJF",
+    "n": 5334,
+    "events_v10": 118,
+    "skill_v10": 3.8,
+    "skill_sub": -0.6
+   },
+   {
+    "icao": "KBAF",
+    "n": 18283,
+    "events_v10": 216,
+    "skill_v10": 3.9,
+    "skill_sub": -3.0
+   },
+   {
+    "icao": "KBMI",
+    "n": 18314,
+    "events_v10": 130,
+    "skill_v10": 4.0,
+    "skill_sub": -0.3
+   },
+   {
+    "icao": "KNGP",
+    "n": 16741,
+    "events_v10": 71,
+    "skill_v10": 4.0,
+    "skill_sub": -0.1
+   },
+   {
+    "icao": "KFOD",
+    "n": 18356,
+    "events_v10": 125,
+    "skill_v10": 4.2,
+    "skill_sub": -16.2
+   },
+   {
+    "icao": "KHRT",
+    "n": 17604,
+    "events_v10": 11,
+    "skill_v10": 4.2,
+    "skill_sub": -24.4
+   },
+   {
+    "icao": "PATK",
+    "n": 12541,
+    "events_v10": 108,
+    "skill_v10": 4.3,
+    "skill_sub": -3.2
+   },
+   {
+    "icao": "CYZT",
+    "n": 18381,
+    "events_v10": 511,
+    "skill_v10": 4.5,
+    "skill_sub": -15.0
+   },
+   {
+    "icao": "KVOK",
+    "n": 17630,
+    "events_v10": 725,
+    "skill_v10": 4.6,
+    "skill_sub": -2.4
+   },
+   {
+    "icao": "KBRL",
+    "n": 18158,
+    "events_v10": 128,
+    "skill_v10": 4.7,
+    "skill_sub": -0.9
+   },
+   {
+    "icao": "KPDK",
+    "n": 18229,
+    "events_v10": 10,
+    "skill_v10": 4.9,
+    "skill_sub": -1.5
+   },
+   {
+    "icao": "KCYS",
+    "n": 17657,
+    "events_v10": 63,
+    "skill_v10": 5.1,
+    "skill_sub": -2.2
+   },
+   {
+    "icao": "KLYH",
+    "n": 18289,
+    "events_v10": 72,
+    "skill_v10": 5.1,
+    "skill_sub": -19.7
+   },
+   {
+    "icao": "CYVR",
+    "n": 18734,
+    "events_v10": 19,
+    "skill_v10": 5.2,
     "skill_sub": -3.1
    },
    {
-    "icao": "KUAO",
-    "n": 12844,
-    "events_v10": 30,
-    "skill_v10": 23.1,
-    "skill_sub": -35.3
+    "icao": "KGFK",
+    "n": 18230,
+    "events_v10": 54,
+    "skill_v10": 5.2,
+    "skill_sub": -2.1
+   },
+   {
+    "icao": "KWRB",
+    "n": 17741,
+    "events_v10": 69,
+    "skill_v10": 5.3,
+    "skill_sub": -0.7
+   },
+   {
+    "icao": "KPUB",
+    "n": 18302,
+    "events_v10": 28,
+    "skill_v10": 5.5,
+    "skill_sub": -24.3
+   },
+   {
+    "icao": "KJAC",
+    "n": 15251,
+    "events_v10": 167,
+    "skill_v10": 5.7,
+    "skill_sub": -1.0
+   },
+   {
+    "icao": "KGSB",
+    "n": 17495,
+    "events_v10": 51,
+    "skill_v10": 5.9,
+    "skill_sub": -2.9
+   },
+   {
+    "icao": "KLBL",
+    "n": 18366,
+    "events_v10": 18,
+    "skill_v10": 6.4,
+    "skill_sub": -3.1
+   },
+   {
+    "icao": "PAHC",
+    "n": 12162,
+    "events_v10": 26,
+    "skill_v10": 6.5,
+    "skill_sub": -2.4
+   },
+   {
+    "icao": "KCEF",
+    "n": 17678,
+    "events_v10": 157,
+    "skill_v10": 7.2,
+    "skill_sub": -10.2
+   },
+   {
+    "icao": "KOLM",
+    "n": 18341,
+    "events_v10": 505,
+    "skill_v10": 7.5,
+    "skill_sub": -1.2
+   },
+   {
+    "icao": "KNSE",
+    "n": 16365,
+    "events_v10": 59,
+    "skill_v10": 7.7,
+    "skill_sub": -0.9
+   },
+   {
+    "icao": "KPIB",
+    "n": 18138,
+    "events_v10": 32,
+    "skill_v10": 8.0,
+    "skill_sub": -21.4
+   },
+   {
+    "icao": "KESF",
+    "n": 18432,
+    "events_v10": 275,
+    "skill_v10": 8.1,
+    "skill_sub": -0.5
+   },
+   {
+    "icao": "KBJI",
+    "n": 19908,
+    "events_v10": 74,
+    "skill_v10": 8.2,
+    "skill_sub": -1.7
+   },
+   {
+    "icao": "KEUG",
+    "n": 18218,
+    "events_v10": 641,
+    "skill_v10": 8.2,
+    "skill_sub": -3.3
+   },
+   {
+    "icao": "KCRG",
+    "n": 18294,
+    "events_v10": 61,
+    "skill_v10": 9.8,
+    "skill_sub": -6.8
+   },
+   {
+    "icao": "KCDS",
+    "n": 18107,
+    "events_v10": 14,
+    "skill_v10": 12.2,
+    "skill_sub": -60.2
+   },
+   {
+    "icao": "CYCQ",
+    "n": 10637,
+    "events_v10": 19,
+    "skill_v10": 12.3,
+    "skill_sub": -0.6
+   },
+   {
+    "icao": "KBIS",
+    "n": 18290,
+    "events_v10": 113,
+    "skill_v10": 12.5,
+    "skill_sub": -10.2
+   },
+   {
+    "icao": "KFNL",
+    "n": 18153,
+    "events_v10": 16,
+    "skill_v10": 13.1,
+    "skill_sub": -5.7
+   },
+   {
+    "icao": "KTEX",
+    "n": 18975,
+    "events_v10": 11,
+    "skill_v10": 13.9,
+    "skill_sub": -4.9
+   },
+   {
+    "icao": "KBOS",
+    "n": 18119,
+    "events_v10": 122,
+    "skill_v10": 14.0,
+    "skill_sub": -162.3
+   },
+   {
+    "icao": "KPWM",
+    "n": 17839,
+    "events_v10": 327,
+    "skill_v10": 14.0,
+    "skill_sub": -23.4
+   },
+   {
+    "icao": "KNQI",
+    "n": 16395,
+    "events_v10": 166,
+    "skill_v10": 14.9,
+    "skill_sub": -10.1
+   },
+   {
+    "icao": "CYYR",
+    "n": 18645,
+    "events_v10": 213,
+    "skill_v10": 15.9,
+    "skill_sub": -2.0
+   },
+   {
+    "icao": "KHYS",
+    "n": 18351,
+    "events_v10": 24,
+    "skill_v10": 21.6,
+    "skill_sub": -5.4
    }
   ],
-  "insufficient_n": 335
+  "insufficient_n": 266
  }
 }
