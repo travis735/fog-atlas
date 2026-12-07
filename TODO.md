@@ -12,7 +12,9 @@ from, 74f246ac; the CHASE footnote, 5c8a3f85, and
 DEPLOY's own retry of the chase airport list and the phone layout,
 74f3ab74). Next is the owner's pick from "Owner decisions open". One pass
 on the real phone is still owed before 12-08 (see "Not yet seen on the
-real phone" under "Still open").
+real phone" under "Still open"). Added 2026-12-07: the monthly FAA fetch
+fix, c152c4ef, is pushed and has NOT yet run in CI (see "Released
+2026-12-07").
 
 1. **DEPLOY day-level chance recalibrated — LIVE (ae4df0b4, reworked in
    a081c75f).** Day-level chance goes through hindcast-fitted maps
@@ -53,8 +55,10 @@ real phone" under "Still open").
      writes an `led` block to chase.json: cycle 2026-10-29, 47 airports,
      54 runway ends (35 airports / 42 ends on the chase board; 3 ends are
      LED + IR; hand-curated rows live in `pipeline/data/led_ir_curated.csv`). The monthly
-     reference run picks up new installs; first run on the new builder is
-     2026-12-03 07:40Z.
+     reference run picks up new installs. Its first run on the new builder
+     (e17f0dc2, 2026-12-04) built from the 10/29 cycle again, because the
+     FAA's API still labelled it current: fixed in c152c4ef (see "Released
+     2026-12-07").
    - LED tick in the top bar: rings, board tags, show all / avoid / only.
    - Phone alerts: code is in `cron/` (five-minute trigger, Pushover). **The
      Worker has NOT been redeployed**: production still runs the previous
@@ -80,6 +84,30 @@ from the released commit reproduced the live plan exactly; a real browser
 compared 18,495 values on the DEPLOY screens with the API responses and found
 no mismatch; the hourly rebuilds and the watchdog (22 ok lines) ran green.
 Not yet seen live: the 10:00Z day flip and a carried chance.
+
+**Released 2026-12-07 — the monthly FAA fetch takes the cycle in effect**
+(owner's go 2026-12-07, "Yes, fix it", then "yes, commit and push it";
+c152c4ef; pushed, **not yet run in CI**):
+- What was wrong: `pipeline/fetch_nasr.py` took whatever the FAA's APRA API
+  labels "current". Read on 2026-12-07, APRA still said 10/29 for NASR and
+  for CIFP, eleven days into the 11/26 cycle (faa.gov listed 11/26 as
+  current and 12/24 as preview). The December reference run (e17f0dc2,
+  2026-12-04) built chase.json from 10/29 again.
+- Now: it asks APRA for "current" and "next" and takes the newest edition in
+  effect by date (0901Z on its date). It fails, before any download, when
+  that edition is 28 or more days old, when nothing listed is in effect, or
+  when NASR and CIFP are different cycles. A red reference job can now mean
+  "APRA is behind, run it again later"; the old code passed on an old cycle.
+- Checked: 18 tests in `test_fetch_nasr.py` (7 new; the new date tests fail
+  with the date rule taken out). A live run on 2026-12-07 took 11/26 for
+  both products, with tables dated 2026-11-26 and an LED list identical to
+  the committed one (47 airports, 54 ends).
+- Not done: no reference run was started. The next scheduled one is
+  2027-01-03 and should take the 12/24 cycle, whose remarks add five LED
+  ends (KMIA 26L, KHSV 18L, KOKC 17R, KSRC 01, KWDG 35; read from the posted
+  12/24 zip on 2026-12-07). `gh workflow run reference.yml` would fetch
+  11/26 now: same LED list; its other NASR/CIFP differences were not looked
+  at.
 
 **Released 2026-12-01 (afternoon) — security sweep, DEPLOY bases, CSP**
 (owner's go: "go ahead with the backfill now. then the sweep", "fix the
