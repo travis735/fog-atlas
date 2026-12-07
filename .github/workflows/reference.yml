@@ -16,7 +16,7 @@
 name: reference
 on:
   schedule:
-    - cron: "40 7 3 * *"   # monthly — edition=current picks up whatever AIRAC cycle is live
+    - cron: "40 7 3 * *"   # monthly — fetch_nasr.py takes the AIRAC cycle in effect by date (APRA's "current" label can lag) and fails if it cannot reach it
   workflow_dispatch:
     inputs:
       force_deploy:

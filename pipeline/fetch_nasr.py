@@ -1,5 +1,14 @@
 #!/usr/bin/env python3
-"""Fetch FAA NASR 28-day subscriber file + current CIFP via the APRA API.
+"""Fetch FAA NASR 28-day subscriber file + CIFP for the cycle in effect, via
+the APRA API.
+
+Which cycle: the newest one whose effective date has passed, out of the two
+APRA lists ("current" and "next"). APRA's "current" label cannot be trusted
+by itself: on 2026-12-07 it still said 10/29 for NASR and for CIFP, eleven
+days after the 11/26 cycle took effect (the FAA's own subscription page said
+11/26), and the December reference run (e17f0dc2, 2026-12-04) had rebuilt
+chase.json from the 10/29 cycle eight days into 11/26. A fetch that cannot
+reach the cycle in effect stops instead.
 
 Downloads into data/nasr/ the subscriber zip and the CIFP zip, and extracts
 what the pipeline reads:
@@ -25,14 +34,20 @@ import re
 import sys
 import urllib.request
 import zipfile
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 HERE = Path(__file__).parent
 NASR_DIR = HERE / "data" / "nasr"
 UA = {"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)"}
 
-APRA_NASR = "https://external-api.faa.gov/apra/nfdc/nasr/chart?edition=current"
-APRA_CIFP = "https://external-api.faa.gov/apra/cifp/chart?edition=current"
+# {} is the edition asked for: "current" or "next"
+APRA_NASR = "https://external-api.faa.gov/apra/nfdc/nasr/chart?edition={}"
+APRA_CIFP = "https://external-api.faa.gov/apra/cifp/chart?edition={}"
+# NASR and CIFP both follow the 28-day AIRAC cycle; a cycle takes effect at
+# 0901Z on its date
+CYCLE = timedelta(days=28)
+EFFECTIVE_AT = (9, 1)
 
 # The FAA stops publishing the fixed-width .txt subscriber files: the README
 # in the 2026-11-26 zip says "TXT NASR Subscriber files will no longer be
@@ -142,14 +157,61 @@ def extract_csv(zpath: Path) -> str | None:
     return next(iter(dates.values())).replace("/", "-")
 
 
+def utcnow() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+def apra_editions(api: str, what: str) -> list:
+    """What APRA lists for one product: [(effective, url, label)], label being
+    "current" or "next". An edition APRA cannot give is said and left out, and
+    edition_in_effect() decides whether what is left will do."""
+    found = []
+    for label in ("current", "next"):
+        try:
+            # APRA serves XML unless JSON is requested explicitly (default changed 2026-08)
+            ed = json.loads(get(api.format(label), accept="application/json"))["edition"][0]
+            # APRA says MM/DD/YYYY
+            mm, dd, yyyy = re.fullmatch(r"(\d{2})/(\d{2})/(\d{4})", ed["editionDate"]).groups()
+            effective = datetime(int(yyyy), int(mm), int(dd), *EFFECTIVE_AT, tzinfo=timezone.utc)
+            found.append((effective, ed["product"]["url"], label))
+        except Exception as e:  # noqa: BLE001 — network, JSON and shape errors alike
+            print(f"  APRA gave no usable '{label}' {what} edition: {e!r}"[:300])
+    return found
+
+
+def edition_in_effect(api: str, what: str, now: datetime) -> tuple:
+    """(cycle date, url) of the newest edition APRA lists that has taken
+    effect. Stops when that edition has itself been replaced: cycles are 28
+    days apart, so one that took effect 28 or more days ago is not the cycle
+    in effect, whatever APRA calls it."""
+    live = [e for e in apra_editions(api, what) if e[0] <= now]
+    if not live:
+        sys.exit(f"fetch_nasr: APRA lists no {what} edition that has taken effect by {now:%Y-%m-%d %H:%MZ}")
+    effective, url, label = max(live)
+    if now >= effective + CYCLE:
+        behind = (now - effective) // CYCLE
+        sys.exit(f"fetch_nasr: the newest {what} edition APRA lists is {effective:%Y-%m-%d} (its '{label}'), "
+                 f"but the {effective + behind * CYCLE:%Y-%m-%d} cycle is in effect — APRA is behind; "
+                 "run again later rather than rebuild an old cycle")
+    if label != "current":
+        print(f"  APRA still calls an older {what} cycle current; taking its '{label}' edition, "
+              f"in effect since {effective:%Y-%m-%d}")
+    return effective.date(), url
+
+
 def main() -> None:
     NASR_DIR.mkdir(parents=True, exist_ok=True)
 
-    # APRA serves XML unless JSON is requested explicitly (default changed 2026-08)
-    nasr_meta = json.loads(get(APRA_NASR, accept="application/json"))
-    nasr_url = nasr_meta["edition"][0]["product"]["url"]
-    edition = nasr_meta["edition"][0]["editionDate"]
-    print(f"NASR edition {edition}")
+    now = utcnow()
+    nasr_date, nasr_url = edition_in_effect(APRA_NASR, "NASR", now)
+    cifp_date, cifp_url = edition_in_effect(APRA_CIFP, "CIFP", now)
+    print(f"NASR edition {nasr_date}, CIFP edition {cifp_date}")
+    if nasr_date != cifp_date:
+        # the LPV lines of one cycle joined to the runway ends of another
+        # would look fine and be wrong
+        sys.exit(f"fetch_nasr: NASR is at cycle {nasr_date} and CIFP at {cifp_date} — "
+                 "the two must be the same cycle; run again when APRA lists both")
+
     nasr_zip = NASR_DIR / Path(nasr_url).name
     download(nasr_url, nasr_zip)
     cycle = extract_csv(nasr_zip)
@@ -158,22 +220,15 @@ def main() -> None:
         sys.exit(f"fetch_nasr: {nasr_zip.name} has neither the CSV tables nor APT.txt/ILS.txt — "
                  "nothing for build_chase.py to read")
     if cycle is not None:
-        # APRA says MM/DD/YYYY; the tables say YYYY/MM/DD. A zip whose tables
-        # are for another cycle than the one APRA calls current is the wrong
-        # file, however fresh it looks.
-        m = re.fullmatch(r"(\d{2})/(\d{2})/(\d{4})", edition or "")
-        want = f"{m.group(3)}-{m.group(1)}-{m.group(2)}" if m else None
-        if want and want != cycle:
-            sys.exit(f"fetch_nasr: APRA calls {want} the current cycle but the CSV tables in "
-                     f"{nasr_zip.name} are for {cycle}")
+        # A zip whose tables are for another cycle than the one asked for is
+        # the wrong file, however fresh it looks.
+        if cycle != f"{nasr_date}":
+            sys.exit(f"fetch_nasr: APRA lists {nasr_zip.name} as the {nasr_date} cycle but its CSV tables "
+                     f"are for {cycle}")
         print(f"  CSV tables: cycle {cycle}")
 
-    cifp_xml = get(APRA_CIFP).decode()
-    m = re.search(r'url="([^"]+)"', cifp_xml)
-    if not m:
-        sys.exit("CIFP url not found in APRA response")
-    cifp_zip = NASR_DIR / Path(m.group(1)).name  # dated name — new cycle, new file
-    download(m.group(1), cifp_zip)
+    cifp_zip = NASR_DIR / Path(cifp_url).name  # dated name — new cycle, new file
+    download(cifp_url, cifp_zip)
     extract(cifp_zip, ("FAACIFP18",))
 
     print("done")

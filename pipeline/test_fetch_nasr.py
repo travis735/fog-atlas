@@ -9,8 +9,15 @@ another: a second run that re-extracts nothing when the zip is new, a table
 left over from last month, a zip that no longer has the .txt files (the FAA
 ends them 2027-01-21) while last month's APT.txt is still on disk.
 
+And one about which cycle is fetched at all: APRA's "current" label lagged the
+calendar (read 2026-12-07: 10/29 called current eleven days into the 11/26
+cycle; the December run, e17f0dc2, had built from 10/29), so main() takes the
+newest edition APRA lists that is in effect by date, and stops when even that
+one has been replaced.
+
 The zips here are built by the test with the real member names of
-28DaySubscription_Effective_2026-10-29.zip; no network.
+28DaySubscription_Effective_2026-10-29.zip; no network, and the clock is the
+test's.
 """
 import contextlib
 import io
@@ -19,6 +26,7 @@ import os
 import sys
 import tempfile
 import zipfile
+from datetime import datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
@@ -159,48 +167,131 @@ def test_a_zip_without_csv_tables_removes_last_months_tables():
         assert not any((nasr / "CSV" / name).exists() for name in fn.CSV_TABLES + fn.CSV_DOCS)
 
 
+def _utc(*ymdhm):
+    return datetime(*ymdhm, tzinfo=timezone.utc)
+
+
+# the monthly job's scheduled hour (cron "40 7 3 * *") in November, when 10/29
+# was the cycle in effect, and in December, when 11/26 was
+NOV_RUN = _utc(2026, 11, 3, 7, 40)
+DEC_RUN = _utc(2026, 12, 3, 7, 40)
+APRA_ASKS = [api.format(label) for api in (fn.APRA_NASR, fn.APRA_CIFP) for label in ("current", "next")]
+
+
 @contextlib.contextmanager
-def _offline(tmp, edition="10/29/2026", **zip_kw):
-    """Serve fetch_nasr.main() from memory: APRA's two answers and the two zips."""
+def _offline(tmp, current="10/29/2026", nxt="11/26/2026", now=NOV_RUN, cifp=None, down=(), **zip_kw):
+    """Serve fetch_nasr.main() from memory: APRA's four answers ("current" and
+    "next", for NASR and for CIFP), the zip each points at, and the clock.
+    cifp=(current, next) gives CIFP other editions than NASR's; an edition
+    named in `down` ("NASR next") is one APRA fails to give."""
     sub = _nasr_zip(tmp / "served.zip", **zip_kw).read_bytes()
-    cifp = io.BytesIO()
-    with zipfile.ZipFile(cifp, "w") as z:
+    cifp_zip = io.BytesIO()
+    with zipfile.ZipFile(cifp_zip, "w") as z:
         z.writestr("FAACIFP18", "HDR01FAACIFP18\n")
-    urls = {
-        fn.APRA_NASR: json.dumps({"edition": [{"editionDate": edition, "product": {
-            "url": "https://nfdc.example/28DaySubscription_Effective_2026-10-29.zip"}}]}).encode(),
-        "https://nfdc.example/28DaySubscription_Effective_2026-10-29.zip": sub,
-        fn.APRA_CIFP: b'<productSet><edition><product productName="CIFP" url="https://aero.example/CIFP_261029.zip"/></edition></productSet>',
-        "https://aero.example/CIFP_261029.zip": cifp.getvalue(),
-    }
+    urls = {}
+    for what, api, pair in (("NASR", fn.APRA_NASR, (current, nxt)), ("CIFP", fn.APRA_CIFP, cifp or (current, nxt))):
+        for label, mdy in zip(("current", "next"), pair):
+            if f"{what} {label}" in down:
+                continue
+            mm, dd, yyyy = mdy.split("/")
+            url = (f"https://nfdc.example/28DaySubscription_Effective_{yyyy}-{mm}-{dd}.zip" if what == "NASR"
+                   else f"https://aero.example/CIFP_{yyyy[2:]}{mm}{dd}.zip")
+            # the shape APRA answers in when asked for JSON (read 2026-12-07)
+            urls[api.format(label)] = json.dumps({"status": {"code": 200, "message": "OK"}, "edition": [{
+                "editionName": label.upper(), "format": "ZIP", "editionDate": mdy,
+                "product": {"productName": "SUBSCRIBER" if what == "NASR" else "CIFP", "url": url}}]}).encode()
+            urls[url] = sub if what == "NASR" else cifp_zip.getvalue()
     asked = []
-    keep = fn.get
+    keep_get, keep_now = fn.get, fn.utcnow
     fn.get = lambda url, accept=None: (asked.append(url), urls[url])[1]
+    fn.utcnow = lambda: now
     try:
         yield asked
     finally:
-        fn.get = keep
+        fn.get, fn.utcnow = keep_get, keep_now
 
 
 def test_main_on_a_cold_directory_then_again():
     with nasr_dir() as (nasr, tmp), _offline(tmp) as asked:
         _, said = _run(fn.main)
         assert "CSV tables: cycle 2026-10-29" in said and said.rstrip().endswith("done"), said
+        assert "still calls" not in said, said
         for rel in ("28DaySubscription_Effective_2026-10-29.zip", "CIFP_261029.zip", "FAACIFP18", "APT.txt", "ILS.txt",
                     "Layout_Data/apt_rf.txt", "Layout_Data/ils_rf.txt", *(f"CSV/{n}" for n in fn.CSV_TABLES)):
             assert (nasr / rel).exists(), rel
-        assert len(asked) == 4
+        # 11/26 is listed as "next" and is not in effect yet: not fetched
+        assert sorted(p.name for p in nasr.glob("*.zip")) == ["28DaySubscription_Effective_2026-10-29.zip", "CIFP_261029.zip"]
+        assert len(asked) == 6
         del asked[:]
         _, again = _run(fn.main)
         assert "extracted" not in again and again.count("already present, skipping") == 2, again
-        assert asked == [fn.APRA_NASR, fn.APRA_CIFP], "the zips are not downloaded twice"
+        assert asked == APRA_ASKS, "the zips are not downloaded twice"
+
+
+def test_main_takes_the_cycle_in_effect_when_apra_still_calls_the_old_one_current():
+    # what APRA answered when read on 2026-12-07: current 10/29, next 11/26,
+    # for NASR and for CIFP — with the 11/26 cycle in effect
+    with nasr_dir() as (nasr, tmp), _offline(tmp, now=DEC_RUN, cycle="2026/11/26"):
+        _, said = _run(fn.main)
+        assert "NASR edition 2026-11-26, CIFP edition 2026-11-26" in said, said
+        assert "CSV tables: cycle 2026-11-26" in said and said.rstrip().endswith("done"), said
+        assert said.count("still calls an older") == 2, said
+        assert sorted(p.name for p in nasr.glob("*.zip")) == ["28DaySubscription_Effective_2026-11-26.zip", "CIFP_261126.zip"]
+
+
+def test_a_cycle_takes_effect_at_0901z_on_its_day():
+    with nasr_dir() as (nasr, tmp):
+        for hhmm, want in (((9, 0), "2026-10-29"), ((9, 1), "2026-11-26")):
+            now = _utc(2026, 11, 26, *hhmm)
+            with _offline(tmp, now=now):
+                (day, url), _ = _run(fn.edition_in_effect, fn.APRA_NASR, "NASR", now)
+            assert f"{day}" == want and want in url, (hhmm, day, url)
+
+
+def test_main_stops_when_apra_is_more_than_a_cycle_behind():
+    # 12/24 in effect, and APRA still lists 10/29 and 11/26
+    with nasr_dir() as (nasr, tmp), _offline(tmp, now=_utc(2026, 12, 25, 7, 40)) as asked:
+        said = _exit(fn.main)
+        assert said and "newest NASR edition APRA lists is 2026-11-26 (its 'next')" in said, said
+        assert "the 2026-12-24 cycle is in effect" in said, said
+        assert asked == APRA_ASKS[:2] and not list(nasr.glob("*.zip")), "nothing is downloaded"
+
+
+def test_main_stops_when_the_only_edition_to_be_had_has_been_replaced():
+    # December again, and this time APRA fails to give "next" at all
+    with nasr_dir() as (nasr, tmp), _offline(tmp, now=DEC_RUN, down=("NASR next",)):
+        said = _exit(fn.main)
+        assert said and "newest NASR edition APRA lists is 2026-10-29 (its 'current')" in said, said
+        assert "the 2026-11-26 cycle is in effect" in said and not list(nasr.glob("*.zip")), said
+
+
+def test_main_carries_on_without_a_next_edition_while_current_is_in_effect():
+    with nasr_dir() as (nasr, tmp), _offline(tmp, down=("NASR next", "CIFP next")):
+        _, said = _run(fn.main)
+        assert said.count("APRA gave no usable 'next'") == 2, said
+        assert "CSV tables: cycle 2026-10-29" in said and said.rstrip().endswith("done"), said
+
+
+def test_main_stops_when_apra_lists_nothing_in_effect():
+    with nasr_dir() as (nasr, tmp), _offline(tmp, down=("NASR current",)):
+        said = _exit(fn.main)
+        assert said and "APRA lists no NASR edition that has taken effect by 2026-11-03 07:40Z" in said, said
+
+
+def test_main_stops_when_nasr_and_cifp_are_different_cycles():
+    # both in effect and neither replaced, yet not the same date: the two
+    # products have left the shared 28-day calendar this fetch assumes
+    with nasr_dir() as (nasr, tmp), _offline(tmp, now=DEC_RUN, cifp=("11/27/2026", "12/25/2026")):
+        said = _exit(fn.main)
+        assert said and "NASR is at cycle 2026-11-26 and CIFP at 2026-11-27" in said, said
+        assert not list(nasr.glob("*.zip")), "nothing is downloaded"
 
 
 def test_main_refuses_a_zip_whose_tables_are_another_cycle():
-    # APRA says 11/26 is current and serves a zip whose tables say 10/29
-    with nasr_dir() as (nasr, tmp), _offline(tmp, edition="11/26/2026"):
+    # APRA lists 11/26 and serves a zip whose tables say 10/29
+    with nasr_dir() as (nasr, tmp), _offline(tmp, current="11/26/2026", nxt="12/24/2026", now=DEC_RUN):
         said = _exit(fn.main)
-        assert said and "APRA calls 2026-11-26 the current cycle" in said and "are for 2026-10-29" in said, said
+        assert said and "as the 2026-11-26 cycle" in said and "are for 2026-10-29" in said, said
 
 
 def test_main_refuses_a_zip_with_nothing_to_read():
