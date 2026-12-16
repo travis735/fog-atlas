@@ -34,9 +34,10 @@ export interface ChaseEnd {
   // kept it.
   led_unk?: 1;
   // On the FAA's list of LED installations and no longer named by a remark
-  // (KMEM 18L: listed 14 Jan 2025 as LED with infrared emitters, remark
-  // removed May 2026). Not LED for the map or for "only LED ends", which show
-  // what the FAA says today; left out by "avoid LED ends", and said on the row.
+  // (no end today; KMEM 18L was one until 2026-12-16, when the FAA's ADIP list
+  // of 26 Nov 2026 settled it as not LED). Not LED for the map or for "only
+  // LED ends", which show what the FAA says today; left out by "avoid LED
+  // ends", and said on the row.
   led_was?: 1;
 }
 
@@ -369,11 +370,14 @@ export function ledOtherTitle(icao: string, shownHasLed: boolean, others: readon
   return parts.join(" ");
 }
 
-/** Hover text of the three-way control. */
+/** Hover text of the three-way control. The rule for listed ends is added only while the data holds one (ledChoiceTitle). */
 export const LED_CHOICE_TITLE =
   "LED approach lights, from FAA airport remarks. Avoid: an airport stays if another runway end meets your filters, " +
-  "and that end is shown; it drops out when only LED ends do. Only: the reverse. " + LED_IR_COUNTS + " " + LED_WAS_COUNTS +
+  "and that end is shown; it drops out when only LED ends do. Only: the reverse. " + LED_IR_COUNTS +
   " Canadian fields have no LED data: avoid keeps them, only leaves them out. Shared by CHASE and DEPLOY.";
+
+export const ledChoiceTitle = (block: LedBlock): string =>
+  LED_CHOICE_TITLE + (block.listed.some((x) => x.board) ? ` ${LED_WAS_COUNTS}` : "");
 
 /** The legend under a board: what the tag means for an infrared EFVS, and what no tag does not mean. */
 export function ledLegend(block: LedBlock, now: number): { led: string; ir: string; unk: string; was: string; none: string; data: string } {

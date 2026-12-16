@@ -19,9 +19,9 @@ import {
   type DayPart, type DayWords, type ChanceStatus,
 } from "./plan.ts";
 import {
-  ALS_LABEL, LED_CHOICES, LED_CHOICE_LABEL, LED_CHOICE_TITLE, LED_LIST_FAILED, LED_NO_DATA, LED_TAG_UNK, LED_TAG_WAS,
+  ALS_LABEL, LED_CHOICES, LED_CHOICE_LABEL, LED_LIST_FAILED, LED_NO_DATA, LED_TAG_UNK, LED_TAG_WAS,
   ledChoiceOf, ledChoiceIn, endShown, ledTag, endHasLed, readLedBlock, ledEndsAt, ledOtherWords,
-  ledImpact, ledImpactWords, ledSetAge, ledTickTitle, ledChipWords, ledTagTitle, ledOtherTitle,
+  ledImpact, ledImpactWords, ledSetAge, ledTickTitle, ledChipWords, ledTagTitle, ledOtherTitle, ledChoiceTitle,
   ledLegend, ledPopupLines, ledMethodWords,
   type ChaseEnd, type LedChoice, type LedBlock, type LedTag,
 } from "./led.ts";
@@ -2412,7 +2412,7 @@ function ledRowBits(icao: string, end: ChaseEnd | null): { pill: string; other: 
 function ledSelectHtml(id: string): string {
   const block = ledData();
   const choice = ledChoice();
-  const title = block ? LED_CHOICE_TITLE : block === null ? LED_NO_DATA : "The list of chase airports did not load.";
+  const title = block ? ledChoiceTitle(block) : block === null ? LED_NO_DATA : "The list of chase airports did not load.";
   return `<label title="${escHtml(title)}">LED lights <select id="${id}"${block ? "" : " disabled"}>
         ${LED_CHOICES.map((c) => `<option value="${c}"${c === choice ? " selected" : ""}>${LED_CHOICE_LABEL[c]}</option>`).join("")}
       </select></label>`;

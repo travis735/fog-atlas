@@ -469,7 +469,9 @@ def test_change_lines_cover_ir_marks_unnamed_runways_and_review_items():
 
 def test_committed_ir_list_cites_a_source_on_every_row():
     rows = bc.read_led_ir(bc.LED_IR_CSV)
-    assert set(rows) == {("KSAV", "10"), ("KLAS", "26L"), ("KCMH", "28L"), ("KMEM", "18L")}, set(rows)
+    # KMEM 18L was the fourth row until 2026-12-16: no FAA remark since May 2026
+    # and not on the FAA's ADIP list of 2026-11-26, so it counts as not LED
+    assert set(rows) == {("KSAV", "10"), ("KLAS", "26L"), ("KCMH", "28L")}, set(rows)
     for key, r in rows.items():
         assert r["source"] and r["url"].startswith("https://www.faa.gov/") and r["asof"] == "2025-01-14", (key, r)
 

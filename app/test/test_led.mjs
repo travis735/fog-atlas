@@ -31,7 +31,7 @@ const {
   ledChoiceOf, ledChoiceIn, endHasLed, endMayBeLed, ledTag, endMeetsFilters, endsMeeting, endShown,
   LED_TAG_UNK, LED_TAG_WAS, LED_WAS_COUNTS,
   readLedBlock, ledEndsAt, ledOtherWords, ledImpact, ledImpactWords, ledSetAge,
-  dayWords, ledDataWords, ledTickTitle, ledChipWords, ledTagTitle, ledOtherTitle, ledLegend, ledPopupLines, ledMethodWords,
+  dayWords, ledDataWords, ledTickTitle, ledChipWords, ledTagTitle, ledOtherTitle, ledLegend, ledPopupLines, ledMethodWords, ledChoiceTitle,
 } = led;
 const { readFeed } = await import("../src/feed.ts");
 
@@ -596,7 +596,11 @@ const tests = {
       "Avoid LED ends leaves this end out; only LED ends does not count it.");
     assert.equal(ledLegend(block, NOW).was,
       "On the FAA's list of LED installations of 14 Jan 2025, with no current FAA remark: avoid leaves it out, only does not count it.");
-    assert.ok(LED_CHOICE_TITLE.includes(LED_WAS_COUNTS));
+    // the control's hover gives the rule only while an end is in that state: with none
+    // (since KMEM 18L left the list on 2026-12-16) it would describe ends that are not avoided
+    assert.equal(ledChoiceTitle(block), `${LED_CHOICE_TITLE} ${LED_WAS_COUNTS}`);
+    assert.equal(ledChoiceTitle({ ...block, listed: [] }), LED_CHOICE_TITLE);
+    assert.ok(!LED_CHOICE_TITLE.includes(LED_WAS_COUNTS));
     assert.match(ledMethodWords(block, NOW), /KMEM 18L is on that list with no current remark: the row says so, avoid LED ends leaves it out, and only LED ends does not count it\./);
     // the shipped file: every end on the list with no remark carries the flag, and no end carries both
     const live = readLedBlock(LIVE);

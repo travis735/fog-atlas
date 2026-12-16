@@ -825,9 +825,11 @@ def led_block(nasr: dict, found: dict, review: list, airports: dict, atlas_icaos
         rows.append(row)
     rows.sort(key=lambda r: r["id"])
     all_ends = [d for r in rows for d in r["ends"]]
-    # Curated rows the FAA remarks do not back this cycle (KMEM 18L: on the
-    # FAA's list of 14 January 2025 as LED with infrared emitters, its remark
-    # removed at the 2026-05-14 cycle). The lamps were not reported changed, so
+    # Curated rows the FAA remarks do not back this cycle. None today: the one
+    # case so far, KMEM 18L (on the FAA's list of 14 January 2025 as LED with
+    # infrared emitters, remark removed at the 2026-05-14 cycle), is not on the
+    # FAA's ADIP list of 2026-11-26 either, so it counts as not LED and its row
+    # left led_ir_curated.csv on 2026-12-16. For a row still on file
     # the board end carries led_was: the app says so on the row and counts it
     # as LED under "avoid LED ends" — never under "only LED ends", and never on
     # the map, which shows what the FAA says now.
@@ -856,8 +858,8 @@ def led_block(nasr: dict, found: dict, review: list, airports: dict, atlas_icaos
         "n_led_ir": sum(1 for d in all_ends if d.get("led_ir")),
         "ir_sources": [{"source": s, "url": u, "asof": d} for s, u, d in
                        sorted({(v["source"], v["url"], v["asof"]) for k, v in ir_rows.items() if k in used_ir})],
-        # curated infrared rows the FAA remarks do not back this cycle (KMEM
-        # 18L: remark removed at the 2026-05-14 cycle). Not on the map; where
+        # curated infrared rows the FAA remarks do not back this cycle (none
+        # since KMEM 18L left the list on 2026-12-16). Not on the map; where
         # the end is on the board it carries led_was.
         "ir_unused": unused,
         "airports": rows,
